@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { cost, EVERYONE, feesWith, GAS, Interrupted, JOIN_USDC, neededNow, payoutsIn, remaining, type Person, type State, type Step } from '../src/shortage-plan.ts'
+import { cost, EVERYONE, feesWith, GAS, heldBeforeRun, Interrupted, JOIN_USDC, neededNow, payoutsIn, remaining, type Person, type State, type Step } from '../src/shortage-plan.ts'
 
 const newcomer = (): Person => ({ movedIn: -1, waiting: false, publicUsdc: 0n, approved: false, hasPrivate: false, allowsFund: false, payout: '0x0' })
 const start = (recovery = false): State => ({
@@ -117,4 +117,10 @@ test('only steps that can wait pay the low fee', () => {
   assert.equal(feesWith(40n, 50n)('closeRun'), 40n, 'never more than the normal one')
   const steps = remaining(start(true))
   assert.ok(cost(steps, fees) * 100n < cost(steps, feesWith(100n)) * 67n, 'saves about a third')
+})
+
+test('the report knows what each wallet held before the run', () => {
+  assert.equal(heldBeforeRun({ payouts: { second: 100_000_000n } })?.second, 875_000_000n)
+  assert.equal(heldBeforeRun(undefined)?.second, 975_000_000n, 'without a normal round nothing was taken out')
+  assert.equal(heldBeforeRun({ payouts: {} }), undefined, 'an unreadable payout is not a guess')
 })

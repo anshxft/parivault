@@ -8,6 +8,11 @@ export type Actor = 'manager' | 'second' | 'third'
 export const JOIN_USDC: Record<Actor, bigint> = { manager: 250_000_000n, second: 975_000_000n, third: 875_000_000n }
 /** Taken out while there is enough for everybody, and paid in full. It leaves 2,000. */
 export const TAKE_USDC = 100_000_000n
+/** What each wallet held when it asked for everything back, without interest. Undefined while the first payout cannot be read. */
+export function heldBeforeRun(normalRound: { payouts: Partial<Record<Actor, bigint>> } | undefined): Record<Actor, bigint> | undefined {
+  const taken = normalRound ? normalRound.payouts.second : 0n
+  return taken === undefined ? undefined : { ...JOIN_USDC, second: JOIN_USDC.second - taken }
+}
 /** Locked before the run, so that half of what everyone asks for can be paid. */
 export const LOCK_USDC = 1_000_000_000n
 

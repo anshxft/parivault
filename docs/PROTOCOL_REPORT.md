@@ -102,6 +102,7 @@ and the missing 15.33 is exit cost not credited yet.
 |---|---|
 | `unit` | "One millionth of a USDC." Amounts are decimal text |
 | `rounds[]` | `name` (`normal`, `shortage`, `recovery`), `round` (counted from 1), `walletsThatMoved`, `closedAt`, `fundHeldEnough`, `totals` or `whyNoTotals`, `payouts` by wallet |
+| `rounds[].held` | Only in the round with the run: what each wallet held before it asked for everything, without interest. `validate.mjs` fails unless every payout is the same share of it |
 | `books` | `putIn`, `received`, `receivedInShortage`, `stillInFund`, `interestAtMost`, `difference`, `exitCostAtMost`, `balanced`, `positions` |
 | `transactions[].from`, `.to` | Wallet and contract of each transaction |
 
@@ -138,8 +139,8 @@ that is always on, or press the button.
 |---|---|---|
 | Contracts | 93 passed. The random sequences now also end with everybody leaving in full once the locks are back | local test |
 | Safeguards taken out | 40 of 40 noticed, 13 of them new. One was missed at first: nothing tested that a lock returns only once. `test_aLockComesBackOnce` does now | local test |
-| Keeper | 61 passed | local test |
-| Website logic | 24 passed | local test |
+| Keeper | 63 passed | local test |
+| Website logic | 28 passed | local test |
 | Live code and live tokens | 3 passed: the live fund runs this source, a deposit and a withdrawal with the live token, and closes within the live limits | fork test |
 | All three rounds, 35 transactions, with every receipt checked | Passed, except for reading amounts, which a copy does not allow | fork test |
 | The keeper carries a shortage to the end by itself | Passed | local test |
@@ -149,8 +150,9 @@ The cost did not change, because the live code did not. Making a close cheaper n
 
 ## For the website
 
-Nothing is needed to keep it working. Once `testnet-run.json` is ready, show `rounds` as three parts and `books` as the final sum.
-Extend `Story` in `web/src/proof/useEvidence.ts`, and keep treating the new fields as optional.
+The proof page is ready for the public run. `web/src/proof/PublicRun.tsx` shows the three rounds, each wallet's share, the books and
+every receipt as soon as `index.json` calls `testnet-run.json` ready, and nothing before that. An amount that could not be read is
+called unreadable.
 
 `node evidence/publish.mjs` refreshes `web/public/evidence`, which `generate.mjs` no longer touches. Run it after every
 `generate.mjs`, or `validate.mjs --live` fails.

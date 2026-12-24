@@ -7,6 +7,7 @@ import { Providers } from '../Providers'
 import { Button } from '../ui/Button'
 import { Costs } from './Costs'
 import { Evidence } from './Evidence'
+import { PublicRun } from './PublicRun'
 import { RoundProof } from './RoundProof'
 import { SourceProof } from './SourceProof'
 import { StatusList } from './StatusList'
@@ -55,6 +56,7 @@ function Answers({ onCrowd }: ChecksProps) {
           </p>
         )}
       </section>
+      <PublicRun />
       <SourceProof />
       <Costs />
       <Evidence />

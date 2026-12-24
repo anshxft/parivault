@@ -9,7 +9,6 @@ export type EvidenceFile = { file: string; title: string; kind: Kind; what: stri
 export type EvidenceIndex = { generatedAt: string; files: EvidenceFile[] }
 export type Cost = { total: number; depth: number }
 export type Benchmarks = { limits: Cost; before: { cost: Record<string, Cost> }; after: { cost: Record<string, Cost> } }
-export type Story = { what: string; round: number; transactions: { what: string; hash: string; block: number; gasUsed: number }[] }
 
 /** A file from the evidence folder of the repository, served as it is. */
 export function useEvidence<T>(file: string, wanted = true) {

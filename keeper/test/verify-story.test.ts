@@ -11,10 +11,10 @@ const story: StoryFile = {
   complete: true, fund: FUND, council: COUNCIL, wallets: { manager: MANAGER }, transactions: [said],
   rounds: [
     { name: 'normal', round: 2, walletsThatMoved: 1, closedAt: '2027-01-01T00:00:00.000Z', payouts: { second: '100000000' } },
-    { name: 'shortage', round: 3, walletsThatMoved: 3, closedAt: '2027-01-01T00:05:00.000Z', totals: { requested: '2000', paid: '1000' }, payouts: { manager: '500', second: '499' } },
+    { name: 'shortage', round: 3, walletsThatMoved: 3, closedAt: '2027-01-01T00:05:00.000Z', totals: { requested: '2000000', paid: '1000000' }, held: { manager: '1000000', second: '999000' }, payouts: { manager: '500000', second: '499500' } },
     { name: 'recovery', round: 4, walletsThatMoved: 2, closedAt: '2027-01-01T01:05:00.000Z', payouts: { manager: '400' } },
   ],
-  books: { putIn: '100001399', received: '100001399', receivedInShortage: '999', stillInFund: '0', interestAtMost: '0', balanced: true, positions: { manager: '0' } },
+  books: { putIn: '100999900', received: '100999900', receivedInShortage: '999500', stillInFund: '0', interestAtMost: '0', balanced: true, positions: { manager: '0' } },
 }
 const settled = (from: Address, epoch = 2n, holder = MANAGER): Log => ({
   address: from, topics: encodeEventTopics({ abi: fundAbi, eventName: 'Settled', args: { holder, epoch } }),
@@ -44,11 +44,18 @@ test('a file with gaps or impossible amounts does not pass', () => {
   assert.match(problems({ transactions: [said, said] }), /twice/)
   assert.match(problems({ books: undefined }), /books are missing/)
   assert.match(problems({ books: { ...story.books!, received: '500000000' } }), /do not balance/, 'whatever the file claims')
-  assert.match(problems({ rounds: story.rounds.map((r) => ({ ...r, payouts: { manager: '1001' } })) }), /more than its total/)
+  assert.match(problems({ rounds: story.rounds.map((r) => ({ ...r, payouts: { manager: '1000001' } })) }), /more than its total/)
   assert.match(problems({ rounds: story.rounds.map((r) => (r.name === 'normal' ? { ...r, payouts: { second: '99999999' } } : r)) }), /exactly/)
   assert.match(problems({ rounds: story.rounds.map((r) => (r.totals ? { ...r, totals: { requested: '1000', paid: '1000' } } : r)) }), /was not short/)
   assert.match(problems({ books: { ...story.books!, positions: { manager: '1' } } }), /left something/)
   assert.match(problems({ complete: false }), /Not every amount/)
+})
+test('a run in which somebody got a better share does not pass', () => {
+  const run = (changes: Partial<StoryFile['rounds'][number]>) => problemsInside({ ...story, rounds: story.rounds.map((r) => (r.name === 'shortage' ? { ...r, ...changes } : r)) }).join()
+  assert.doesNotMatch(run({ payouts: { manager: '500020', second: '499500' } }), /same share/, 'a few minutes of interest')
+  assert.match(run({ payouts: { manager: '501000', second: '498500' } }), /same share/)
+  assert.match(run({ held: undefined }), /what each wallet held/)
+  assert.match(run({ held: { manager: '1000000' } }), /what each wallet held/)
 })
 test('a round is held against the fund', () => {
   assert.equal(problemsWithRound(story.rounds[1]!, { crowd: 4, sealedAt: 1n, disclosed: false }).length, 3)

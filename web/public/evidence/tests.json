@@ -404,11 +404,11 @@
     }
   },
   "web": {
-    "passed": 24,
+    "passed": 28,
     "failed": 0
   },
   "keeper": {
-    "passed": 61,
+    "passed": 63,
     "failed": 0
   }
 }

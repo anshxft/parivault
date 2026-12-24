@@ -1,5 +1,4 @@
-import { EXPLORER } from '../addresses'
-import { useEvidence, type EvidenceIndex, type Kind, type Story } from './useEvidence'
+import { useEvidence, type EvidenceIndex, type Kind } from './useEvidence'
 
 const KINDS: { value: Kind; name: string; what: string }[] = [
   { value: 'on-chain', name: 'On BNB testnet', what: 'Anyone can look these up without us.' },
@@ -12,7 +11,6 @@ const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', ye
 /** Every file behind the claims on this site, sorted by how much it proves. */
 export function Evidence() {
   const { data, isError } = useEvidence<EvidenceIndex>('index.json')
-  const hasStory = data?.files.some(({ file, status }) => file === 'testnet-run.json' && status === 'ready') ?? false
   return (
     <section aria-labelledby="evidence" className="mt-24 md:mt-32">
       <h2 id="evidence" className="title max-w-[18ch]">What we can show you</h2>
@@ -24,7 +22,6 @@ export function Evidence() {
             Files from the repository, last made on {day.format(new Date(data.generatedAt))}. They are sorted by where they come
             from, because a test on our computer proves less than a transaction on a public chain.
           </p>
-          {hasStory && <Receipts />}
           <div className="mt-10 grid gap-y-12">
             {KINDS.map(({ value, name, what }) => {
               const files = data.files.filter(({ kind }) => kind === value)
@@ -54,27 +51,5 @@ export function Evidence() {
         </>
       )}
     </section>
-  )
-}
-
-function Receipts() {
-  const { data } = useEvidence<Story>('testnet-run.json')
-  if (!data) return null
-  return (
-    <details className="answer mt-8">
-      <summary className="inline-flex min-h-11 cursor-pointer items-center text-lg font-semibold underline underline-offset-4">
-        One whole shortage in {data.transactions.length} transactions
-      </summary>
-      <ol className="mt-3 max-w-4xl divide-y divide-ink/15 border-y border-ink/15">
-        {data.transactions.map(({ what, hash, block, gasUsed }) => (
-          <li key={hash} className="flex flex-wrap items-center justify-between gap-x-8 py-2">
-            <span>{what}</span>
-            <a href={`${EXPLORER}/tx/${hash}`} className="inline-flex min-h-11 items-center font-medium underline underline-offset-4">
-              Block {block.toLocaleString('en-US')}, {(gasUsed / 1e6).toFixed(2)}M gas
-            </a>
-          </li>
-        ))}
-      </ol>
-    </details>
   )
 }

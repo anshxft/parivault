@@ -1,0 +1,143 @@
+import { EXPLORER } from '../addresses'
+import { formatUsdc } from '../fund/amount'
+import { cn } from '../lib/utils'
+import { sameShare, sharesOf, WALLETS, type PlayedRound, type Share, type TestnetRun, type Who } from './run'
+import { useEvidence, type EvidenceIndex } from './useEvidence'
+
+const time = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+const TITLES = { normal: 'A normal round', shortage: 'The run', recovery: 'The recovery' }
+const usdc = (text: string) => `${formatUsdc(BigInt(text))} USDC`
+
+/** The one story played on the public network. The page says nothing about it until the file is there. */
+export function PublicRun() {
+  const { data: index } = useEvidence<EvidenceIndex>('index.json')
+  const ready = index?.files.some(({ file, status }) => file === 'testnet-run.json' && status === 'ready') ?? false
+  const { data: run, isError } = useEvidence<TestnetRun>('testnet-run.json', ready)
+  if (!ready) return null
+  return (
+    <section aria-labelledby="public-run" className="mt-24 md:mt-32">
+      <h2 id="public-run" className="title max-w-[18ch]">A run on BNB testnet, from start to end</h2>
+      <p className="mt-5 max-w-[62ch] text-lg leading-relaxed">
+        One person played three wallets. It shows that the contract does this with real encryption, and not how strangers would
+        behave. On the chain the payouts are encrypted. We opened our own to show them here.
+      </p>
+      {run ? <Played run={run} /> : <p role="status" className="mt-8 text-lg font-medium">{isError ? 'The run could not be loaded.' : 'Loading the run…'}</p>}
+    </section>
+  )
+}
+
+function Played({ run: { rounds = [], books, readBySomeoneElse, transactions } }: { run: TestnetRun }) {
+  return (
+    <>
+      <ol className="mt-10 grid gap-y-12">
+        {rounds.map((round) => <Round key={round.name} round={round} />)}
+      </ol>
+      <div className="mt-12 grid gap-x-16 gap-y-8 border-t-2 border-ink pt-5 md:grid-cols-2">
+        <div>
+          <h3 className="text-xl font-semibold">Do the books add up?</h3>
+          {books ? (
+            <p className="mt-2 max-w-[52ch] leading-relaxed">
+              {usdc(books.putIn)} went in. {usdc(books.received)} was paid out and {usdc(books.stillInFund)} is still there.{' '}
+              <span className={cn('font-semibold', !books.balanced && 'text-alert')}>
+                {books.balanced ? 'Yes, any difference is within the exit cost and the interest.' : 'No, they do not.'}
+              </span>
+            </p>
+          ) : (
+            <p className="mt-2 max-w-[52ch] leading-relaxed">Not every amount could be read yet.</p>
+          )}
+        </div>
+        <div>
+          <h3 className="text-xl font-semibold">Could a stranger read a payout?</h3>
+          <p className={cn('mt-2 max-w-[52ch] leading-relaxed', readBySomeoneElse && !readBySomeoneElse.denied && 'text-alert')}>
+            {readBySomeoneElse === undefined
+              ? 'Not tried yet.'
+              : `Wallet 3 asked to read what wallet 2 was paid. ${readBySomeoneElse.denied ? 'It was refused.' : 'It was shown, which should not happen.'}`}
+          </p>
+        </div>
+      </div>
+      <Receipts transactions={transactions} />
+    </>
+  )
+}
+
+function Round({ round }: { round: PlayedRound }) {
+  const { name, walletsThatMoved, closedAt, fundHeldEnough, payouts } = round
+  return (
+    <li className="grid gap-x-16 gap-y-5 border-t-2 border-ink pt-5 md:grid-cols-[1fr_2fr]">
+      <div>
+        <h3 className="text-xl font-semibold">{TITLES[name]}</h3>
+        <p className="mt-1 text-ink/85">
+          Round {round.round}, closed {time.format(new Date(closedAt))}. {walletsThatMoved === 1 ? '1 wallet' : `${walletsThatMoved} wallets`} moved.
+        </p>
+        <p className={cn('mt-3 max-w-[34ch] font-medium', fundHeldEnough === false && 'text-alert')}>
+          {fundHeldEnough === undefined ? 'Whether the fund held what it owed is not readable yet.' : fundHeldEnough ? 'The fund held everything it owed.' : 'The fund held less than it owed.'}
+        </p>
+      </div>
+      {name === 'shortage' ? <Shares shares={sharesOf(round)} /> : <Payout who={name === 'normal' ? 'second' : 'manager'} payouts={payouts} name={name} />}
+    </li>
+  )
+}
+
+function Payout({ who, payouts, name }: { who: Who; payouts: PlayedRound['payouts']; name: PlayedRound['name'] }) {
+  const paid = payouts[who]
+  return (
+    <p className="max-w-[52ch] text-lg leading-relaxed">
+      {name === 'normal' ? `${WALLETS[who]} asked for 100 USDC while there was enough for everybody. ` : `The locked money came back, and ${WALLETS[who].toLowerCase()} asked for the rest. `}
+      {paid === undefined ? 'The payout is not readable yet.' : <>It was paid <span className="font-semibold">{usdc(paid)}</span>.</>}
+    </p>
+  )
+}
+
+/** Unequal amounts and equal bars: that is the whole promise. */
+function Shares({ shares }: { shares: Share[] }) {
+  const same = sameShare(shares)
+  return (
+    <div>
+      <p className="max-w-[52ch] text-lg leading-relaxed">
+        Half of the cash was locked, and all three asked for everything back.{' '}
+        {same !== undefined && (
+          <span className={cn('font-semibold', !same && 'text-alert')}>
+            {same ? 'Each was paid the same share of what it held.' : 'They were not paid the same share.'}
+          </span>
+        )}
+      </p>
+      <ul className="mt-6 grid gap-5">
+        {shares.map(({ who, wallet, held, paid, percent }) => (
+          <li key={who}>
+            <p className="flex flex-wrap justify-between gap-x-4">
+              <span>
+                {wallet}{held !== undefined && `, held ${formatUsdc(held)} USDC`}
+              </span>
+              <span className="font-semibold">
+                {paid === undefined ? 'Not readable yet' : `Paid ${formatUsdc(paid)}`}{percent !== undefined && `, ${percent.toFixed(1)}%`}
+              </span>
+            </p>
+            <div aria-hidden="true" className="mt-1.5 h-3 rounded-r-sm bg-ink/10">
+              {percent !== undefined && <div className="h-full rounded-r-sm bg-emerald" style={{ width: `${Math.min(100, percent)}%` }} />}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+function Receipts({ transactions }: Pick<TestnetRun, 'transactions'>) {
+  return (
+    <details className="answer mt-10">
+      <summary className="inline-flex min-h-11 cursor-pointer items-center text-lg font-semibold underline underline-offset-4">
+        All {transactions.length} transactions
+      </summary>
+      <ol className="mt-3 max-w-4xl divide-y divide-ink/15 border-y border-ink/15">
+        {transactions.map(({ what, hash, block, gasUsed }) => (
+          <li key={hash} className="flex flex-wrap items-center justify-between gap-x-8 py-2">
+            <span>{what}</span>
+            <a href={`${EXPLORER}/tx/${hash}`} className="inline-flex min-h-11 items-center font-medium underline underline-offset-4">
+              Block {block.toLocaleString('en-US')}, {(gasUsed / 1e6).toFixed(2)}M gas
+            </a>
+          </li>
+        ))}
+      </ol>
+    </details>
+  )
+}

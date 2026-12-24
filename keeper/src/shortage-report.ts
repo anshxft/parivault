@@ -7,7 +7,7 @@ import { NOTICE } from './plan.ts'
 import { openPrivacy } from './private.ts'
 import { mostInterest, reconcile } from './reconcile.ts'
 import type { Client, Wallet } from './send.ts'
-import { EVERYONE, JOIN_USDC, tell, type Actor, type Part, type Payouts, type StepName } from './shortage-plan.ts'
+import { EVERYONE, heldBeforeRun, JOIN_USDC, tell, type Actor, type Part, type Payouts, type StepName } from './shortage-plan.ts'
 import { reason, say } from './terminal.ts'
 
 const READ_TIME_LIMIT = 90_000
@@ -17,6 +17,18 @@ type Privacy = ReturnType<typeof openPrivacy>
 export type Story = { client: Client; wallets: Record<Actor, Wallet>; rpc: string; fund: Address; council: Address }
 export type Done = { runRound: number; transactions: Sent[]; payouts: Payouts }
 type Amounts = Partial<Record<Actor, bigint>>
+type PlayedRound = {
+  name: Part
+  round: number
+  walletsThatMoved: number
+  closedAt: string
+  fundHeldEnough: boolean | undefined
+  totals: { requested: bigint; paid: bigint } | undefined
+  whyNoTotals?: string
+  /** Before the run, so that each payout can be compared with it. */
+  held?: Amounts | undefined
+  payouts: Amounts
+}
 
 const TITLES: Record<Part, string> = { normal: 'A normal round', shortage: 'The round with the run', recovery: 'The recovery' }
 
@@ -64,12 +76,12 @@ export async function report(story: Story, done: Done, file?: string) {
 }
 
 /** Each round of the story: the fund's own answer whether it held enough, the totals if they are open, and who was paid what. */
-async function readRounds(story: Story, { runRound, payouts }: Done) {
+async function readRounds(story: Story, { runRound, payouts }: Done): Promise<PlayedRound[]> {
   const { client, wallets, fund } = story
   const contract = { address: fund, abi: fundAbi } as const
   const recovery = payouts.recovery?.manager && Number((await client.readContract({ ...contract, functionName: 'holderOf', args: [wallets.manager.account.address] })).requestEpoch)
   const ids: [Part, number | undefined][] = [['normal', runRound - NOTICE + 1], ['shortage', runRound], ['recovery', typeof recovery === 'number' ? recovery : undefined]]
-  const rounds = []
+  const rounds: PlayedRound[] = []
   for (const [name, id] of ids) {
     if (id === undefined || !payouts[name]) continue // it did not happen, for example because a stranger closed the round
     const e = await client.readContract({ ...contract, functionName: 'epochOf', args: [BigInt(id)] })
@@ -81,10 +93,11 @@ async function readRounds(story: Story, { runRound, payouts }: Done) {
       if (typeof amount === 'bigint') paid[who] = amount
     }
     const totals = open && e.disclosed ? { requested: BigInt(open[e.requested] as bigint), paid: BigInt(open[e.paid] as bigint) } : undefined
-    const round = {
+    const round: PlayedRound = {
       name, round: id + 1, walletsThatMoved: e.crowd, closedAt: new Date(Number(e.sealedAt) * 1000).toISOString(),
       fundHeldEnough: open && Boolean(open[e.solvent]), totals,
       ...(e.disclosed ? {} : { whyNoTotals: 'Totals open only when at least three wallets moved, and read zero unless three of them withdrew.' }),
+      ...(name === 'shortage' && { held: heldBeforeRun(rounds.find((r) => r.name === 'normal')) }),
       payouts: paid,
     }
     console.log(`  ${TITLES[name]}, round ${round.round}`)
@@ -97,7 +110,7 @@ async function readRounds(story: Story, { runRound, payouts }: Done) {
 }
 
 /** Everything put in, against everything paid out and still there. Undefined unless every payout and position could be read. */
-async function readBooks(story: Story, runRound: number, rounds: Awaited<ReturnType<typeof readRounds>>) {
+async function readBooks(story: Story, runRound: number, rounds: PlayedRound[]) {
   const { client, wallets, fund } = story
   const contract = { address: fund, abi: fundAbi } as const
   const expected: [Part, readonly Actor[]][] = [['normal', ['second']], ['shortage', EVERYONE], ['recovery', ['manager']]]

@@ -39,6 +39,8 @@ test('a lock needs a second member, and the first cannot be both', async ({ page
 
 test('the first screen leads to everything a judge wants to see', async ({ page }) => {
   await page.goto('/')
+  // Recording a trace can hold WebKit up for seconds while the page is drawn. This test is about what is there, not how soon.
+  await expect(page.getByRole('main')).toBeVisible({ timeout: 20_000 })
   for (const name of ['Take the bank run challenge', 'Try the demo', 'Check it on the chain', 'Read the documents']) {
     await expect(page.getByRole('main').getByRole('link', { name }).first()).toBeInViewport()
   }

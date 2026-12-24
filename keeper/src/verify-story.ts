@@ -12,7 +12,7 @@ export type StoryFile = {
   council: Address
   wallets: Record<string, Address>
   transactions: { step: string; by: string; hash: Hash; block: number; gasUsed: number; from: Address; to: Address }[]
-  rounds: { name: string; round: number; walletsThatMoved: number; closedAt: string; totals?: { requested: string; paid: string }; payouts: Record<string, string> }[]
+  rounds: { name: string; round: number; walletsThatMoved: number; closedAt: string; totals?: { requested: string; paid: string }; held?: Record<string, string>; payouts: Record<string, string> }[]
   books?: { putIn: string; received: string; receivedInShortage: string; stillInFund: string; interestAtMost: string; balanced: boolean; positions: Record<string, string> }
 }
 export type Receipt = { status: string; blockNumber: bigint; gasUsed: bigint; from: Address; to: Address | null; logs: Log[] }
@@ -51,11 +51,28 @@ export function problemsInside({ complete, transactions, rounds, books }: StoryF
   if (round('normal') && round('normal')?.payouts.second !== String(TAKE_USDC)) problems.push('The normal round did not pay exactly what was asked for.')
   const run = round('shortage')?.totals
   if (run && BigInt(run.paid) >= BigInt(run.requested)) problems.push('The round with the run was not short.')
+  problems.push(...problemsWithShares(round('shortage')))
   if (books && books.positions.manager !== '0') problems.push('The recovery left something of wallet 1 behind.')
   if (!books) return [...problems, 'The books are missing.']
   const amounts = { putIn: BigInt(books.putIn), received: BigInt(books.received), receivedInShortage: BigInt(books.receivedInShortage), stillInFund: BigInt(books.stillInFund), interestAtMost: BigInt(books.interestAtMost) }
   if (!books.balanced || !reconcile(amounts).balanced) problems.push('The books do not balance.')
   return problems
+}
+
+/** Wallets that asked a few minutes apart have earned a little more or less interest, so shares may differ by this many millionths. */
+const SHARE_TOLERANCE = 100n
+
+/** The promise of the fund: in a round that is short, everybody is paid the same part of what they held. */
+function problemsWithShares(run: StoryFile['rounds'][number] | undefined): string[] {
+  if (!run) return []
+  const shares = Object.entries(run.payouts).map(([who, paid]) => {
+    const held = BigInt(run.held?.[who] ?? 0)
+    return held > 0n ? (BigInt(paid) * 1_000_000n) / held : undefined
+  })
+  const known = shares.filter((share) => share !== undefined)
+  if (known.length !== shares.length) return ['The file does not say what each wallet held before the run.']
+  const spread = known.reduce((a, b) => (a > b ? a : b), 0n) - known.reduce((a, b) => (a < b ? a : b), 1_000_000n)
+  return spread > SHARE_TOLERANCE ? ['The wallets were not paid the same share in the run.'] : []
 }
 
 /** What is wrong with one transaction: a hash of something else that succeeded must not pass. */
