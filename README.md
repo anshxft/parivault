@@ -7,7 +7,7 @@ A fund with encrypted withdrawals. Nobody can watch the exit, and nobody gains b
 | **Website** | [parivault.vercel.app](https://parivault.vercel.app) |
 | **Try it without a wallet** | [Bank run challenge](https://parivault.vercel.app/#challenge), [lab](https://parivault.vercel.app/#lab), [demo](https://parivault.vercel.app/#demo) |
 | **Check it** | [What the chain says right now](https://parivault.vercel.app/#proof), [who can see what](https://parivault.vercel.app/#privacy), [evidence files](evidence) |
-| **Fund on BNB testnet** | [`0xF2ea2179422ACbd8caa2E85739901b9363f2EccF`](https://testnet.bscscan.com/address/0xF2ea2179422ACbd8caa2E85739901b9363f2EccF), [verified source](https://repo.sourcify.dev/97/0xF2ea2179422ACbd8caa2E85739901b9363f2EccF) |
+| **Fund on BNB testnet** | [`0x633a07ba296Ae35699914A2fb9f289c1DfFA3B83`](https://testnet.bscscan.com/address/0x633a07ba296Ae35699914A2fb9f289c1DfFA3B83), [verified source](https://repo.sourcify.dev/97/0x633a07ba296Ae35699914A2fb9f289c1DfFA3B83) |
 | **Short of time?** | [Judge guide](docs/JUDGE_GUIDE.md): 60 seconds, or three minutes for engineers |
 
 Built on Zama FHEVM and BNB Chain for the Zama Developer Program, Season 6. It runs on testnet with play money and has not been
@@ -62,13 +62,13 @@ The [architecture](docs/ARCHITECTURE.md) has the full picture.
 
 | | |
 |---|---|
-| Fund | [`0xF2ea2179422ACbd8caa2E85739901b9363f2EccF`](https://testnet.bscscan.com/address/0xF2ea2179422ACbd8caa2E85739901b9363f2EccF) |
-| Council | [`0x5F8990F5c9d47e78Bbf54f6C084708c0cc3100E8`](https://testnet.bscscan.com/address/0x5F8990F5c9d47e78Bbf54f6C084708c0cc3100E8) |
-| Verified source | [Sourcify](https://repo.sourcify.dev/97/0xF2ea2179422ACbd8caa2E85739901b9363f2EccF) |
+| Fund | [`0x633a07ba296Ae35699914A2fb9f289c1DfFA3B83`](https://testnet.bscscan.com/address/0x633a07ba296Ae35699914A2fb9f289c1DfFA3B83) |
+| Council | [`0xd9D1259D5A570C7437C9CAb45535671D49A0BA2c`](https://testnet.bscscan.com/address/0xd9D1259D5A570C7437C9CAb45535671D49A0BA2c) |
+| Verified source | [Sourcify](https://repo.sourcify.dev/97/0x633a07ba296Ae35699914A2fb9f289c1DfFA3B83) |
 | Encrypted deposit, on an older version | [`0xe2c4eaf4…69914`](https://testnet.bscscan.com/tx/0xe2c4eaf4e6bb1690c4777923fdb89d6aa4a22e53dee35891699d586f68a69914) |
 | First round closed, on an older version | [`0x7b8f0ed1…32f0b4`](https://testnet.bscscan.com/tx/0x7b8f0ed12242f1d78ca8014ecee3e30a97ecb2e7fd23b1a1c4fd7e027c32f0b4) |
 
-This is version 2. The source here is version 3, which is not deployed yet: see [Deployment](docs/DEPLOYMENT.md). A whole shortage has
+This is version 3, built from the source here. Older versions are listed in [Deployment](docs/DEPLOYMENT.md). A whole shortage has
 been played on a private copy of BNB testnet, and not on the public one yet.
 
 ## Run it
@@ -85,8 +85,8 @@ npm run dev
 ```
 
 ```sh
-VITE_FUND_ADDRESS=0xF2ea2179422ACbd8caa2E85739901b9363f2EccF
-VITE_FUND_BLOCK=150318763
+VITE_FUND_ADDRESS=0x633a07ba296Ae35699914A2fb9f289c1DfFA3B83
+VITE_FUND_BLOCK=150366644
 ```
 
 Only `#fund` needs a wallet. The contracts:

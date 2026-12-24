@@ -1,8 +1,8 @@
 import { parseArgs } from 'node:util'
 import { getAddress, isAddress, type Address } from 'viem'
 
-export const LIVE_FUND: Address = '0xF2ea2179422ACbd8caa2E85739901b9363f2EccF'
-export const LIVE_BLOCK = 150318763
+export const LIVE_FUND: Address = '0x633a07ba296Ae35699914A2fb9f289c1DfFA3B83'
+export const LIVE_BLOCK = 150366644
 export const PUBLIC_RPC = 'https://bsc-testnet-rpc.publicnode.com'
 /** BNB Chain's own. It answers no log queries, which only --pay-holders needs. */
 export const BACKUP_RPC = 'https://data-seed-prebsc-1-s1.bnbchain.org:8545'

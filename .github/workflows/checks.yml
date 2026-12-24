@@ -31,7 +31,7 @@ jobs:
       - name: The source still builds the code that is live
         run: |
           built=$(forge inspect Parivault bytecode | sha256sum | cut -d ' ' -f 1)
-          test "$built" = 30d0a3dab9497c768f214219510213e08e8bcee74bf14e3c68ca140221e3c4c1
+          test "$built" = 757f9e790d22e1f945c4324da95ca10cf4436fa596daa2de9eb908d35afd3b8c
 
   keeper:
     runs-on: ubuntu-latest
@@ -65,8 +65,8 @@ jobs:
   web:
     runs-on: ubuntu-latest
     env:
-      VITE_FUND_ADDRESS: '0xF2ea2179422ACbd8caa2E85739901b9363f2EccF'
-      VITE_FUND_BLOCK: '150318763'
+      VITE_FUND_ADDRESS: '0x633a07ba296Ae35699914A2fb9f289c1DfFA3B83'
+      VITE_FUND_BLOCK: '150366644'
     defaults:
       run:
         working-directory: web
