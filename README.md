@@ -56,10 +56,11 @@ The [design](docs/DESIGN.md) has the full picture and the life of a round.
 
 | | |
 |---|---|
-| Fund | [`0xdE03727BeE1e94451dD5C4189350645292cbD4fa`](https://testnet.bscscan.com/address/0xdE03727BeE1e94451dD5C4189350645292cbD4fa) |
-| Verified source | [Sourcify](https://repo.sourcify.dev/97/0xdE03727BeE1e94451dD5C4189350645292cbD4fa) |
-| Encrypted deposit | [`0xe2c4eaf4…69914`](https://testnet.bscscan.com/tx/0xe2c4eaf4e6bb1690c4777923fdb89d6aa4a22e53dee35891699d586f68a69914) |
-| First round closed | [`0x7b8f0ed1…32f0b4`](https://testnet.bscscan.com/tx/0x7b8f0ed12242f1d78ca8014ecee3e30a97ecb2e7fd23b1a1c4fd7e027c32f0b4) |
+| Fund | [`0xF2ea2179422ACbd8caa2E85739901b9363f2EccF`](https://testnet.bscscan.com/address/0xF2ea2179422ACbd8caa2E85739901b9363f2EccF) |
+| Council | [`0x5F8990F5c9d47e78Bbf54f6C084708c0cc3100E8`](https://testnet.bscscan.com/address/0x5F8990F5c9d47e78Bbf54f6C084708c0cc3100E8) |
+| Verified source | [Sourcify](https://repo.sourcify.dev/97/0xF2ea2179422ACbd8caa2E85739901b9363f2EccF) |
+| Encrypted deposit, on the version before | [`0xe2c4eaf4…69914`](https://testnet.bscscan.com/tx/0xe2c4eaf4e6bb1690c4777923fdb89d6aa4a22e53dee35891699d586f68a69914) |
+| First round closed, on the version before | [`0x7b8f0ed1…32f0b4`](https://testnet.bscscan.com/tx/0x7b8f0ed12242f1d78ca8014ecee3e30a97ecb2e7fd23b1a1c4fd7e027c32f0b4) |
 
 Withdrawing, collecting and a short round pass in the tests below. They have not been run on the public testnet yet.
 
@@ -77,8 +78,8 @@ npm run dev
 ```
 
 ```sh
-VITE_FUND_ADDRESS=0xdE03727BeE1e94451dD5C4189350645292cbD4fa
-VITE_FUND_BLOCK=150145208
+VITE_FUND_ADDRESS=0xF2ea2179422ACbd8caa2E85739901b9363f2EccF
+VITE_FUND_BLOCK=150318763
 ```
 
 `#demo` plays a shortage in the browser, with no wallet, and sends nothing anywhere. `#proof` lets anyone check the live

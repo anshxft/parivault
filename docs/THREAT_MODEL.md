@@ -65,9 +65,10 @@ could pass in a holder's position and learn about it. `test_managerCannotPassInS
 ## Affected deployment
 
 `0xd3b3aE60298D35F65136689b1f3C28814B19FE0e` on BNB testnet runs the code from before both fixes and is retired. The app
-uses `0xdE03727BeE1e94451dD5C4189350645292cbD4fa`, which has both fixes.
-`test_liveFundRunsThisSource` checks that its code is identical to what this source compiles to.
-The source is also [verified on Sourcify](https://repo.sourcify.dev/97/0xdE03727BeE1e94451dD5C4189350645292cbD4fa).
+uses `0xF2ea2179422ACbd8caa2E85739901b9363f2EccF`, which has both fixes and
+the council. `0xdE03727BeE1e94451dD5C4189350645292cbD4fa` was the version in between: safe from both leaks, with a single manager and no interest.
+`test_liveFundRunsThisSource` checks that the code of the fund in use is identical to what this source compiles to.
+The source is also [verified on Sourcify](https://repo.sourcify.dev/97/0xF2ea2179422ACbd8caa2E85739901b9363f2EccF).
 
 ## Known limits
 

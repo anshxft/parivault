@@ -6,7 +6,7 @@ import {Parivault} from "../../src/Parivault.sol";
 
 /// Proves that the fund on BNB testnet runs exactly this source. Runs only with FORK=true.
 contract LiveCodeTest is TestFhevm {
-    Parivault constant LIVE = Parivault(0xdE03727BeE1e94451dD5C4189350645292cbD4fa);
+    Parivault constant LIVE = Parivault(0xF2ea2179422ACbd8caa2E85739901b9363f2EccF);
 
     function setUp() public override {}
 

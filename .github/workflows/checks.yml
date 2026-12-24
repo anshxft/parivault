@@ -31,7 +31,7 @@ jobs:
       - name: The source still builds the code that is live
         run: |
           built=$(forge inspect Parivault bytecode | sha256sum | cut -d ' ' -f 1)
-          test "$built" = 3ff64e97d66aa801e8ad4a9ae3aabaaea62c7c631d730c83c6b5b8cce84e5755
+          test "$built" = 30d0a3dab9497c768f214219510213e08e8bcee74bf14e3c68ca140221e3c4c1
 
   keeper:
     runs-on: ubuntu-latest

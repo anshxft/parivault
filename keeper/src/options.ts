@@ -1,8 +1,8 @@
 import { parseArgs } from 'node:util'
 import { getAddress, isAddress, type Address } from 'viem'
 
-export const LIVE_FUND: Address = '0xdE03727BeE1e94451dD5C4189350645292cbD4fa'
-const LIVE_BLOCK = 150145208
+export const LIVE_FUND: Address = '0xF2ea2179422ACbd8caa2E85739901b9363f2EccF'
+const LIVE_BLOCK = 150318763
 export const PUBLIC_RPC = 'https://bsc-testnet-rpc.publicnode.com'
 
 export const HELP = `Does the fund's routine work: returns matured locks, closes finished rounds and opens old totals.
