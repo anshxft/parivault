@@ -5,6 +5,7 @@ import { SiteFooter } from '../ui/SiteFooter'
 import { SiteNav } from '../ui/SiteNav'
 import { Attacks } from './Attacks'
 import { CardStack } from './CardStack'
+import { CouncilLock } from './CouncilLock'
 import { LastWords } from './LastWords'
 import { LinePosition } from './LinePosition'
 import { Opening } from './Opening'
@@ -28,6 +29,7 @@ export default function LandingPage() {
         <LinePosition />
         <CardStack />
         <RoundSteps />
+        <CouncilLock />
         <Attacks />
         <Questions />
       </main>

@@ -4,7 +4,7 @@ const QUESTIONS = [
   {
     ask: 'Can the people who run it take my money?',
     answer:
-      'No. Two of three council members together can lock cash for a fixed time, up to what was there at the last close. The money never leaves the contract, and when the time is up anyone can return it to cash.',
+      'No. A council of three can lock cash for a fixed time, and two of them have to agree. They have to announce it two rounds ahead, and a lock cannot take cash below a quarter of what the fund owes. The money never leaves the contract, and when the time is up anyone can return it to cash.',
   },
   {
     ask: 'What does leaving cost?',
@@ -17,9 +17,14 @@ const QUESTIONS = [
       'The total for that round reads zero, so it does not show your amount. People can still see that your wallet moved, and blank moves from others give you company. In a very quiet round that is short of cash, a large holder may be able to estimate a lone deposit from their own payout.',
   },
   {
-    ask: 'Where does the yield come from?',
+    ask: 'Is the interest real?',
     answer:
-      'There is none yet. The slow assets here are time locks. They stand in for loans or treasury bills, so that a shortage can really happen on testnet.',
+      'No, it is play money put in beforehand. While something is locked, every position earns 500% a year, which stands for 5% sped up a hundred times. Nothing is invested. The locks only stand in for loans or treasury bills, so that a shortage can really happen on testnet.',
+  },
+  {
+    ask: 'Why does everyone earn the same rate?',
+    answer:
+      'To keep the locked amount secret. If interest depended on it, you could divide what you earned by what you hold and work out how much is locked. After a quiet round that could be one person’s deposit. So the rate is public, fixed, and the same however much is locked.',
   },
   {
     ask: 'Who closes a round?',

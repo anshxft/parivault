@@ -22,7 +22,8 @@ export function Costs() {
       <h2 id="costs" className="title max-w-[18ch]">How close is it to the limit?</h2>
       <p className="mt-5 max-w-[62ch] text-lg leading-relaxed">
         Computing on encrypted numbers is slow, so the network caps it. Closing a round is the heaviest call. If it went over,
-        nobody could be paid. Measured in our own tests, which fail long before the cap.
+        nobody could be paid. {data && `It uses ${millions(data.after.cost.seal!.total)} of ${data.limits.total / 1e6}M units, for any number of people. `}
+        Measured in our own tests, which fail before the cap.
       </p>
       {!data ? (
         <p role="status" className="mt-8 text-lg font-medium">{isError ? 'The measurements could not be loaded.' : 'Loading the measurements…'}</p>

@@ -24,6 +24,19 @@ for (const { hash, title, heading } of PAGES) {
   })
 }
 
+test('a lock needs a second member, and the first cannot be both', async ({ page }) => {
+  await page.goto('/')
+  const council = page.getByRole('region', { name: "One member can't lock your money" })
+  await council.getByRole('button', { name: 'Member 2' }).click()
+  await expect(council.getByRole('status')).toContainText('Now a second one has to agree')
+  await council.getByRole('button', { name: 'Member 2' }).click()
+  await expect(council.getByRole('status')).toContainText('Refused')
+  await council.getByRole('button', { name: 'Member 3' }).click()
+  await expect(council.getByRole('status')).toContainText('Members 2 and 3 agree')
+  await council.getByRole('button', { name: 'Start over' }).click()
+  await expect(council.getByRole('status')).toContainText('Nothing is planned')
+})
+
 test('the first screen leads to everything a judge wants to see', async ({ page }) => {
   await page.goto('/')
   for (const name of ['Take the bank run challenge', 'Try the demo', 'Check it on the chain', 'Read the documents']) {

@@ -35,6 +35,19 @@ Parivault is about that day.
 
 At every close the contract also tests whether it holds what it owes, and anyone can read the yes or no.
 
+## The council and the interest
+
+**Two of three.** A council of three can put cash into a time lock, which stands for a slow asset. One member suggests an encrypted
+amount and a second one has to agree. It can also read a closed round's totals. It cannot move, take or freeze anyone's money.
+
+**Two rounds of notice.** A lock starts two rounds after its announcement, so everyone has at least one whole round to leave first.
+It cannot take cash below a quarter of what the fund owes, and it lapses if nobody starts it in time.
+
+**Simulated interest.** While something is locked, every position earns the same public rate, paid from play money put in beforehand.
+The rate does not depend on how much is locked, because holders could then work that amount out from their own interest.
+
+The reasons are in [Design](docs/DESIGN.md), and the exact rules in the [economic model](docs/ECONOMIC_MODEL.md).
+
 ## Who can see what
 
 | | Your amounts | Which way you moved | Round totals |
@@ -124,6 +137,9 @@ code that is live and that the evidence belongs to it.
 Amounts are ERC-7984 confidential USDC. The contract uses OpenZeppelin's confidential contracts, and the website uses
 Zama's React SDK.
 
+Closing a round is the heaviest call. It takes 18.13M of the 20M units of encrypted work that one transaction may use, for any number
+of people. That leaves little room for new features in it. All costs are in [Benchmarks](docs/BENCHMARKS.md).
+
 To render the pictures again you need Blender 5.2 and ffmpeg. From `blender`:
 
 ```sh
@@ -137,8 +153,14 @@ bash publish.sh wide tall clips stills
 
 ## What is not real yet
 
-The slow assets are time locks and the interest is play money. One person holds all three council wallets on testnet. Nobody outside the
-project has audited the contracts. The full list is in [Limitations](docs/LIMITATIONS.md).
+- **Assets.** The slow assets are time locks. Nothing is invested.
+- **Interest.** It is play money. Its reserve rule would be [too expensive with real money](docs/MAINNET_READINESS.md#the-interest-reserve).
+- **Council.** The code asks for two of three, but one person holds all three wallets on testnet.
+- **Live proof.** A whole shortage has been played on a private copy of BNB testnet, and not on the public one yet.
+- **Audit.** Nobody outside the project has audited the contracts.
+
+The full list is in [Limitations](docs/LIMITATIONS.md). How the parts fit is in [Architecture](docs/ARCHITECTURE.md), who is paid what
+in the [economic model](docs/ECONOMIC_MODEL.md), and the way to real money in [Mainnet readiness](docs/MAINNET_READINESS.md).
 
 ## Licence
 

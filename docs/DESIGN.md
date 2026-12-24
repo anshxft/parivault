@@ -80,9 +80,12 @@ read how much is locked, which after a quiet round can be one person's deposit. 
 - It is added before each move, so money that arrives late earns nothing for the time before it.
 - It comes from money put in with `fundYield`. Anyone can add to it and nobody can take it out.
 - Whether there is enough is decided from public numbers only: the count of moves so far, times the largest possible deposit.
-  Comparing with the real total would leak it. The price is a large idle reserve. With play money that costs nothing. With real
-  money it would be expensive, and this part would need another design.
+  Comparing with the real total would leak it.
 - The solvency test counts that reserve as spoken for, so it cannot hide a gap in what holders are owed.
+
+**The price is a large idle reserve.** With play money that costs nothing, which is why we chose the simple rule for testnet. With real
+money it would be far too expensive, and this part would need another design. [Mainnet readiness](MAINNET_READINESS.md#the-interest-reserve)
+has an example in numbers.
 
 The interest is simulated. Nothing is invested, and a lock of nothing would earn just as much.
 
