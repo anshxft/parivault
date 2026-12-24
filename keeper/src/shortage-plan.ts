@@ -29,6 +29,7 @@ export type State = {
   now: number
   round: number
   closesAt: number
+  roundLength: number
   people: Record<Actor, Person>
   /** The round the story starts in. */
   firstRound: number
@@ -87,7 +88,9 @@ export function remaining(state: State): Step[] {
   need(round > quiet, 'closeQuiet', 'manager', round === quiet ? state.closesAt : undefined)
   // The normal round, which is also the round of notice: one wallet takes some out, and there is enough for it.
   const normal = run - 1
-  need(people.second.movedIn >= normal || round > normal, 'takeSome', 'second')
+  // It is given up when it does not work for a whole round length, because the lock would lapse behind it.
+  const tooLate = round === normal && state.now >= state.closesAt + state.roundLength
+  need(people.second.movedIn >= normal || round > normal || tooLate, 'takeSome', 'second')
   need(round >= run, 'closeNotice', 'manager', round === run - 1 ? state.closesAt : undefined)
   need((lock?.unlocksAt ?? 0) > 0, 'startLock', 'manager')
   need(round > normal && !(people.second.waiting && people.second.movedIn === normal), 'collectSome', 'second')

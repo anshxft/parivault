@@ -3,6 +3,9 @@ import { getAddress, isAddress, type Address } from 'viem'
 
 export const LIVE_FUND: Address = '0x633a07ba296Ae35699914A2fb9f289c1DfFA3B83'
 export const LIVE_BLOCK = 150366644
+/** Zama's test token, and the public play USDC behind it. */
+export const PRIVATE_USDC: Address = '0xbD875FBC6048461f703691793049Da082CeF9e78'
+export const PUBLIC_USDC: Address = '0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC'
 export const PUBLIC_RPC = 'https://bsc-testnet-rpc.publicnode.com'
 /** BNB Chain's own. It answers no log queries, which only --pay-holders needs. */
 export const BACKUP_RPC = 'https://data-seed-prebsc-1-s1.bnbchain.org:8545'

@@ -10,14 +10,14 @@ const said = { step: 'collect', by: 'manager', hash: `0x${'a'.repeat(64)}` as Ha
 const story: StoryFile = {
   complete: true, fund: FUND, council: COUNCIL, wallets: { manager: MANAGER }, transactions: [said],
   rounds: [
-    { name: 'normal', round: 2, walletsThatMoved: 1, closedAt: '2027-01-01T00:00:00.000Z', payouts: { second: '100' } },
+    { name: 'normal', round: 2, walletsThatMoved: 1, closedAt: '2027-01-01T00:00:00.000Z', payouts: { second: '100000000' } },
     { name: 'shortage', round: 3, walletsThatMoved: 3, closedAt: '2027-01-01T00:05:00.000Z', totals: { requested: '2000', paid: '1000' }, payouts: { manager: '500', second: '499' } },
     { name: 'recovery', round: 4, walletsThatMoved: 2, closedAt: '2027-01-01T01:05:00.000Z', payouts: { manager: '400' } },
   ],
-  books: { putIn: '2100', received: '1499', stillInFund: '601', interestAtMost: '0', balanced: true },
+  books: { putIn: '100001399', received: '100001399', receivedInShortage: '999', stillInFund: '0', interestAtMost: '0', balanced: true, positions: { manager: '0' } },
 }
-const settled = (from: Address): Log => ({
-  address: from, topics: encodeEventTopics({ abi: fundAbi, eventName: 'Settled', args: { holder: MANAGER, epoch: 2n } }),
+const settled = (from: Address, epoch = 2n, holder = MANAGER): Log => ({
+  address: from, topics: encodeEventTopics({ abi: fundAbi, eventName: 'Settled', args: { holder, epoch } }),
   data: encodeAbiParameters([], []), blockNumber: 7n, blockHash: said.hash, logIndex: 0, transactionHash: said.hash, transactionIndex: 0, removed: false,
 } as unknown as Log)
 const receipt: Receipt = { status: 'success', blockNumber: 7n, gasUsed: 5n, from: MANAGER, to: FUND, logs: [settled(FUND)] }
@@ -31,6 +31,8 @@ test('a successful transaction that did something else does not pass', () => {
   const problems = (changes: Partial<Receipt>) => problemsWithReceipt(story, said, { ...receipt, ...changes }).join()
   assert.match(problems({ logs: [] }), /no Settled event/)
   assert.match(problems({ logs: [settled(OTHER)] }), /no Settled event/, 'another contract can announce the same')
+  assert.match(problems({ logs: [settled(FUND, 1n)] }), /no Settled event/, 'another round')
+  assert.match(problems({ logs: [settled(FUND, 2n, OTHER)] }), /no Settled event/, 'somebody else')
   assert.match(problems({ from: OTHER }), /another wallet/)
   assert.match(problems({ to: OTHER }), /another contract/)
   assert.match(problems({ status: 'reverted' }), /failed/)
@@ -41,8 +43,11 @@ test('a file with gaps or impossible amounts does not pass', () => {
   assert.match(problems({ rounds: story.rounds.slice(0, 2) }), /recovery round is missing/)
   assert.match(problems({ transactions: [said, said] }), /twice/)
   assert.match(problems({ books: undefined }), /books are missing/)
-  assert.match(problems({ books: { ...story.books!, received: '5000' } }), /do not balance/, 'whatever the file claims')
+  assert.match(problems({ books: { ...story.books!, received: '500000000' } }), /do not balance/, 'whatever the file claims')
   assert.match(problems({ rounds: story.rounds.map((r) => ({ ...r, payouts: { manager: '1001' } })) }), /more than its total/)
+  assert.match(problems({ rounds: story.rounds.map((r) => (r.name === 'normal' ? { ...r, payouts: { second: '99999999' } } : r)) }), /exactly/)
+  assert.match(problems({ rounds: story.rounds.map((r) => (r.totals ? { ...r, totals: { requested: '1000', paid: '1000' } } : r)) }), /was not short/)
+  assert.match(problems({ books: { ...story.books!, positions: { manager: '1' } } }), /left something/)
   assert.match(problems({ complete: false }), /Not every amount/)
 })
 test('a round is held against the fund', () => {

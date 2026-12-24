@@ -2,6 +2,8 @@
 export type Books = {
   putIn: bigint
   received: bigint
+  /** The part of it that came from the round with the run. Only there an exit cost was due. */
+  receivedInShortage: bigint
   /** What the positions are worth now. Credits not added yet are missing from it. */
   stillInFund: bigint
   /** See `mostInterest`. */
@@ -22,8 +24,8 @@ export const mostInterest = (putIn: bigint, rate: number, seconds: bigint) => (p
  * Nothing may be missing beyond the exit cost, which goes to those who stay, and nothing may be there beyond the interest.
  * It is a range, because the exit cost and the interest are encrypted and only their limits are public.
  */
-export function reconcile({ putIn, received, stillInFund, interestAtMost }: Books): Verdict {
+export function reconcile({ putIn, received, receivedInShortage, stillInFund, interestAtMost }: Books): Verdict {
   const difference = received + stillInFund - putIn
-  const exitCostAtMost = received / EXIT_COST_PART
+  const exitCostAtMost = receivedInShortage / EXIT_COST_PART
   return { difference, exitCostAtMost, balanced: difference >= -(exitCostAtMost + ROUNDING) && difference <= interestAtMost + ROUNDING }
 }

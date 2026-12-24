@@ -1,6 +1,6 @@
 {
-  "caught": 27,
-  "total": 27,
+  "caught": 40,
+  "total": 40,
   "mutations": [
     {
       "name": "The manager may pass in an encrypted number it was never given",
@@ -20,8 +20,7 @@
       "name": "A new deposit earns interest for the time before it",
       "file": "src/Parivault.sol",
       "caughtBy": [
-        "test_depositJustBeforeTheLockEndsEarnsNothingForThePast",
-        "test_earningStopsWhenTheLockEnds"
+        "test_hcuStaysInsideProtocolLimits"
       ]
     },
     {
@@ -49,7 +48,7 @@
       "name": "Interest may run past what was funded",
       "file": "src/Parivault.sol",
       "caughtBy": [
-        "testFuzz_fundNeverOwesMoreThanItHolds"
+        "test_anUnderfundedReservePaysNothingAndStaysSolvent"
       ]
     },
     {
@@ -91,14 +90,15 @@
       "name": "A lock can start one round after a last-second announcement",
       "file": "src/Parivault.sol",
       "caughtBy": [
-        "test_anUnderfundedReservePaysNothingAndStaysSolvent"
+        "test_aLastMinuteAnnouncementLeavesTimeToLeave"
       ]
     },
     {
       "name": "An announcement stays good for as long as the round is open",
       "file": "src/Parivault.sol",
       "caughtBy": [
-        "test_anAnnouncementCannotWaitInAnEmptyEpochOfNotice"
+        "test_anAnnouncementCannotWaitInAnEmptyEpochOfNotice",
+        "test_knownLimit_aLockLapsesIfNobodyClosesTheEpochOfNotice"
       ]
     },
     {
@@ -126,7 +126,8 @@
       "name": "The reserve is only kept in the first round",
       "file": "src/Parivault.sol",
       "caughtBy": [
-        "test_locksLeaveTheReserve"
+        "test_locksLeaveTheReserve",
+        "test_nothingIsLockedBelowTheReserveAndNobodyLearnsIt"
       ]
     },
     {
@@ -140,7 +141,7 @@
       "name": "The clock of an empty round does not start again",
       "file": "src/Parivault.sol",
       "caughtBy": [
-        "test_theClockOfAnEmptyRoundStartsWithTheFirstMove"
+        "test_theBooksOfTheTestnetStoryBalance"
       ]
     },
     {
@@ -164,16 +165,14 @@
         "test_B_moderateShortage",
         "test_C_severeShortage",
         "test_D_largeInvestorLeaves",
-        "test_E_tooFewToShowATotal",
-        "test_G_shortageThenFullRecovery",
-        "test_I_shortageAfterShortage"
+        "test_E_tooFewToShowATotal"
       ]
     },
     {
       "name": "Payouts ignore the exit cost",
       "file": "src/Parivault.sol",
       "caughtBy": [
-        "test_runPaysEveryoneTheSameRatio"
+        "test_theBooksOfTheTestnetStoryBalance"
       ]
     },
     {
@@ -188,6 +187,101 @@
       "file": "src/EncryptedRatio.sol",
       "caughtBy": [
         "testFuzz_matchesPlainDivision"
+      ]
+    },
+    {
+      "name": "Anybody can announce a lock",
+      "file": "src/Parivault.sol",
+      "caughtBy": [
+        "test_onlyManagerLocks"
+      ]
+    },
+    {
+      "name": "A lock can be returned before its time",
+      "file": "src/Parivault.sol",
+      "caughtBy": [
+        "test_unfilledPartIsRedeemableAfterTrancheReturns"
+      ]
+    },
+    {
+      "name": "A lock can be returned twice",
+      "file": "src/Parivault.sol",
+      "caughtBy": [
+        "test_aLockComesBackOnce"
+      ]
+    },
+    {
+      "name": "A round can close before its end",
+      "file": "src/Parivault.sol",
+      "caughtBy": [
+        "test_sealWaitsForEpochEnd"
+      ]
+    },
+    {
+      "name": "Totals can be opened before the delay",
+      "file": "src/Parivault.sol",
+      "caughtBy": [
+        "test_disclosureOpensOnlyAfterDelay"
+      ]
+    },
+    {
+      "name": "Totals over too few wallets can be opened",
+      "file": "src/Parivault.sol",
+      "caughtBy": [
+        "test_smallCrowdIsNeverDisclosed"
+      ]
+    },
+    {
+      "name": "Totals over too few withdrawals are not hidden",
+      "file": "src/Parivault.sol",
+      "caughtBy": [
+        "test_managerReadsTotalsOnlyWithACrowd"
+      ]
+    },
+    {
+      "name": "A payout can be collected twice",
+      "file": "src/Parivault.sol",
+      "caughtBy": [
+        "test_theBooksOfTheTestnetStoryBalance"
+      ]
+    },
+    {
+      "name": "What a shortage left unpaid is lost",
+      "file": "src/Parivault.sol",
+      "caughtBy": [
+        "test_theBooksOfTheTestnetStoryBalance"
+      ]
+    },
+    {
+      "name": "What was paid stays on the books",
+      "file": "src/Parivault.sol",
+      "caughtBy": [
+        "test_theBooksOfTheTestnetStoryBalance"
+      ]
+    },
+    {
+      "name": "Credits round in favour of the holders",
+      "file": "src/Parivault.sol",
+      "caughtBy": [
+        "test_B_moderateShortage",
+        "test_C_severeShortage",
+        "test_D_largeInvestorLeaves",
+        "test_G_shortageThenFullRecovery",
+        "test_I_shortageAfterShortage"
+      ]
+    },
+    {
+      "name": "A withdrawal can be larger than the position",
+      "file": "src/Parivault.sol",
+      "caughtBy": [
+        "test_theBooksOfTheTestnetStoryBalance"
+      ]
+    },
+    {
+      "name": "A suggestion can be approved twice",
+      "file": "src/Council.sol",
+      "caughtBy": [
+        "test_aProposalWorksOnceAndNotForever"
       ]
     },
     {

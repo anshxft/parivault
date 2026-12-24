@@ -118,6 +118,10 @@ test('three wallets run on a fund that has locked half its money', { timeout: 90
   assert.equal(written.books, undefined)
   assert.ok(written.transactions.every((t) => t.succeeded))
   // The same check that `evidence/validate.mjs --live` makes on the public chain.
+  // Asking again without sending gives the same file, from the diary and the chain.
+  const first = readFileSync(evidence, 'utf8')
+  assert.match((await shortage()).out, /The story is over/)
+  assert.equal(readFileSync(evidence, 'utf8'), first)
   assert.deepEqual(await problemsOnChain(client, written), [])
   if (process.env.SHOW) console.table(written.transactions)
 })

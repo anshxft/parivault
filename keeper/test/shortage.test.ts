@@ -4,7 +4,7 @@ import { cost, EVERYONE, GAS, Interrupted, JOIN_USDC, neededNow, payoutsIn, rema
 
 const newcomer = (): Person => ({ movedIn: -1, waiting: false, publicUsdc: 0n, approved: false, hasPrivate: false, allowsFund: false, payout: '0x0' })
 const start = (recovery = false): State => ({
-  now: 1000, round: 1, closesAt: 900, people: { manager: newcomer(), second: newcomer(), third: newcomer() },
+  now: 1000, round: 1, closesAt: 900, roundLength: 300, people: { manager: newcomer(), second: newcomer(), third: newcomer() },
   firstRound: 1, proposed: false, totalsOpen: false, recovery,
 })
 const everyone = (part: Partial<Person>) => ({ manager: { ...newcomer(), ...part }, second: { ...newcomer(), ...part }, third: { ...newcomer(), ...part } })
@@ -101,4 +101,12 @@ test('will not start the part that must not stop halfway without the money for a
   const afterwards = ready.slice(untilRunCloses.length)
   assert.equal(neededNow(afterwards, 100n), GAS.collect * 110n)
   assert.equal(neededNow([], 100n), 0n)
+})
+test('gives up the normal round before the lock lapses behind it', () => {
+  const state: State = {
+    ...start(), round: 2, now: 1499, closesAt: 1200, people: everyone({ movedIn: 1, waiting: true }),
+    lock: { announcedIn: 1, unlocksAt: 0, returned: false },
+  }
+  assert.equal(remaining(state)[0]?.name, 'takeSome')
+  assert.equal(remaining({ ...state, now: 1500 })[0]?.name, 'closeNotice')
 })

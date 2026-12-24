@@ -12,7 +12,7 @@ import { parseArgs } from 'node:util'
 import { erc20Abi, formatEther, isAddressEqual, parseAbi, TransactionReceiptNotFoundError, zeroHash, type Address, type Hash } from 'viem'
 import { councilAbi, fundAbi } from '../../web/src/fund/abi.ts'
 import { openChain } from './fund.ts'
-import { BACKUP_RPC, LIVE_FUND, PUBLIC_RPC } from './options.ts'
+import { BACKUP_RPC, LIVE_FUND, PRIVATE_USDC, PUBLIC_RPC, PUBLIC_USDC } from './options.ts'
 import { LAPSES_AFTER as LAPSES, NOTICE } from './plan.ts'
 import { openPrivacy } from './private.ts'
 import { gasPriceNow, NotEnoughGas, send, Unconfirmed, type Call, type Client, type Result, type Wallet } from './send.ts'
@@ -22,16 +22,16 @@ import { retryAfter } from './service.ts'
 import { reason, say, unlock } from './terminal.ts'
 import { threeAccounts } from './wallets.ts'
 
-const PRIVATE_USDC: Address = '0xbD875FBC6048461f703691793049Da082CeF9e78'
-const PUBLIC_USDC: Address = '0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC'
 const EVERYTHING = 2n ** 64n - 1n
 const LAPSES_AFTER = BigInt(LAPSES)
 const ALLOW_SECONDS = 30 * 24 * 60 * 60
 const LONGEST_NAP = 10 * 60
 /** Steps in a row that the fund refused, because somebody else was faster or an endpoint was behind. */
 const MOST_REFUSALS = 5
-/** Errors in a row, such as an endpoint that is down, before --stay gives up. With the pauses that is about an hour. */
-const MOST_ERRORS = 15
+/** How long errors in a row, such as an endpoint that is down, may last before --stay gives up. */
+const LONGEST_TROUBLE = 60 * 60_000
+/** Rounds last five minutes, so a longer pause could miss one. */
+const LONGEST_RETRY = 10_000
 const mintAbi = parseAbi(['function mint(address to, uint256 amount)'])
 const privateAbi = parseAbi([
   'function wrap(address to, uint256 amount) returns (bytes32)',
@@ -80,6 +80,7 @@ async function main() {
   let diary = await openDiary(client, council)
   let refusals = 0
   let errors = 0
+  let troubleSince = 0
   while (true) {
     try {
       const turn = await goOn(story, diary)
@@ -89,9 +90,10 @@ async function main() {
       refusals = turn.refused ? refusals + 1 : 0
     } catch (error) {
       if (error instanceof Lost) save(diary = error.diary)
-      if (!options.stay || isFinal(error) || ++errors > MOST_ERRORS) throw error
+      if (++errors === 1) troubleSince = Date.now()
+      if (!options.stay || isFinal(error) || Date.now() - troubleSince > LONGEST_TROUBLE) throw error
       say(`${reason(error)} Trying again.`)
-      await sleep(retryAfter(errors))
+      await sleep(Math.min(retryAfter(errors), LONGEST_RETRY))
     }
     if (refusals > MOST_REFUSALS) throw new Error('The fund keeps refusing the next step. Look at the lines above.')
   }
@@ -217,6 +219,7 @@ async function look(client: Client, wallets: Record<Actor, Wallet>, diary: Diary
     now: Number(block.timestamp),
     round: Number(round),
     closesAt: Number(startedAt + length),
+    roundLength: Number(length),
     people: { manager, second, third },
     firstRound: diary.firstRound,
     lock,
@@ -317,7 +320,8 @@ const encryptedMoves = new Map<string, Promise<unknown[]>>()
  */
 async function encryptMoves(client: Client, wallets: Record<Actor, Wallet>, step: Step & { name: MoveName }, steps: Step[]) {
   const key = ({ name, by }: Step) => `${name} ${by}`
-  const kind: MoveName[] = step.name === 'leaveRest' ? ['leaveRest', 'blank'] : [step.name]
+  const together: Partial<Record<MoveName, MoveName[]>> = { join: ['join', 'takeSome'], leaveRest: ['leaveRest', 'blank'] }
+  const kind = together[step.name] ?? [step.name]
   const missing = steps.filter(isMove).filter((other) => kind.includes(other.name) && !encryptedMoves.has(key(other)))
   if (missing.length > 0) say(`Encrypting ${missing.length} amounts`)
   for (const other of missing) {

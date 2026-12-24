@@ -17,7 +17,8 @@ async function main() {
   if (account) say(`Wallet ${account.address}`)
   const open = () => connect(options.rpcs, options.fund, account)
   const fund = await open()
-  if (await fund.isOnCouncil()) say('This wallet is on the council. The keeper needs no rights: give it a wallet of its own.', {}, 'error')
+  // Only advice, so an endpoint that is down must not stop the start.
+  if (await fund.isOnCouncil().catch(() => false)) say('This wallet is on the council. The keeper needs no rights: give it a wallet of its own.', {}, 'error')
 
   if (!options.watch) {
     if ((await tendFor(fund, options, TRIES, options.waitMinutes * 60_000)).failures > 0) process.exitCode = 1

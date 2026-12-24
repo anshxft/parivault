@@ -130,6 +130,17 @@ contract CommitmentsTest is Base {
     }
 
     /// A quarter of what is owed stays in cash, whether it is asked for at once or in slices.
+    function test_aLockComesBackOnce() public {
+        _move(alice.addr, 1_000 * USD, 0);
+        uint256 id = _lock(500 * USD);
+        vm.warp(block.timestamp + TERM);
+        fund.returnTranche(id);
+        uint64 cash = plaintextOf(fund.liquid());
+        vm.expectRevert(Parivault.AlreadyDone.selector);
+        fund.returnTranche(id);
+        assertEq(plaintextOf(fund.liquid()), cash);
+    }
+
     function test_locksLeaveTheReserve() public {
         uint256 first = _announce(2_000 * USD);
         uint256 second = _announce(2_000 * USD);

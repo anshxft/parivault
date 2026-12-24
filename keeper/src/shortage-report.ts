@@ -27,7 +27,8 @@ export async function report(story: Story, done: Done, file?: string) {
   for (const { step, by, hash } of done.transactions) console.log(`  ${tell({ name: step, by })}\n    https://testnet.bscscan.com/tx/${hash}`)
 
   const rounds = await readRounds(story, done)
-  const shortage = rounds.find(({ name }) => name === 'shortage')!
+  const shortage = rounds.find(({ name }) => name === 'shortage')
+  if (!shortage) throw new Error('The round with the run has no payouts in the diary.')
   const books = await readBooks(story, done.runRound, rounds)
   // Only worth asking once the same service has shown the amount to its owner. Otherwise "no" could just mean "down".
   const handle = done.payouts.shortage?.second
@@ -70,7 +71,7 @@ async function readRounds(story: Story, { runRound, payouts }: Done) {
   const ids: [Part, number | undefined][] = [['normal', runRound - NOTICE + 1], ['shortage', runRound], ['recovery', typeof recovery === 'number' ? recovery : undefined]]
   const rounds = []
   for (const [name, id] of ids) {
-    if (id === undefined) continue
+    if (id === undefined || !payouts[name]) continue // it did not happen, for example because a stranger closed the round
     const e = await client.readContract({ ...contract, functionName: 'epochOf', args: [BigInt(id)] })
     const open = await tryToRead(story, wallets.manager, (privacy) => privacy.readPublic(e.disclosed ? [e.solvent, e.requested, e.paid] : [e.solvent]))
     const paid: Amounts = {}
@@ -119,7 +120,7 @@ async function readBooks(story: Story, runRound: number, rounds: Awaited<ReturnT
   ])
   const seconds = until > first.startedAt ? until - first.startedAt : 0n
   const books = {
-    putIn: sum(Object.values(JOIN_USDC)), received: sum(paid), stillInFund: sum(Object.values(positions)),
+    putIn: sum(Object.values(JOIN_USDC)), received: sum(paid), receivedInShortage: sum(Object.values(rounds.find(({ name }) => name === 'shortage')?.payouts ?? {})), stillInFund: sum(Object.values(positions)),
     interestAtMost: mostInterest(sum(Object.values(JOIN_USDC)), rate, seconds),
   }
   const verdict = reconcile(books)
