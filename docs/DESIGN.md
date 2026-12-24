@@ -45,7 +45,7 @@ The two questions about cash are drawn here for the reader. The contract never l
 right one, encrypted.
 
 The manager has one power, `announceTranche`. It names an amount of cash for a time lock inside the same contract. Two rounds
-later, and only for the length of one round, anyone can call `startTranche`, and when the time is up anyone can call `returnTranche`. The manager is a contract,
+later, and only for a while, anyone can call `startTranche`, and when the time is up anyone can call `returnTranche`. The manager is a contract,
 `Council`, and it takes two of its three members.
 
 ## Decisions

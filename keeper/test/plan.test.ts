@@ -25,18 +25,19 @@ test('does not keep one lonely wallet waiting, because nobody can join a finishe
 const closed = (id: number, closedAt: number) => [{ id, closedAt, crowd: 0, disclosed: false }]
 test('starts a lock two rounds after its announcement and at no other time', () => {
   const lock = (announcedIn: number) => [{ id: 0, announcedIn, unlocksAt: 0, returned: false }]
-  const early = { closesAt: 2000, closedRounds: closed(2, 701), round: 3 }
+  const early = { closesAt: 2000, closedRounds: closed(1, -199), round: 3 }
   assert.deepEqual(jobs({ ...early, locks: lock(1) }), [{ do: 'startLock', id: 0 }])
   assert.deepEqual(jobs({ ...early, locks: lock(2) }), [])
   assert.deepEqual(jobs({ ...early, locks: lock(3) }), [])
   assert.deepEqual(jobs({ ...early, locks: lock(0) }), [], 'it has lapsed')
-  assert.deepEqual(jobs({ ...early, locks: lock(1), closedRounds: closed(2, 700) }), [], 'too long after the last close')
+  assert.deepEqual(jobs({ ...early, locks: lock(1), closedRounds: closed(1, -200) }), [], 'four round lengths have passed')
 })
 test('closes empty rounds while a lock waits, but not after it could start', () => {
   const locks = [{ id: 0, announcedIn: 2, unlocksAt: 0, returned: false }]
   assert.deepEqual(jobs({ crowd: 0, locks }), [{ do: 'closeRound', round: 2 }])
-  assert.deepEqual(jobs({ crowd: 0, locks, round: 3 }), [{ do: 'closeRound', round: 3 }])
-  assert.deepEqual(jobs({ crowd: 0, locks, round: 4 }), [])
+  assert.deepEqual(jobs({ crowd: 0, locks, round: 3, closedRounds: closed(2, 700) }), [{ do: 'closeRound', round: 3 }])
+  assert.deepEqual(jobs({ crowd: 0, locks, round: 3, closedRounds: closed(2, -200) }), [], 'it has lapsed, so nothing waits')
+  assert.deepEqual(jobs({ crowd: 0, locks, round: 4 }), [{ do: 'startLock', id: 0 }])
   assert.deepEqual(jobs({ crowd: 0, locks, closesAt: 1001 }), [])
 })
 test('returns only matured locks, and before closing the round', () => {

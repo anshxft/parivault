@@ -7,12 +7,14 @@ anyone, and if it stops, the fund page shows the same buttons to everybody.
 
 1. Returns locked money whose time is up.
 2. Closes a round whose time is up. It leaves an empty round alone, unless a lock waits to start.
-3. Starts an announced lock.
+3. Starts an announced lock. It lapses four round lengths after the round of its announcement closed, so a keeper that is very late
+   misses it, and the council has to announce again.
 4. Publishes totals once the delay has passed.
 5. With `--pay-holders`, also collects for everyone who is waiting. That costs one transaction for each of them.
 
 It reads the chain, tries each transaction without sending it, sends it, and waits for two confirmations. It works out what is due
 from the chain each time and keeps nothing on disk, so it can be stopped and started at any point.
+If an earlier transaction never gets through, the next one takes its place at twice the fee, so only one of the two can happen.
 
 ## Try it
 

@@ -90,7 +90,7 @@ contract InvariantsTest is Base {
     function _canStart(Parivault.Tranche memory t) private view returns (bool) {
         uint64 epoch = fund.currentEpoch();
         return t.unlocksAt == 0 && t.announcedIn + 2 == epoch
-            && block.timestamp < fund.epochOf(epoch - 1).sealedAt + fund.epochLength();
+            && block.timestamp < fund.epochOf(t.announcedIn).sealedAt + 4 * fund.epochLength();
     }
 
     function doWait(uint256 time) public {

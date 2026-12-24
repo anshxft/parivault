@@ -21,7 +21,7 @@ Run `npm ci` in each folder first, and `forge soldeer install` in `contracts`. T
 - **A second version of the rules.** Random people and rounds, compared number by number. See [Fairness](FAIRNESS.md).
 - **Invariants.** 720 random calls in random order, with the books checked after each.
 - **Ten stories.** The website's simulator writes them, and the encrypted contract has to agree.
-- **Mutations.** 26 safeguards are removed one at a time. A test has to fail each time, or it was not testing anything.
+- **Mutations.** 27 safeguards are removed one at a time. A test has to fail each time, or it was not testing anything.
 - **Copy of testnet.** Real Zama contracts and limits, real encryption, nothing sent. Zama does not decrypt what exists only in a
   copy, so this says nothing about amounts.
 - **Browsers.** Chromium, Firefox, WebKit and two phone sizes, against the finished build. Outside servers are cut off, so these also

@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-24T14:31:52.775Z",
-  "contractSource": "d72a466c5ec8c4dd6b8df44a106215752089f080f9fdbbd5557649372af5838d",
+  "generatedAt": "2026-12-24T14:58:12.536Z",
+  "contractSource": "3fb00b78581602bfa48dbfecc12d7073ec1cc025ba25b92326509cfe76ebc05a",
   "files": [
     {
       "file": "deployment.json",
@@ -8,7 +8,7 @@
       "kind": "on-chain",
       "what": "Addresses, code and whether Sourcify matches the source.",
       "status": "ready",
-      "sha256": "089e2391189131a06783d76fb91c4d102ef33e89ee97eeb17d0b6b3fc796f622"
+      "sha256": "c9c5b70f3b9a056bd96c5314b3d3552349774512e4f908784d22a8ff4ef449f2"
     },
     {
       "file": "testnet-run.json",
@@ -39,7 +39,7 @@
       "kind": "local test",
       "what": "Every contract test by name, and the counts for the website and the keeper.",
       "status": "ready",
-      "sha256": "9faa145ead9abc5fbe444945f1faddfcd52496debd04642bb466bda3be7e9c16"
+      "sha256": "e4761181741f8e1880d5b042d9f4d75a98b2ecde1c0c5f97e87024aa4b93a16f"
     },
     {
       "file": "mutations.json",
@@ -47,7 +47,7 @@
       "kind": "local test",
       "what": "One safeguard removed at a time, and which test noticed.",
       "status": "ready",
-      "sha256": "2c957cbeae2dfbe36f8dada2725c13e9bb4cc77fddac342db63fbc8cd3ddfa73"
+      "sha256": "7342e082ac401e5c895e5794e8f8d04caa974a1a9aa148b12b0f018126e56dad"
     },
     {
       "file": "browsers.json",
@@ -55,7 +55,7 @@
       "kind": "local test",
       "what": "The site in Chromium, Firefox, WebKit and phone sizes.",
       "status": "ready",
-      "sha256": "9d1c3a1d4637080bef52baccef5783cdfd1bed1714e590373d7f54885c284c5f"
+      "sha256": "ba29d715db3607d7ebe38b4f8c6a6fa79870fbe542dcb0a15554302a9aace9c9"
     }
   ]
 }

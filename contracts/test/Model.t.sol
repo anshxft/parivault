@@ -232,6 +232,7 @@ contract ModelTest is Base {
         uint256 round;
     }
     Plan[] plans;
+    uint256[] closedAt; // of each round
     uint64[] unlocksAt;
     bool[] unlocked;
 
@@ -263,8 +264,11 @@ contract ModelTest is Base {
                 if (_pick(seed, r, 150 + t) % 5 == 0) _plan(_amount(_pick(seed, r, 200 + t), 600_000 * USD), r);
             }
             if (_pick(seed, r, 91) % 2 == 0) _collectSomeone(_pick(seed, r, 92) % PEOPLE);
-            vm.warp(block.timestamp + _pick(seed, r, 93) % 2 days);
+            // Mostly short, so that locks can start. After a long round they have lapsed.
+            uint256 dice = _pick(seed, r, 93);
+            vm.warp(block.timestamp + (dice >> 8) % (dice % 4 == 0 ? 2 days : EPOCH));
             _seal();
+            closedAt.push(block.timestamp);
             plain.close();
             _compareRound(r);
             if (_pick(seed, r, 94) % 3 != 0) _startPlanned(r + 1);
@@ -317,6 +321,11 @@ contract ModelTest is Base {
             if (unlocksAt[id] != 0) continue;
             if (plans[id].round + 2 != r) {
                 vm.expectRevert(abi.encodeWithSelector(Parivault.WrongEpoch.selector, plans[id].round + 2));
+                fund.startTranche(id);
+                continue;
+            }
+            if (block.timestamp >= closedAt[plans[id].round] + 4 * EPOCH) {
+                vm.expectRevert(Parivault.Lapsed.selector);
                 fund.startTranche(id);
                 continue;
             }

@@ -68,12 +68,33 @@ contract CommitmentsTest is Base {
     function test_anAnnouncementLapsesInAnEpochThatNeverCloses() public {
         uint256 id = _announce(100 * USD);
         _seal();
+        uint256 lapsesAt = block.timestamp + 4 * EPOCH;
         _seal();
-        vm.warp(block.timestamp + EPOCH);
+        vm.warp(lapsesAt);
         vm.expectRevert(Parivault.Lapsed.selector);
         fund.startTranche(id);
         _move(alice.addr, 0, 100 * USD); // restarts the clock of the epoch, but not of the lock
         vm.expectRevert(Parivault.Lapsed.selector);
+        fund.startTranche(id);
+    }
+
+    /// The council must not leave the epoch of notice open for weeks and then close it and lock on the same day.
+    function test_anAnnouncementCannotWaitInAnEmptyEpochOfNotice() public {
+        uint256 id = _announce(100 * USD);
+        _seal();
+        vm.warp(block.timestamp + 30 days);
+        fund.seal();
+        vm.expectRevert(Parivault.Lapsed.selector);
+        fund.startTranche(id);
+    }
+
+    /// Late moves restart the clock of the epoch of notice. That must not be enough to make a lock lapse.
+    function test_nobodyCanMakeALockLapseByMovingLate() public {
+        uint256 id = _announce(100 * USD);
+        _seal();
+        vm.warp(block.timestamp + 2 * EPOCH - 1);
+        _move(alice.addr, 0, 0);
+        _seal();
         fund.startTranche(id);
     }
 

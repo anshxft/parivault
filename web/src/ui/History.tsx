@@ -2,7 +2,7 @@ import { useDecryptPublicValues } from '@zama-fhe/react-sdk'
 import { formatUsdc } from '../fund/amount'
 import { useAction } from '../fund/useAction'
 import { useFundWrites } from '../fund/useFundWrites'
-import { lockState, NOTICE, type Tranche } from '../fund/lockState'
+import { LAPSES_AFTER, lockState, NOTICE, type Tranche } from '../fund/lockState'
 import type { Ledger, PastRound } from '../fund/useLedger'
 import { clock } from '../lib/clock'
 import { ActionNote } from './ActionNote'
@@ -13,7 +13,10 @@ type Props = { ledger: Ledger; problem: string | undefined; round: bigint; round
 /** Closed rounds and locks. Anyone may publish a total, start an announced lock or return its money once the time has come. */
 export function History({ ledger, problem, round: open, roundLength, minCrowd, now, canWrite, onChange }: Props) {
   const { rounds, tranches } = ledger
-  const startBy = (rounds?.[0]?.sealedAt ?? 0) + roundLength
+  const startBy = ({ announcedIn }: Tranche) => {
+    const closed = rounds?.find(({ id }) => id === announcedIn)
+    return closed && closed.sealedAt + LAPSES_AFTER * roundLength
+  }
   const action = useAction()
   const { publish, startLock, unlock } = useFundWrites()
 
@@ -66,7 +69,7 @@ export function History({ ledger, problem, round: open, roundLength, minCrowd, n
             {rounds && tranches?.map((tranche) => (
               <li key={String(tranche.id)} className="flex min-h-15 flex-wrap items-center justify-between gap-x-6 gap-y-1 py-2">
                 <span className="font-semibold">Lock {String(tranche.id + 1n)}</span>
-                <TrancheState tranche={tranche} startBy={startBy} round={open} now={now} canWrite={canWrite} busy={action.busy} onStart={start} onReturn={returnMoney} />
+                <TrancheState tranche={tranche} startBy={startBy(tranche)} round={open} now={now} canWrite={canWrite} busy={action.busy} onStart={start} onReturn={returnMoney} />
               </li>
             ))}
           </ul>
@@ -118,8 +121,8 @@ function RoundTotals({ round, minCrowd, now, canWrite, busy, onPublish }: Totals
 }
 
 type TrancheProps = {
-  /** Chain time until which a lock whose round has come can start. */
-  startBy: number
+  /** Chain time until which the lock can start, once that is known. */
+  startBy: number | undefined
   tranche: Tranche
   round: bigint
   now: number | undefined

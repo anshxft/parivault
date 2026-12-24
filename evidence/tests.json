@@ -1,6 +1,6 @@
 {
   "contracts": {
-    "passed": 87,
+    "passed": 89,
     "failed": 0,
     "suites": {
       "CommitmentsTest": [
@@ -13,6 +13,10 @@
           "ok": true
         },
         {
+          "name": "test_anAnnouncementCannotWaitInAnEmptyEpochOfNotice",
+          "ok": true
+        },
+        {
           "name": "test_anAnnouncementLapses",
           "ok": true
         },
@@ -22,6 +26,10 @@
         },
         {
           "name": "test_locksLeaveTheReserve",
+          "ok": true
+        },
+        {
+          "name": "test_nobodyCanMakeALockLapseByMovingLate",
           "ok": true
         },
         {

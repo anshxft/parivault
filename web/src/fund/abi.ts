@@ -87,6 +87,19 @@ export const fundAbi = [
   },
   {
     "type": "function",
+    "name": "LAPSES_AFTER",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint64",
+        "internalType": "uint64"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "MAX_DEPOSIT",
     "inputs": [],
     "outputs": [

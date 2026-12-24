@@ -1,6 +1,6 @@
 {
-  "caught": 26,
-  "total": 26,
+  "caught": 27,
+  "total": 27,
   "mutations": [
     {
       "name": "The manager may pass in an encrypted number it was never given",
@@ -20,7 +20,8 @@
       "name": "A new deposit earns interest for the time before it",
       "file": "src/Parivault.sol",
       "caughtBy": [
-        "test_depositJustBeforeTheLockEndsEarnsNothingForThePast"
+        "test_depositJustBeforeTheLockEndsEarnsNothingForThePast",
+        "test_earningStopsWhenTheLockEnds"
       ]
     },
     {
@@ -48,7 +49,7 @@
       "name": "Interest may run past what was funded",
       "file": "src/Parivault.sol",
       "caughtBy": [
-        "test_anUnderfundedReservePaysNothingAndStaysSolvent"
+        "testFuzz_fundNeverOwesMoreThanItHolds"
       ]
     },
     {
@@ -97,7 +98,14 @@
       "name": "An announcement stays good for as long as the round is open",
       "file": "src/Parivault.sol",
       "caughtBy": [
-        "test_anAnnouncementLapsesInAnEpochThatNeverCloses"
+        "test_anAnnouncementCannotWaitInAnEmptyEpochOfNotice"
+      ]
+    },
+    {
+      "name": "The council chooses when an announcement starts to age",
+      "file": "src/Parivault.sol",
+      "caughtBy": [
+        "test_anAnnouncementCannotWaitInAnEmptyEpochOfNotice"
       ]
     },
     {
@@ -118,8 +126,7 @@
       "name": "The reserve is only kept in the first round",
       "file": "src/Parivault.sol",
       "caughtBy": [
-        "test_locksLeaveTheReserve",
-        "test_nothingIsLockedBelowTheReserveAndNobodyLearnsIt"
+        "test_locksLeaveTheReserve"
       ]
     },
     {
@@ -159,17 +166,14 @@
         "test_D_largeInvestorLeaves",
         "test_E_tooFewToShowATotal",
         "test_G_shortageThenFullRecovery",
-        "test_I_shortageAfterShortage",
-        "test_J_collectedThreeRoundsLate"
+        "test_I_shortageAfterShortage"
       ]
     },
     {
       "name": "Payouts ignore the exit cost",
       "file": "src/Parivault.sol",
       "caughtBy": [
-        "test_B_moderateShortage",
-        "test_C_severeShortage",
-        "test_G_shortageThenFullRecovery"
+        "test_runPaysEveryoneTheSameRatio"
       ]
     },
     {

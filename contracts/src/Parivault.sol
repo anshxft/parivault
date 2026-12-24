@@ -64,6 +64,9 @@ contract Parivault is ZamaBscConfig, ReentrancyGuard {
 
     /// @dev Epochs from the announcement of a tranche to its start. At least one of them is open to everyone in full.
     uint64 public constant NOTICE = 2;
+    /// @dev Epoch lengths from the close of the epoch of the announcement until it lapses. The epoch in between takes
+    ///      at most two, because its clock can start again once, so a tranche always has time to start.
+    uint64 public constant LAPSES_AFTER = 4;
     /// @dev Keeps amount * 4096 inside 64 bits. About 1.1 billion units of a 6-decimal token.
     uint64 public constant CAPACITY = uint64(1) << 50;
     /// @notice Most one move can deposit, about 137,000 units of a 6-decimal token. Larger deposits move zero.
@@ -343,8 +346,8 @@ contract Parivault is ZamaBscConfig, ReentrancyGuard {
         emit TrancheAnnounced(id, currentEpoch);
     }
 
-    /// @notice Start an announced tranche, two epochs after its announcement. Anyone may, but only within one
-    ///         epoch length. Then it has lapsed, so an old announcement cannot be kept back for a bad day.
+    /// @notice Start an announced tranche, two epochs after its announcement. Anyone may, but only within
+    ///         `LAPSES_AFTER` epoch lengths. So an old announcement cannot be kept back for a bad day.
     /// @dev Trimmed to what was liquid at the last seal less the reserve, never to the live balance. Trimming to
     ///      the live balance would let the manager lock "everything" between two deposits and read the first one.
     ///      The manager cannot read the trimmed amount, because after a quiet epoch it could be one deposit.
@@ -352,8 +355,9 @@ contract Parivault is ZamaBscConfig, ReentrancyGuard {
         Tranche storage t = _tranches[id];
         if (t.unlocksAt != 0) revert AlreadyDone();
         if (currentEpoch != t.announcedIn + NOTICE) revert WrongEpoch(t.announcedIn + NOTICE);
-        // Counted from the last seal, because the clock of an epoch without moves can start again.
-        if (block.timestamp >= _epochs[currentEpoch - 1].sealedAt + epochLength) revert Lapsed();
+        // Counted from a moment that is past. An epoch without moves stays open for as long as nobody closes it, so
+        // counting from the last seal would let the manager choose the day.
+        if (block.timestamp >= _epochs[t.announcedIn].sealedAt + LAPSES_AFTER * epochLength) revert Lapsed();
 
         _accrueYield();
         if (!_reserveTaken) _takeReserve();

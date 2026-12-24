@@ -33,6 +33,8 @@ export type Job =
 
 /** Rounds from the announcement of a lock to its start, as in the contract. */
 export const NOTICE = 2
+/** Round lengths from the close of the round of the announcement until the lock lapses, as in the contract. */
+export const LAPSES_AFTER = 4
 
 /**
  * Everything that is due now, most useful first. A round is closed as soon as its time is up: nobody can join it any more,
@@ -45,11 +47,13 @@ export function plan(state: Snapshot, policy: Policy): Job[] {
     .filter((lock) => lock.unlocksAt > 0 && !lock.returned && now >= lock.unlocksAt)
     .map((lock): Job => ({ do: 'returnLock', id: lock.id }))
 
-  const announced = state.locks.filter((lock) => lock.unlocksAt === 0)
-  // Also before closing: a lock can start only two rounds after its announcement, and only within one round's length.
-  const lastClose = state.closedRounds.find((r) => r.id === state.round - 1)?.closedAt ?? 0
-  const inTime = now < lastClose + state.roundLength
-  const starts = announced.filter((lock) => inTime && lock.announcedIn + NOTICE === state.round).map((lock): Job => ({ do: 'startLock', id: lock.id }))
+  const inTime = ({ announcedIn }: { announcedIn: number }) => {
+    const closed = state.closedRounds.find((r) => r.id === announcedIn)
+    return closed === undefined || now < closed.closedAt + LAPSES_AFTER * state.roundLength
+  }
+  const announced = state.locks.filter((lock) => lock.unlocksAt === 0 && inTime(lock))
+  // Also before closing: a lock can start only two rounds after its announcement.
+  const starts = announced.filter((lock) => lock.announcedIn + NOTICE === state.round).map((lock): Job => ({ do: 'startLock', id: lock.id }))
 
   const lockWaits = announced.some((lock) => lock.announcedIn + NOTICE > state.round)
   const closing = now >= state.closesAt && (state.crowd > 0 || lockWaits)
