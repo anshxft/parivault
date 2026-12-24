@@ -49,14 +49,16 @@ contract Parivault is ZamaBscConfig, ReentrancyGuard {
         euint64 payRatio; // share of each request that is paid, after the exit cost
         ebool solvent;
         euint64 liquidAfter; // zero when fewer than `minCrowd` wallets deposited
+        uint64 startedAt;
         uint64 sealedAt;
         uint32 crowd; // wallets that moved during the epoch
         bool disclosed;
     }
 
     struct Tranche {
-        euint64 amount;
-        uint64 unlocksAt;
+        euint64 amount; // what the manager asked for until the tranche starts, then what was really locked
+        uint64 announcedIn; // epoch in which it was announced. It can only start in the next one
+        uint64 unlocksAt; // zero until it starts
         bool returned;
     }
 
@@ -69,6 +71,9 @@ contract Parivault is ZamaBscConfig, ReentrancyGuard {
     uint8 public constant EXIT_COST_SHIFT = 5;
     /// @notice One seal credits holders at most 1/2^6 of their position. The rest waits for later seals.
     uint8 public constant CREDIT_SHIFT = 6;
+    /// @dev How many bits of the fill ratio are found in pairs. Chosen by measuring: it brings the longest chain
+    ///      in `seal` under 4M units and leaves the total under 19M, of the network's 5M and 20M.
+    uint8 private constant PAIRED_BITS = 4;
     uint8 private constant CREDIT_BITS = EncryptedRatio.BITS + CREDIT_SHIFT;
     /// @dev Where the two exit cost slopes meet: a third, in 1/4096ths.
     uint32 private constant DEEP_SHORTAGE = 1365;
@@ -88,6 +93,8 @@ contract Parivault is ZamaBscConfig, ReentrancyGuard {
     uint32 public immutable minCrowd;
     /// @notice Interest on every position while a tranche is locked, in basis points per year.
     uint32 public immutable yieldRate;
+    /// @notice Cash that a new tranche must leave behind, in 1/256ths of everything owed at the last seal.
+    uint8 public immutable reserveShare;
 
     uint64 public currentEpoch;
     uint64 public epochStartedAt;
@@ -96,7 +103,7 @@ contract Parivault is ZamaBscConfig, ReentrancyGuard {
 
     euint64 private _liquid;
     euint64 private _requested;
-    euint64 private _lockable; // liquid at the last seal that the manager has not locked since
+    euint64 private _lockable; // liquid at the last seal, less the reserve and what was locked since
     euint64 private _active; // sum of settled positions, the base for credits
     euint64 private _surplus; // exit costs not yet credited
     euint64 private _creditIndex; // running credit per unit of position, in 1/2^18ths
@@ -116,24 +123,29 @@ contract Parivault is ZamaBscConfig, ReentrancyGuard {
     uint64 public yieldFunded; // everything put in through `fundYield`
     /// @notice The most interest that can have been paid so far. The real amount is lower, and encrypted.
     uint64 public yieldCommitted;
+    bool private _reserveTaken; // whether the reserve has been taken off `_lockable` since the last seal
 
     event Moved(address indexed holder, uint64 indexed epoch);
     event Settled(address indexed holder, uint64 indexed epoch);
     event EpochSealed(uint64 indexed epoch, ebool solvent);
     event EpochDisclosed(uint64 indexed epoch, euint64 requested, euint64 paid);
+    event TrancheAnnounced(uint256 indexed id, uint64 indexed epoch);
     event TrancheLocked(uint256 indexed id, uint64 unlocksAt);
     event TrancheReturned(uint256 indexed id);
     event YieldFunded(address indexed from, uint64 amount);
 
     error NotManager();
     error InvalidConfig();
-    error EpochStillOpen(uint64 opensAt);
+    error EpochStillOpen(uint64 endsAt);
+    error EpochOver();
     error EpochNotSealed();
     error NothingToSettle();
     error TooEarly(uint64 allowedAt);
     error AlreadyDone();
     error CrowdTooSmall(uint32 crowd, uint32 needed);
     error NotYourAmount();
+    error NotStarted();
+    error WrongEpoch(uint64 startsIn);
     error TooMuchYield();
 
     constructor(
@@ -143,7 +155,8 @@ contract Parivault is ZamaBscConfig, ReentrancyGuard {
         uint64 disclosureDelay_,
         uint64 trancheTerm_,
         uint32 minCrowd_,
-        uint32 yieldRate_
+        uint32 yieldRate_,
+        uint8 reserveShare_
     ) {
         if (address(asset_) == address(0) || manager_ == address(0) || epochLength_ == 0 || minCrowd_ == 0) {
             revert InvalidConfig();
@@ -155,6 +168,7 @@ contract Parivault is ZamaBscConfig, ReentrancyGuard {
         trancheTerm = trancheTerm_;
         minCrowd = minCrowd_;
         yieldRate = yieldRate_;
+        reserveShare = reserveShare_;
         epochStartedAt = uint64(block.timestamp);
 
         _liquid = FHE.allowThis(FHE.asEuint64(0));
@@ -173,8 +187,14 @@ contract Parivault is ZamaBscConfig, ReentrancyGuard {
 
     /// @notice Deposit, request a redemption, do both, or do neither (send two zeros as a decoy).
     /// @dev The caller must first make this contract an operator on `asset`.
+    ///      Once the epoch's time is up nobody can join it, however late it is sealed. An epoch without moves
+    ///      has nobody to be fair to, so its clock starts again with the first move.
     ///      Oversized redemptions are trimmed to the position. Deposits above `MAX_DEPOSIT` or capacity move zero.
     function move(externalEuint64 depositIn, externalEuint64 redeemIn, bytes calldata proof) external nonReentrant {
+        if (block.timestamp >= epochStartedAt + epochLength) {
+            if (currentMoves != 0) revert EpochOver();
+            epochStartedAt = uint64(block.timestamp);
+        }
         euint64 deposit = FHE.fromExternal(depositIn, proof);
         euint64 redeem = FHE.fromExternal(redeemIn, proof);
 
@@ -224,13 +244,14 @@ contract Parivault is ZamaBscConfig, ReentrancyGuard {
         _creditStayers();
 
         euint64 requested = _requested;
-        euint64 fillRatio = EncryptedRatio.cappedRatio(cash, requested);
-        euint64 payRatio = _afterExitCost(fillRatio);
+        euint64 fillRatio = EncryptedRatio.cappedRatio(cash, requested, PAIRED_BITS);
+        (euint64 payRatio, euint64 costRatio) = _splitFill(fillRatio);
         euint64 paid = requested.apply_(payRatio);
-        euint64 exitCost = requested.apply_(FHE.sub(fillRatio, payRatio));
+        euint64 exitCost = requested.apply_(costRatio);
 
         _liquid = FHE.allowThis(FHE.sub(_liquid, paid));
         _lockable = _liquid;
+        _reserveTaken = false;
         _surplus = FHE.allowThis(FHE.add(_surplus, exitCost));
         _owed = FHE.allowThis(FHE.sub(_owed, exitCost));
         _owedAtSeal = _owed;
@@ -246,6 +267,7 @@ contract Parivault is ZamaBscConfig, ReentrancyGuard {
             payRatio: payRatio,
             solvent: solvent,
             liquidAfter: _liquid,
+            startedAt: epochStartedAt,
             sealedAt: uint64(block.timestamp),
             crowd: currentCrowd,
             disclosed: false
@@ -296,39 +318,55 @@ contract Parivault is ZamaBscConfig, ReentrancyGuard {
 
     // ----------------------------------------------------------------- manager
 
-    /// @notice Move liquid money into a time-locked tranche. Tokens never leave this contract.
-    /// @dev Trimmed to what was liquid at the last seal, never to the live balance. Trimming to the live
-    ///      balance would let the manager lock "everything" between two deposits and read the first one.
-    ///      The manager cannot read the trimmed amount, because after a quiet epoch it could be one deposit.
-    function lockTranche(externalEuint64 amountIn, bytes calldata proof) external returns (uint256 id) {
+    /// @notice Announce that liquid money will go into a time-locked tranche. Tokens never leave this contract.
+    /// @dev Takes effect in the next epoch, so requests already made in this one are filled from cash that the
+    ///      manager cannot touch any more, and everyone who asks later could see it coming.
+    function announceTranche(externalEuint64 amountIn, bytes calldata proof) external returns (uint256 id) {
         if (msg.sender != manager) revert NotManager();
-        return _lock(FHE.fromExternal(amountIn, proof));
+        return _announce(FHE.fromExternal(amountIn, proof));
     }
 
     /// @notice The same for a manager that is a contract and already holds the encrypted amount.
     /// @dev Without the permission check a manager could pass in a holder's position and learn about it.
-    function lockTranche(euint64 amount) external returns (uint256 id) {
+    function announceTranche(euint64 amount) external returns (uint256 id) {
         if (msg.sender != manager) revert NotManager();
         if (!FHE.isSenderAllowed(amount)) revert NotYourAmount();
-        return _lock(amount);
+        return _announce(amount);
     }
 
-    function _lock(euint64 wanted) private returns (uint256 id) {
+    function _announce(euint64 wanted) private returns (uint256 id) {
+        id = _tranches.length;
+        _tranches.push(Tranche(FHE.allowThis(wanted), currentEpoch, 0, false));
+        emit TrancheAnnounced(id, currentEpoch);
+    }
+
+    /// @notice Start an announced tranche. Anyone may, but only during the epoch after its announcement. One that
+    ///         is not started by then has lapsed, so an old announcement cannot be kept back for a bad day.
+    /// @dev Trimmed to what was liquid at the last seal less the reserve, never to the live balance. Trimming to
+    ///      the live balance would let the manager lock "everything" between two deposits and read the first one.
+    ///      The manager cannot read the trimmed amount, because after a quiet epoch it could be one deposit.
+    function startTranche(uint256 id) external {
+        Tranche storage t = _tranches[id];
+        if (t.unlocksAt != 0) revert AlreadyDone();
+        if (currentEpoch != t.announcedIn + 1) revert WrongEpoch(t.announcedIn + 1);
+
         _accrueYield();
-        euint64 amount = FHE.allowThis(FHE.min(wanted, _lockable));
+        if (!_reserveTaken) _takeReserve();
+        euint64 amount = FHE.allowThis(FHE.min(t.amount, _lockable));
         _lockable = FHE.allowThis(FHE.sub(_lockable, amount));
         _liquid = FHE.allowThis(FHE.sub(_liquid, amount));
 
-        id = _tranches.length;
         uint64 unlocksAt = uint64(block.timestamp) + trancheTerm;
         earningUntil = unlocksAt;
-        _tranches.push(Tranche(amount, unlocksAt, false));
+        t.amount = amount;
+        t.unlocksAt = unlocksAt;
         emit TrancheLocked(id, unlocksAt);
     }
 
     /// @notice Return a matured tranche to the liquid side. Anyone may call it.
     function returnTranche(uint256 id) external {
         Tranche storage t = _tranches[id];
+        if (t.unlocksAt == 0) revert NotStarted();
         if (t.returned) revert AlreadyDone();
         if (block.timestamp < t.unlocksAt) revert TooEarly(t.unlocksAt);
         t.returned = true;
@@ -403,7 +441,7 @@ contract Parivault is ZamaBscConfig, ReentrancyGuard {
     /// @dev Credits exit costs from earlier epochs to positions active now. The rate rounds down and the
     ///      amount booked as owed rounds up, so holders can always be paid what the index promises.
     function _creditStayers() private {
-        euint64 rate = EncryptedRatio.cappedRatio(FHE.shl(_surplus, CREDIT_SHIFT), _active);
+        euint64 rate = EncryptedRatio.cappedRatio(FHE.shl(_surplus, CREDIT_SHIFT), _active, 0);
         uint64 roundUp = (uint64(1) << CREDIT_BITS) - 1;
         euint64 credited = FHE.shr(FHE.add(FHE.mul(_active, rate), roundUp), CREDIT_BITS);
 
@@ -447,15 +485,24 @@ contract Parivault is ZamaBscConfig, ReentrancyGuard {
         return (deposited < most ? deposited : most) + yieldCommitted;
     }
 
-    /// @dev fillRatio less the exit cost described at `EXIT_COST_SHIFT`, in 1/4096ths. The cost rounds down to
-    ///      zero when under 0.4% or over 99.2% of requests can be filled.
-    function _afterExitCost(euint64 fillRatio) private returns (euint64) {
+    /// @dev Splits fillRatio into what is paid and the exit cost described at `EXIT_COST_SHIFT`, in 1/4096ths. The
+    ///      cost rounds down to zero when under 0.4% or over 99.2% of requests can be filled.
+    function _splitFill(euint64 fillRatio) private returns (euint64 pay, euint64 cost) {
         euint32 fill = FHE.asEuint32(fillRatio);
         euint32 mild = FHE.sub(uint32(EncryptedRatio.ONE), fill);
         // Wraps when more than half is filled, but is not chosen then.
         euint32 deep = FHE.sub(uint32(2 * EncryptedRatio.ONE), FHE.shl(fill, 2));
         euint32 product = FHE.mul(fill, FHE.select(FHE.lt(fill, DEEP_SHORTAGE), deep, mild));
-        return FHE.asEuint64(FHE.sub(fill, FHE.shr(product, EncryptedRatio.BITS + EXIT_COST_SHIFT)));
+        euint32 kept = FHE.shr(product, EncryptedRatio.BITS + EXIT_COST_SHIFT);
+        return (FHE.asEuint64(FHE.sub(fill, kept)), FHE.asEuint64(kept));
+    }
+
+    /// @dev Here and not in `seal`, which has little room left for encrypted work.
+    function _takeReserve() private {
+        _reserveTaken = true;
+        if (reserveShare == 0) return;
+        euint64 reserve = FHE.shr(FHE.mul(_owedAtSeal, uint64(reserveShare)), 8);
+        _lockable = FHE.select(FHE.ge(_lockable, reserve), FHE.sub(_lockable, reserve), FHE.asEuint64(0));
     }
 
     function _isSolvent() private returns (ebool solvent) {

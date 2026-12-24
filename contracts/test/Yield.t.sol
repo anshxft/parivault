@@ -39,6 +39,7 @@ contract YieldTest is Base {
         _move(alice.addr, 0, 0);
         uint64 atTheEnd = _position(alice.addr);
         assertGt(atTheEnd, 1_000 * USD);
+        _seal();
         vm.warp(start + 3 * TERM);
         _move(alice.addr, 0, 0);
         assertEq(_position(alice.addr), atTheEnd);
@@ -53,6 +54,22 @@ contract YieldTest is Base {
         uint64 earned = _position(alice.addr);
         vm.warp(block.timestamp + 1 hours);
         _lock(100 * USD);
+        _move(alice.addr, 0, 0);
+        assertEq(_position(alice.addr), earned);
+    }
+
+    /// The same for a lock that is started late, some time after the round was closed.
+    function test_timeBeforeALateStartEarnsNothing() public {
+        _open(1_000_000 * USD);
+        _lock(500 * USD);
+        vm.warp(block.timestamp + TERM);
+        uint256 id = _announce(100 * USD);
+        _seal();
+        _move(alice.addr, 0, 0);
+        uint64 earned = _position(alice.addr);
+        vm.warp(block.timestamp + 1 hours);
+        fund.startTranche(id);
+        fund.seal();
         _move(alice.addr, 0, 0);
         assertEq(_position(alice.addr), earned);
     }
@@ -74,7 +91,7 @@ contract YieldTest is Base {
         vm.warp(block.timestamp + TERM);
         _move(eve, 1_000 * USD, 0);
         fund.returnTranche(id);
-        fund.seal();
+        _seal();
         _move(eve, 0, 0);
         assertEq(_position(eve), 1_000 * USD);
     }
@@ -99,8 +116,8 @@ contract YieldTest is Base {
         _move(alice.addr, 0, 0);
         assertEq(_position(alice.addr), 1_000 * USD);
         assertEq(fund.yieldCommitted(), 0);
-        fund.seal();
-        assertTrue(decryptPublic(fund.epochOf(1).solvent));
+        _seal();
+        assertTrue(decryptPublic(fund.epochOf(2).solvent));
     }
 
     /// The answer must stay "no" while principal is missing, however much is set aside for interest.
@@ -131,7 +148,7 @@ contract YieldTest is Base {
             vm.warp(block.timestamp + TERM);
             fund.returnTranche(i);
             _seal();
-            assertTrue(decryptPublic(fund.epochOf(uint64(i) + 1).solvent));
+            assertTrue(decryptPublic(fund.epochOf(fund.currentEpoch() - 1).solvent));
         }
         _move(alice.addr, 0, 0);
         _move(bob.addr, 0, 0);
@@ -158,9 +175,12 @@ contract YieldTest is Base {
     }
 
     function _earnedWithLocks(uint256 count) private returns (uint64) {
-        for (uint256 i = 0; i < count; i++) _lock(0);
-        vm.warp(block.timestamp + 1 days);
-        for (uint256 i = 0; i < count; i++) _lock(0);
+        for (uint256 again = 0; again < 2; again++) {
+            for (uint256 i = 0; i < count; i++) _announce(0);
+            _seal();
+            for (uint256 i = 0; i < count; i++) fund.startTranche(again * count + i);
+            vm.warp(block.timestamp + 1 days);
+        }
         _move(alice.addr, 0, 0);
         return _position(alice.addr);
     }

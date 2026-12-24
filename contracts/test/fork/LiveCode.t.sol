@@ -20,7 +20,8 @@ contract LiveCodeTest is TestFhevm {
             LIVE.disclosureDelay(),
             LIVE.trancheTerm(),
             LIVE.minCrowd(),
-            LIVE.yieldRate()
+            LIVE.yieldRate(),
+            LIVE.reserveShare()
         );
         assertGt(address(LIVE).code.length, 0);
         assertEq(address(LIVE).code, address(rebuilt).code);

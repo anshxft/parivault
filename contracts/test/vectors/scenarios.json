@@ -1,0 +1,1603 @@
+{
+ "stories": [
+  {
+   "id": "A",
+   "name": "Normal liquidity",
+   "deposits": [
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000
+   ],
+   "steps": [
+    {
+     "returns": [],
+     "collectFirst": [],
+     "asks": [],
+     "blanks": [],
+     "lock": 2000,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 4096,
+      "pay": 4096,
+      "requested": 0,
+      "paid": 0,
+      "liquid": 6000000000,
+      "surplus": 0,
+      "locked": 0,
+      "owed": 6000000000,
+      "leavers": 0,
+      "positions": [
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000
+      ],
+      "received": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "returns": [],
+     "collectFirst": [],
+     "asks": [
+      500,
+      700,
+      0,
+      300,
+      0,
+      0
+     ],
+     "blanks": [],
+     "lock": 0,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 4096,
+      "pay": 4096,
+      "requested": 1500000000,
+      "paid": 1500000000,
+      "liquid": 2500000000,
+      "surplus": 0,
+      "locked": 2000000000,
+      "owed": 4500000000,
+      "leavers": 3,
+      "positions": [
+       500000000,
+       300000000,
+       1000000000,
+       700000000,
+       1000000000,
+       1000000000
+      ],
+      "received": [
+       500000000,
+       700000000,
+       0,
+       300000000,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "returns": [],
+     "collectFirst": [],
+     "asks": [],
+     "blanks": [],
+     "lock": 0,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 4096,
+      "pay": 4096,
+      "requested": 0,
+      "paid": 0,
+      "liquid": 2500000000,
+      "surplus": 0,
+      "locked": 2000000000,
+      "owed": 4500000000,
+      "leavers": 0,
+      "positions": [
+       500000000,
+       300000000,
+       1000000000,
+       700000000,
+       1000000000,
+       1000000000
+      ],
+      "received": [
+       500000000,
+       700000000,
+       0,
+       300000000,
+       0,
+       0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "B",
+   "name": "Moderate shortage",
+   "deposits": [
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000
+   ],
+   "steps": [
+    {
+     "returns": [],
+     "collectFirst": [],
+     "asks": [],
+     "blanks": [],
+     "lock": 3600,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 4096,
+      "pay": 4096,
+      "requested": 0,
+      "paid": 0,
+      "liquid": 6000000000,
+      "surplus": 0,
+      "locked": 0,
+      "owed": 6000000000,
+      "leavers": 0,
+      "positions": [
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000
+      ],
+      "received": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "returns": [],
+     "collectFirst": [],
+     "asks": [
+      1000000,
+      1000000,
+      1000000,
+      1000000,
+      0,
+      0
+     ],
+     "blanks": [],
+     "lock": 0,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 2457,
+      "pay": 2427,
+      "requested": 4000000000,
+      "paid": 2370117187,
+      "liquid": 29882813,
+      "surplus": 29296875,
+      "locked": 3600000000,
+      "owed": 3600585941,
+      "leavers": 4,
+      "positions": [
+       400146484,
+       400146484,
+       400146484,
+       400146484,
+       1000000000,
+       1000000000
+      ],
+      "received": [
+       592529296,
+       592529296,
+       592529296,
+       592529296,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "returns": [],
+     "collectFirst": [],
+     "asks": [],
+     "blanks": [],
+     "lock": 0,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 4096,
+      "pay": 4096,
+      "requested": 0,
+      "paid": 0,
+      "liquid": 29882813,
+      "surplus": 13545,
+      "locked": 3600000000,
+      "owed": 3629869271,
+      "leavers": 0,
+      "positions": [
+       400146484,
+       400146484,
+       400146484,
+       400146484,
+       1000000000,
+       1000000000
+      ],
+      "received": [
+       592529296,
+       592529296,
+       592529296,
+       592529296,
+       0,
+       0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "C",
+   "name": "Severe shortage",
+   "deposits": [
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000
+   ],
+   "steps": [
+    {
+     "returns": [],
+     "collectFirst": [],
+     "asks": [],
+     "blanks": [],
+     "lock": 1000000,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 4096,
+      "pay": 4096,
+      "requested": 0,
+      "paid": 0,
+      "liquid": 6000000000,
+      "surplus": 0,
+      "locked": 0,
+      "owed": 6000000000,
+      "leavers": 0,
+      "positions": [
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000
+      ],
+      "received": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "returns": [],
+     "collectFirst": [],
+     "asks": [
+      1000000,
+      400,
+      0,
+      0,
+      0,
+      0
+     ],
+     "blanks": [],
+     "lock": 0,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 4096,
+      "pay": 4096,
+      "requested": 1400000000,
+      "paid": 1400000000,
+      "liquid": 100000000,
+      "surplus": 0,
+      "locked": 4500000000,
+      "owed": 4600000000,
+      "leavers": 2,
+      "positions": [
+       0,
+       600000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000
+      ],
+      "received": [
+       1000000000,
+       400000000,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "returns": [],
+     "collectFirst": [],
+     "asks": [
+      0,
+      1000000,
+      1000000,
+      1000000,
+      1000000,
+      0
+     ],
+     "blanks": [],
+     "lock": 0,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 113,
+      "pay": 107,
+      "requested": 3600000000,
+      "paid": 94042968,
+      "liquid": 5957032,
+      "surplus": 5273437,
+      "locked": 4500000000,
+      "owed": 4500683597,
+      "leavers": 4,
+      "positions": [
+       0,
+       583447265,
+       972412109,
+       972412109,
+       972412109,
+       1000000000
+      ],
+      "received": [
+       1000000000,
+       415673828,
+       26123046,
+       26123046,
+       26123046,
+       0
+      ]
+     }
+    },
+    {
+     "returns": [],
+     "collectFirst": [],
+     "asks": [],
+     "blanks": [],
+     "lock": 0,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 4096,
+      "pay": 4096,
+      "requested": 0,
+      "paid": 0,
+      "liquid": 5957032,
+      "surplus": 2632,
+      "locked": 4500000000,
+      "owed": 4505954402,
+      "leavers": 0,
+      "positions": [
+       0,
+       583447265,
+       972412109,
+       972412109,
+       972412109,
+       1000000000
+      ],
+      "received": [
+       1000000000,
+       415673828,
+       26123046,
+       26123046,
+       26123046,
+       0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "D",
+   "name": "Large investor leaves",
+   "deposits": [
+    12000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000
+   ],
+   "steps": [
+    {
+     "returns": [],
+     "collectFirst": [],
+     "asks": [],
+     "blanks": [],
+     "lock": 9000,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 4096,
+      "pay": 4096,
+      "requested": 0,
+      "paid": 0,
+      "liquid": 17000000000,
+      "surplus": 0,
+      "locked": 0,
+      "owed": 17000000000,
+      "leavers": 0,
+      "positions": [
+       12000000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000
+      ],
+      "received": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "returns": [],
+     "collectFirst": [],
+     "asks": [
+      1000000,
+      300,
+      0,
+      200,
+      0,
+      0
+     ],
+     "blanks": [],
+     "lock": 0,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 2621,
+      "pay": 2592,
+      "requested": 12500000000,
+      "paid": 7910156250,
+      "liquid": 89843750,
+      "surplus": 88500976,
+      "locked": 9000000000,
+      "owed": 9001342774,
+      "leavers": 3,
+      "positions": [
+       4321289062,
+       808032226,
+       1000000000,
+       872021484,
+       1000000000,
+       1000000000
+      ],
+      "received": [
+       7593750000,
+       189843750,
+       0,
+       126562500,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "returns": [],
+     "collectFirst": [],
+     "asks": [],
+     "blanks": [],
+     "lock": 0,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 4096,
+      "pay": 4096,
+      "requested": 0,
+      "paid": 0,
+      "liquid": 89843750,
+      "surplus": 13502,
+      "locked": 9000000000,
+      "owed": 9089830248,
+      "leavers": 0,
+      "positions": [
+       4321289062,
+       808032226,
+       1000000000,
+       872021484,
+       1000000000,
+       1000000000
+      ],
+      "received": [
+       7593750000,
+       189843750,
+       0,
+       126562500,
+       0,
+       0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "E",
+   "name": "Too few leave to show a total",
+   "deposits": [
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000
+   ],
+   "steps": [
+    {
+     "returns": [],
+     "collectFirst": [],
+     "asks": [],
+     "blanks": [],
+     "lock": 4500,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 4096,
+      "pay": 4096,
+      "requested": 0,
+      "paid": 0,
+      "liquid": 6000000000,
+      "surplus": 0,
+      "locked": 0,
+      "owed": 6000000000,
+      "leavers": 0,
+      "positions": [
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000
+      ],
+      "received": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "returns": [],
+     "collectFirst": [],
+     "asks": [
+      1000000,
+      1000000,
+      0,
+      0,
+      0,
+      0
+     ],
+     "blanks": [
+      2,
+      3
+     ],
+     "lock": 0,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 3072,
+      "pay": 3048,
+      "requested": 2000000000,
+      "paid": 1488281250,
+      "liquid": 11718750,
+      "surplus": 11718750,
+      "locked": 4500000000,
+      "owed": 4500000000,
+      "leavers": 2,
+      "positions": [
+       250000000,
+       250000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000
+      ],
+      "received": [
+       744140625,
+       744140625,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "returns": [],
+     "collectFirst": [],
+     "asks": [],
+     "blanks": [],
+     "lock": 0,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 4096,
+      "pay": 4096,
+      "requested": 0,
+      "paid": 0,
+      "liquid": 11718750,
+      "surplus": 11444,
+      "locked": 4500000000,
+      "owed": 4511707306,
+      "leavers": 0,
+      "positions": [
+       250000000,
+       250000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000
+      ],
+      "received": [
+       744140625,
+       744140625,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "F",
+   "name": "Only blank moves",
+   "deposits": [
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000
+   ],
+   "steps": [
+    {
+     "returns": [],
+     "collectFirst": [],
+     "asks": [],
+     "blanks": [],
+     "lock": 3000,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 4096,
+      "pay": 4096,
+      "requested": 0,
+      "paid": 0,
+      "liquid": 6000000000,
+      "surplus": 0,
+      "locked": 0,
+      "owed": 6000000000,
+      "leavers": 0,
+      "positions": [
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000
+      ],
+      "received": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "returns": [],
+     "collectFirst": [],
+     "asks": [],
+     "blanks": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "lock": 0,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 4096,
+      "pay": 4096,
+      "requested": 0,
+      "paid": 0,
+      "liquid": 3000000000,
+      "surplus": 0,
+      "locked": 3000000000,
+      "owed": 6000000000,
+      "leavers": 0,
+      "positions": [
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000
+      ],
+      "received": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "returns": [],
+     "collectFirst": [],
+     "asks": [],
+     "blanks": [],
+     "lock": 0,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 4096,
+      "pay": 4096,
+      "requested": 0,
+      "paid": 0,
+      "liquid": 3000000000,
+      "surplus": 0,
+      "locked": 3000000000,
+      "owed": 6000000000,
+      "leavers": 0,
+      "positions": [
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000
+      ],
+      "received": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "G",
+   "name": "Shortage, then full recovery",
+   "deposits": [
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000
+   ],
+   "steps": [
+    {
+     "returns": [],
+     "collectFirst": [],
+     "asks": [],
+     "blanks": [],
+     "lock": 4500,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 4096,
+      "pay": 4096,
+      "requested": 0,
+      "paid": 0,
+      "liquid": 6000000000,
+      "surplus": 0,
+      "locked": 0,
+      "owed": 6000000000,
+      "leavers": 0,
+      "positions": [
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000
+      ],
+      "received": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "returns": [],
+     "collectFirst": [],
+     "asks": [
+      1000000,
+      1000000,
+      1000000,
+      1000000,
+      0,
+      0
+     ],
+     "blanks": [],
+     "lock": 0,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 1536,
+      "pay": 1506,
+      "requested": 4000000000,
+      "paid": 1470703125,
+      "liquid": 29296875,
+      "surplus": 29296875,
+      "locked": 4500000000,
+      "owed": 4500000001,
+      "leavers": 4,
+      "positions": [
+       625000000,
+       625000000,
+       625000000,
+       625000000,
+       1000000000,
+       1000000000
+      ],
+      "received": [
+       367675781,
+       367675781,
+       367675781,
+       367675781,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "returns": [],
+     "collectFirst": [],
+     "asks": [],
+     "blanks": [],
+     "lock": 0,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 4096,
+      "pay": 4096,
+      "requested": 0,
+      "paid": 0,
+      "liquid": 29296875,
+      "surplus": 11444,
+      "locked": 4500000000,
+      "owed": 4529285432,
+      "leavers": 0,
+      "positions": [
+       625000000,
+       625000000,
+       625000000,
+       625000000,
+       1000000000,
+       1000000000
+      ],
+      "received": [
+       367675781,
+       367675781,
+       367675781,
+       367675781,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "returns": [
+      0
+     ],
+     "collectFirst": [],
+     "asks": [
+      1000000,
+      1000000,
+      1000000,
+      1000000,
+      1000000,
+      1000000
+     ],
+     "blanks": [],
+     "lock": 0,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 4096,
+      "pay": 4096,
+      "requested": 4529285426,
+      "paid": 4529285426,
+      "liquid": 11449,
+      "surplus": 11444,
+      "locked": 0,
+      "owed": 6,
+      "leavers": 6,
+      "positions": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "received": [
+       996743201,
+       996743201,
+       996743201,
+       996743201,
+       1006507873,
+       1006507873
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "H",
+   "name": "Nobody withdraws",
+   "deposits": [
+    1000,
+    2000,
+    500,
+    1000,
+    0,
+    0
+   ],
+   "steps": [
+    {
+     "returns": [],
+     "collectFirst": [],
+     "asks": [],
+     "blanks": [],
+     "lock": 1000,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 4096,
+      "pay": 4096,
+      "requested": 0,
+      "paid": 0,
+      "liquid": 4500000000,
+      "surplus": 0,
+      "locked": 0,
+      "owed": 4500000000,
+      "leavers": 0,
+      "positions": [
+       1000000000,
+       2000000000,
+       500000000,
+       1000000000,
+       0,
+       0
+      ],
+      "received": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "returns": [],
+     "collectFirst": [],
+     "asks": [],
+     "blanks": [],
+     "lock": 0,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 4096,
+      "pay": 4096,
+      "requested": 0,
+      "paid": 0,
+      "liquid": 3500000000,
+      "surplus": 0,
+      "locked": 1000000000,
+      "owed": 4500000000,
+      "leavers": 0,
+      "positions": [
+       1000000000,
+       2000000000,
+       500000000,
+       1000000000,
+       0,
+       0
+      ],
+      "received": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "returns": [],
+     "collectFirst": [],
+     "asks": [],
+     "blanks": [],
+     "lock": 0,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 4096,
+      "pay": 4096,
+      "requested": 0,
+      "paid": 0,
+      "liquid": 3500000000,
+      "surplus": 0,
+      "locked": 1000000000,
+      "owed": 4500000000,
+      "leavers": 0,
+      "positions": [
+       1000000000,
+       2000000000,
+       500000000,
+       1000000000,
+       0,
+       0
+      ],
+      "received": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "I",
+   "name": "Shortage after shortage",
+   "deposits": [
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000
+   ],
+   "steps": [
+    {
+     "returns": [],
+     "collectFirst": [],
+     "asks": [],
+     "blanks": [],
+     "lock": 4000,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 4096,
+      "pay": 4096,
+      "requested": 0,
+      "paid": 0,
+      "liquid": 6000000000,
+      "surplus": 0,
+      "locked": 0,
+      "owed": 6000000000,
+      "leavers": 0,
+      "positions": [
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000
+      ],
+      "received": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "returns": [],
+     "collectFirst": [],
+     "asks": [
+      1000000,
+      1000000,
+      1000000,
+      1000000,
+      0,
+      0
+     ],
+     "blanks": [],
+     "lock": 0,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 2048,
+      "pay": 2016,
+      "requested": 4000000000,
+      "paid": 1968750000,
+      "liquid": 31250000,
+      "surplus": 31250000,
+      "locked": 4000000000,
+      "owed": 4000000000,
+      "leavers": 4,
+      "positions": [
+       500000000,
+       500000000,
+       500000000,
+       500000000,
+       1000000000,
+       1000000000
+      ],
+      "received": [
+       492187500,
+       492187500,
+       492187500,
+       492187500,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "returns": [],
+     "collectFirst": [],
+     "asks": [
+      1000000,
+      1000000,
+      1000000,
+      0,
+      1000000,
+      0
+     ],
+     "blanks": [],
+     "lock": 0,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 51,
+      "pay": 48,
+      "requested": 2500000000,
+      "paid": 29296875,
+      "liquid": 1953125,
+      "surplus": 9643554,
+      "locked": 4000000000,
+      "owed": 3992309571,
+      "leavers": 4,
+      "positions": [
+       493774414,
+       493774414,
+       493774414,
+       500000000,
+       987548828,
+       1000000000
+      ],
+      "received": [
+       498046875,
+       498046875,
+       498046875,
+       492187500,
+       11718750,
+       0
+      ]
+     }
+    },
+    {
+     "returns": [
+      0
+     ],
+     "collectFirst": [],
+     "asks": [
+      500,
+      0,
+      0,
+      500,
+      0,
+      0
+     ],
+     "blanks": [],
+     "lock": 2000,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 4096,
+      "pay": 4096,
+      "requested": 993774414,
+      "paid": 993774414,
+      "liquid": 3008178711,
+      "surplus": 5626,
+      "locked": 0,
+      "owed": 3008173085,
+      "leavers": 2,
+      "positions": [
+       0,
+       493774414,
+       493774414,
+       7837742,
+       987548828,
+       1000000000
+      ],
+      "received": [
+       991821289,
+       498046875,
+       498046875,
+       992187500,
+       11718750,
+       0
+      ]
+     }
+    },
+    {
+     "returns": [],
+     "collectFirst": [],
+     "asks": [
+      1000000,
+      1000000,
+      1000000,
+      1000000,
+      1000000,
+      0
+     ],
+     "blanks": [],
+     "lock": 0,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 2075,
+      "pay": 2044,
+      "requested": 1989317034,
+      "paid": 992715824,
+      "liquid": 15462887,
+      "surplus": 15057677,
+      "locked": 2000000000,
+      "owed": 2000405213,
+      "leavers": 4,
+      "positions": [
+       0,
+       244419534,
+       244419534,
+       3867206,
+       488839068,
+       1000000000
+      ],
+      "received": [
+       991821289,
+       745248026,
+       745248026,
+       996098716,
+       506121053,
+       0
+      ]
+     }
+    },
+    {
+     "returns": [],
+     "collectFirst": [],
+     "asks": [],
+     "blanks": [],
+     "lock": 0,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 4096,
+      "pay": 4096,
+      "requested": 0,
+      "paid": 0,
+      "liquid": 15462887,
+      "surplus": 157,
+      "locked": 2000000000,
+      "owed": 2015462733,
+      "leavers": 0,
+      "positions": [
+       0,
+       244419534,
+       244419534,
+       3867206,
+       488839068,
+       1000000000
+      ],
+      "received": [
+       991821289,
+       745248026,
+       745248026,
+       996098716,
+       506121053,
+       0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "J",
+   "name": "Collected three rounds late",
+   "deposits": [
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000
+   ],
+   "steps": [
+    {
+     "returns": [],
+     "collectFirst": [],
+     "asks": [],
+     "blanks": [],
+     "lock": 3000,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 4096,
+      "pay": 4096,
+      "requested": 0,
+      "paid": 0,
+      "liquid": 6000000000,
+      "surplus": 0,
+      "locked": 0,
+      "owed": 6000000000,
+      "leavers": 0,
+      "positions": [
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000
+      ],
+      "received": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "returns": [],
+     "collectFirst": [],
+     "asks": [
+      1000000,
+      1000000,
+      1000000,
+      1000000,
+      0,
+      0
+     ],
+     "blanks": [],
+     "lock": 0,
+     "collectAll": false,
+     "collect": [
+      1,
+      2
+     ],
+     "expected": {
+      "fill": 3072,
+      "pay": 3048,
+      "requested": 4000000000,
+      "paid": 2976562500,
+      "liquid": 23437500,
+      "surplus": 23437500,
+      "locked": 3000000000,
+      "owed": 4488281250,
+      "leavers": 4,
+      "positions": [
+       0,
+       250000000,
+       250000000,
+       0,
+       1000000000,
+       1000000000
+      ],
+      "received": [
+       0,
+       744140625,
+       744140625,
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "returns": [],
+     "collectFirst": [],
+     "asks": [
+      0,
+      200,
+      0,
+      0,
+      0,
+      0
+     ],
+     "blanks": [],
+     "lock": 0,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 480,
+      "pay": 458,
+      "requested": 200000000,
+      "paid": 22363281,
+      "liquid": 1074219,
+      "surplus": 1076888,
+      "locked": 3000000000,
+      "owed": 4488278581,
+      "leavers": 1,
+      "positions": [
+       0,
+       227071952,
+       250000000,
+       0,
+       1000000000,
+       1000000000
+      ],
+      "received": [
+       0,
+       766503906,
+       744140625,
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "returns": [],
+     "collectFirst": [],
+     "asks": [],
+     "blanks": [],
+     "lock": 0,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 4096,
+      "pay": 4096,
+      "requested": 0,
+      "paid": 0,
+      "liquid": 1074219,
+      "surplus": 9119,
+      "locked": 3000000000,
+      "owed": 4489346350,
+      "leavers": 0,
+      "positions": [
+       0,
+       227071952,
+       250000000,
+       0,
+       1000000000,
+       1000000000
+      ],
+      "received": [
+       0,
+       766503906,
+       744140625,
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "returns": [
+      0
+     ],
+     "collectFirst": [
+      0,
+      3
+     ],
+     "asks": [
+      1000000,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "blanks": [],
+     "lock": 0,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 4096,
+      "pay": 4096,
+      "requested": 250000000,
+      "paid": 250000000,
+      "liquid": 2751074219,
+      "surplus": 9119,
+      "locked": 0,
+      "owed": 2751065100,
+      "leavers": 1,
+      "positions": [
+       0,
+       227071952,
+       250000000,
+       250000000,
+       1000000000,
+       1000000000
+      ],
+      "received": [
+       994140625,
+       766503906,
+       744140625,
+       744140625,
+       0,
+       0
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

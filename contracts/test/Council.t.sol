@@ -20,7 +20,7 @@ contract CouncilTest is Base {
         cat = makeAccount("cat");
         // As in script/Deploy.s.sol: the fund names the address its council is about to get.
         address next = vm.computeCreateAddress(address(this), vm.getNonce(address(this)) + 1);
-        fund = new Parivault(token, next, EPOCH, DELAY, TERM, CROWD, YIELD_BPS);
+        fund = new Parivault(token, next, EPOCH, DELAY, TERM, CROWD, YIELD_BPS, 0);
         council = new Council(fund, [ann.addr, ben.addr, cat.addr]);
         address[3] memory who = [alice.addr, bob.addr, carol.addr];
         for (uint256 i = 0; i < 3; i++) {
@@ -38,6 +38,9 @@ contract CouncilTest is Base {
         assertEq(fund.trancheCount(), 0);
         vm.prank(ben.addr);
         uint256 tranche = council.approveLock(id);
+        assertEq(plaintextOf(fund.liquid()), 270 * USD); // only announced so far
+        _seal();
+        fund.startTranche(tranche);
         assertEq(plaintextOf(fund.trancheOf(tranche).amount), 200 * USD);
         assertEq(plaintextOf(fund.liquid()), 70 * USD);
     }
@@ -73,7 +76,7 @@ contract CouncilTest is Base {
     function test_membersCannotGoAroundTheCouncil() public {
         vm.prank(ann.addr);
         vm.expectRevert(Parivault.NotManager.selector);
-        fund.lockTranche(euint64.wrap(0));
+        fund.announceTranche(euint64.wrap(0));
     }
 
     /// The second member approves a number they have read, and nobody else sees it.
@@ -113,7 +116,12 @@ contract CouncilTest is Base {
         assertEq(this.decryptAs(fund.epochOf(1).liquidAfter, ann.key), 0);
         uint256 id = _propose(ann.addr, type(uint64).max);
         vm.prank(ben.addr);
-        euint64 locked = fund.trancheOf(council.approveLock(id)).amount;
+        uint256 tranche = council.approveLock(id);
+        resetHCU();
+        _seal();
+        resetHCU();
+        fund.startTranche(tranche);
+        euint64 locked = fund.trancheOf(tranche).amount;
         vm.expectRevert();
         this.decryptAs(locked, ann.key);
     }
@@ -123,7 +131,7 @@ contract CouncilTest is Base {
         euint64 position = fund.holderOf(alice.addr).position;
         vm.prank(address(council));
         vm.expectRevert(Parivault.NotYourAmount.selector);
-        fund.lockTranche(position);
+        fund.announceTranche(position);
     }
 
     function test_councilNeedsItsOwnFund() public {
@@ -146,7 +154,7 @@ contract CouncilTest is Base {
 
     function createPair(address[3] memory who) external returns (Council) {
         address next = vm.computeCreateAddress(address(this), vm.getNonce(address(this)) + 1);
-        return new Council(new Parivault(token, next, EPOCH, DELAY, TERM, CROWD, YIELD_BPS), who);
+        return new Council(new Parivault(token, next, EPOCH, DELAY, TERM, CROWD, YIELD_BPS, 0), who);
     }
 
     function _propose(address who, uint64 amount) private returns (uint256) {

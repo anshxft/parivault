@@ -69,9 +69,12 @@ contract PrivacyTest is Base {
     /// tranche, which gave the manager the first deposit exactly.
     function test_managerCannotIsolateADepositByLocking() public {
         _threeRedeem(); // leaves 270 liquid, which the manager may already read
+        uint256 id = _announce(type(uint64).max);
+        resetHCU();
+        _seal();
         _move(alice.addr, 123 * USD, 0);
         resetHCU();
-        uint256 id = _lock(type(uint64).max);
+        fund.startTranche(id);
         assertEq(plaintextOf(fund.trancheOf(id).amount), 270 * USD);
         _assertHidden(fund.trancheOf(id).amount, manager.key);
     }

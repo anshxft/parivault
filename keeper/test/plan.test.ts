@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { plan, type Policy, type Snapshot } from '../src/plan.ts'
 
-const POLICY: Policy = { patience: 600, payHolders: false }
+const POLICY: Policy = { payHolders: false }
 const HOLDER = '0x0000000000000000000000000000000000000001'
 const state = (changes: Partial<Snapshot> = {}): Snapshot => ({
   now: 1000, round: 2, closesAt: 900, crowd: 3, minCrowd: 3, disclosureDelay: 100,
@@ -19,15 +19,27 @@ test('does not close a round before its end', () => {
 test('never closes an empty round, however old', () => {
   assert.deepEqual(jobs({ crowd: 0, now: 1e9 }), [])
 })
-test('holds a quiet round open, then closes it when patience runs out', () => {
-  assert.deepEqual(jobs({ crowd: 1, now: 1499 }), [])
-  assert.deepEqual(jobs({ crowd: 1, now: 1500 }), [{ do: 'closeRound', round: 2 }])
+test('does not keep one lonely wallet waiting, because nobody can join a finished round', () => {
+  assert.deepEqual(jobs({ crowd: 1 }), [{ do: 'closeRound', round: 2 }])
+})
+test('starts a lock in the round after its announcement and at no other time', () => {
+  const lock = (announcedIn: number) => [{ id: 0, announcedIn, unlocksAt: 0, returned: false }]
+  const early = { closesAt: 2000 }
+  assert.deepEqual(jobs({ ...early, locks: lock(1) }), [{ do: 'startLock', id: 0 }])
+  assert.deepEqual(jobs({ ...early, locks: lock(2) }), [])
+  assert.deepEqual(jobs({ ...early, locks: lock(0) }), [], 'it has lapsed')
+  assert.deepEqual(jobs({ locks: lock(1) }), [{ do: 'startLock', id: 0 }, { do: 'closeRound', round: 2 }], 'before it lapses')
+})
+test('closes an empty round when a lock waits for the next one', () => {
+  const locks = [{ id: 0, announcedIn: 2, unlocksAt: 0, returned: false }]
+  assert.deepEqual(jobs({ crowd: 0, locks }), [{ do: 'closeRound', round: 2 }])
+  assert.deepEqual(jobs({ crowd: 0, locks, closesAt: 1001 }), [])
 })
 test('returns only matured locks, and before closing the round', () => {
   const locks = [
-    { id: 0, unlocksAt: 1000, returned: false },
-    { id: 1, unlocksAt: 1001, returned: false },
-    { id: 2, unlocksAt: 1, returned: true },
+    { id: 0, announcedIn: 0, unlocksAt: 1000, returned: false },
+    { id: 1, announcedIn: 0, unlocksAt: 1001, returned: false },
+    { id: 2, announcedIn: 0, unlocksAt: 1, returned: true },
   ]
   assert.deepEqual(jobs({ locks }), [{ do: 'returnLock', id: 0 }, { do: 'closeRound', round: 2 }])
 })

@@ -135,9 +135,9 @@ contract ParivaultTest is Base {
 
     function test_onlyManagerLocks() public {
         vm.expectRevert(Parivault.NotManager.selector);
-        fund.lockTranche(externalEuint64.wrap(0), "");
+        fund.announceTranche(externalEuint64.wrap(0), "");
         vm.expectRevert(Parivault.NotManager.selector);
-        fund.lockTranche(euint64.wrap(0));
+        fund.announceTranche(euint64.wrap(0));
     }
 
     /// An observer comparing logs must not be able to tell a deposit from an exit or a decoy.
@@ -172,8 +172,13 @@ contract ParivaultTest is Base {
         _depositThree(1_000 * USD);
         _seal();
         resetHCU();
-        _lock(2_900 * USD);
-        _report("lock", lastHCU());
+        uint256 id = _announce(2_900 * USD);
+        _report("announce", lastHCU());
+        resetHCU();
+        _seal();
+        resetHCU();
+        fund.startTranche(id);
+        _report("start a lock", lastHCU());
         _fundYield(1_000_000 * USD); // so that every call below also pays interest
         vm.warp(block.timestamp + 5 minutes);
         resetHCU();
@@ -250,7 +255,8 @@ contract ParivaultTest is Base {
     function _report(string memory label, FhevmHCUMeter memory m) internal {
         emit log_named_uint(string.concat(label, " total"), m.transaction);
         emit log_named_uint(string.concat(label, " depth"), m.maxHandle);
-        assertLe(m.transaction, 20_000_000);
-        assertLe(m.maxHandle, 4_750_000); // 5% below the cap, since a seal that reverts would freeze exits
+        // The network allows 20M and 5M. A seal that reverts would freeze exits, so stop well before that.
+        assertLe(m.transaction, 18_500_000);
+        assertLe(m.maxHandle, 4_000_000);
     }
 }

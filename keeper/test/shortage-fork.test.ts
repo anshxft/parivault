@@ -17,17 +17,16 @@ import { councilAbi, fundAbi } from '../../web/src/fund/abi.ts'
 import { openChain } from '../src/fund.ts'
 import { openKeystore } from '../src/keystore.ts'
 import { PUBLIC_RPC } from '../src/options.ts'
-import { openPrivacy } from '../src/private.ts'
 import { send, type Call } from '../src/send.ts'
 import { threeAccounts } from '../src/wallets.ts'
 
 // BNB testnet charges 0.1 gwei. Without this the copy would ask ten times as much.
-const REAL_PRICE = ['--gas-price', '100000000', '--block-base-fee-per-gas', '0', '--disable-min-priority-fee']
+const REAL_PRICE = ['--gas-price', '100000000', '--block-base-fee-per-gas', '0', '--disable-min-priority-fee', '--block-time', '1']
 const PORT = 8562
 const RPC = `http://127.0.0.1:${PORT}`
 const PRIVATE_USDC = '0xbD875FBC6048461f703691793049Da082CeF9e78'
 const PUBLIC_USDC = '0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC'
-const tokenAbi = parseAbi(['function mint(address,uint256)', 'function wrap(address,uint256)', 'function setOperator(address,uint48)'])
+const tokenAbi = parseAbi(['function mint(address,uint256)'])
 const here = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 const home = mkdtempSync(join(tmpdir(), 'shortage-'))
 const copy = createTestClient({ mode: 'anvil', chain: bscTestnet, transport: http(RPC, { retryCount: 0 }) }).extend(publicActions)
@@ -50,7 +49,7 @@ test('three wallets run on a fund that has locked half its money', { timeout: 90
   // This published test key has a life of its own on the real network, so give it a clean account here.
   await copy.setCode({ address: account.address, bytecode: '0x' })
   await copy.setBalance({ address: account.address, value: parseEther('1') })
-  const { client, walletFor } = await openChain(RPC)
+  const { client, walletFor } = await openChain([RPC])
   const wallet = walletFor(account)
   const codeOf = (name: string) =>
     (JSON.parse(readFileSync(here(`../../contracts/out/${name}.sol/${name}.json`), 'utf8')) as { bytecode: { object: Hex } }).bytecode.object
@@ -60,46 +59,38 @@ test('three wallets run on a fund that has locked half its money', { timeout: 90
   }
   const nonce = await client.getTransactionCount({ address: account.address })
   const council = getContractAddress({ from: account.address, nonce: BigInt(nonce + 1) })
-  const fund = await deploy(encodeDeployData({ abi: fundAbi, bytecode: codeOf('Parivault'), args: [PRIVATE_USDC, council, 300n, 1800n, 3600n, 3, 50_000] }))
+  const fund = await deploy(encodeDeployData({ abi: fundAbi, bytecode: codeOf('Parivault'), args: [PRIVATE_USDC, council, 300n, 1800n, 3600n, 3, 50_000, 64] }))
   const members = threeAccounts(key).map((a) => a.address) as [Address, Address, Address]
   await deploy(encodeDeployData({ abi: councilAbi, bytecode: codeOf('Council'), args: [fund, members] }))
   const go = async (call: Call) => assert.equal((await send(client, wallet, call, call.functionName)).status, 'sent')
-  const token = { address: PRIVATE_USDC, abi: tokenAbi } as const
   // Money for interest, so that every step below pays what it would cost on the live fund.
   const reserve = 1_000_000_000_000n
   await go({ address: PUBLIC_USDC, abi: tokenAbi, functionName: 'mint', args: [account.address, reserve] })
   await go({ address: PUBLIC_USDC, abi: erc20Abi, functionName: 'approve', args: [fund, reserve] })
   await go({ address: fund, abi: fundAbi, functionName: 'fundYield', args: [reserve] })
-  await go({ address: PUBLIC_USDC, abi: tokenAbi, functionName: 'mint', args: [account.address, 250_000_000n] })
-  await go({ address: PUBLIC_USDC, abi: erc20Abi, functionName: 'approve', args: [PRIVATE_USDC, 250_000_000n] })
-  await go({ ...token, functionName: 'wrap', args: [account.address, 250_000_000n] })
-  await go({ ...token, functionName: 'setOperator', args: [fund, 2 ** 47] })
-  const privacy = openPrivacy(client, wallet, RPC)
-  const args = await privacy.encrypt(fund, [250_000_000n, 0n]).finally(() => privacy.close())
-  await go({ address: fund, abi: fundAbi, functionName: 'move', args })
-  await pass(300)
-  await go({ address: fund, abi: fundAbi, functionName: 'seal', args: [] })
 
   // Only now a small balance, close to what a faucet gives, so that running out would show.
-  await copy.setBalance({ address: account.address, value: parseEther('0.0025') })
-
-  const shortage = (...more: string[]) => run(['--rpc', RPC, '--fund', fund, '--account', 'test-wallet', '--no-wait', ...more])
+  await copy.setBalance({ address: account.address, value: parseEther('0.0045') })
+  const evidence = join(home, 'evidence.json')
+  const shortage = (...more: string[]) =>
+    run(['--rpc', RPC, '--fund', fund, '--account', 'test-wallet', '--no-wait', '--recovery', '--evidence', evidence, ...more])
   const preview = await shortage()
   assert.match(preview.out, /Nothing was sent/, preview.err)
-  assert.equal(await round(fund), 1n)
+  assert.equal(await round(fund), 0n)
 
   // With enough for the preparations only, it stops before the first deposit and leaves the round untouched.
-  await copy.setBalance({ address: account.address, value: parseEther('0.0018') })
+  await copy.setBalance({ address: account.address, value: parseEther('0.0021') })
   const poor = await shortage('--send')
   assert.equal(await copy.readContract({ address: fund, abi: fundAbi, functionName: 'currentCrowd' }), 0)
-  await copy.setBalance({ address: account.address, value: parseEther('0.0025') })
+  await copy.setBalance({ address: account.address, value: parseEther('0.0045') })
 
   const outputs: string[] = []
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 9; i++) {
     const { out, err } = await shortage('--send')
     outputs.push(out, err)
-    if (!/Run the same command again/.test(out)) break
-    await pass(i === 1 ? 300 : 1800)
+    const wait = /Next: Wallet \d (closes|opens|returns)/.exec(out)?.[1]
+    if (!wait) break
+    await pass({ closes: 300, opens: 1800, returns: 3600 }[wait]!)
   }
   const story = outputs.join('\n')
   if (process.env.SHOW) console.log(story)
@@ -107,14 +98,21 @@ test('three wallets run on a fund that has locked half its money', { timeout: 90
   assert.match(story, /The run is over/)
   assert.match(story, /Run the same command again to read them/)
   assert.match(poor.err, /to go on safely/)
-  assert.equal([...story.matchAll(/asks for everything back: done/g)].length, 3)
-  assert.equal([...story.matchAll(/collects its share: done/g)].length, 3)
-  const e = await copy.readContract({ address: fund, abi: fundAbi, functionName: 'epochOf', args: [2n] })
+  const times = (pattern: RegExp) => [...story.matchAll(pattern)].length
+  assert.equal(times(/asks for everything back: done/g), 3)
+  assert.equal(times(/collects its share: done/g), 3)
+  assert.equal(times(/starts the lock: done/g), 1)
+  assert.equal(times(/sends a blank move: done/g), 1)
+  assert.equal(times(/collects the rest: done/g), 1)
+  const e = await copy.readContract({ address: fund, abi: fundAbi, functionName: 'epochOf', args: [1n] })
   assert.equal(e.crowd, 3)
   assert.equal(e.disclosed, true)
   assert.equal((await copy.readContract({ address: fund, abi: fundAbi, functionName: 'trancheOf', args: [0n] })).returned, true)
-  assert.match(story, /agrees, which locks it: done/)
   assert.ok((await copy.readContract({ address: fund, abi: fundAbi, functionName: 'yieldCommitted' })) > 0n)
+  const written = JSON.parse(readFileSync(evidence, 'utf8')) as { complete: boolean; transactions: { step: string; gasUsed: number; succeeded: boolean }[] }
+  assert.equal(written.complete, false, 'nothing could be read here, and the file must say so')
+  assert.ok(written.transactions.every((t) => t.succeeded))
+  if (process.env.SHOW) console.table(written.transactions)
 })
 
 const round = (fund: Address) => copy.readContract({ address: fund, abi: fundAbi, functionName: 'currentEpoch' })

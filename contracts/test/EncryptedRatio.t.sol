@@ -8,9 +8,14 @@ import {EncryptedRatio} from "../src/EncryptedRatio.sol";
 
 contract RatioHarness is ZamaBscConfig {
     euint64 public result;
+    uint8 public paired;
+
+    function pair(uint8 bits) external {
+        paired = bits;
+    }
 
     function run(uint64 a, uint64 b) external {
-        result = FHE.allowThis(EncryptedRatio.cappedRatio(FHE.asEuint64(a), FHE.asEuint64(b)));
+        result = FHE.allowThis(EncryptedRatio.cappedRatio(FHE.asEuint64(a), FHE.asEuint64(b), paired));
     }
 }
 
@@ -47,7 +52,8 @@ contract EncryptedRatioTest is TestFhevm {
     }
 
     /// forge-config: default.fuzz.runs = 64
-    function testFuzz_matchesPlainDivision(uint64 a, uint64 b) public {
+    function testFuzz_matchesPlainDivision(uint64 a, uint64 b, uint8 pairs) public {
+        h.pair(uint8(bound(pairs, 0, 6)) * 2);
         _check(uint64(bound(a, 0, 1 << 50)), uint64(bound(b, 0, 1 << 50)));
     }
 }

@@ -36,12 +36,14 @@ contract Deploy is Script {
         // 5% a year, sped up a hundred times so that it shows within an hour.
         uint32 yieldRate = uint32(vm.envOr("YIELD_BPS", uint256(50_000)));
         uint64 reserve = uint64(vm.envOr("YIELD_RESERVE", uint256(1_000_000e6)));
+        // A quarter of everything owed has to stay in cash when money is locked.
+        uint8 reserveShare = uint8(vm.envOr("RESERVE_SHARE", uint256(64)));
         address[3] memory members = _members();
 
         // The fund's manager can never change, so it has to name the council before that exists.
         address next = vm.computeCreateAddress(msg.sender, vm.getNonce(msg.sender) + 1);
         vm.startBroadcast();
-        fund = new Parivault(CUSDC, next, epochLength, disclosureDelay, trancheTerm, minCrowd, yieldRate);
+        fund = new Parivault(CUSDC, next, epochLength, disclosureDelay, trancheTerm, minCrowd, yieldRate, reserveShare);
         council = new Council(fund, members); // reverts unless it got that address
         IPlayMoney usdc = IPlayMoney(CUSDC.underlying());
         usdc.mint(msg.sender, reserve);

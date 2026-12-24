@@ -7,7 +7,7 @@ import {Parivault} from "./Parivault.sol";
 
 /// @title Council
 /// @notice Three people who manage a Parivault together. Locking money takes two of them.
-/// @dev The council is the fund's `manager`, so it can lock money for a fixed time and nothing else. It cannot
+/// @dev The council is the fund's `manager`, so it can announce that money will be locked for a fixed time, and nothing else. It cannot
 ///      move, take or freeze a holder's money, stop a seal, or stop totals being published.
 ///
 ///      One person can propose an amount. Every member may decrypt it, so the second one approves a number
@@ -68,7 +68,8 @@ contract Council is ZamaBscConfig {
         emit LockProposed(id, msg.sender, expiresAt);
     }
 
-    /// @notice Agree to another member's proposal. The money is locked in the same transaction.
+    /// @notice Agree to another member's proposal. This announces the lock on the fund. Anyone can start it once
+    ///         the open epoch has closed.
     function approveLock(uint256 id) external onlyMember returns (uint256 trancheId) {
         Proposal storage p = _proposals[id];
         if (p.done) revert AlreadyDone();
@@ -76,7 +77,7 @@ contract Council is ZamaBscConfig {
         if (block.timestamp >= p.expiresAt) revert Expired();
         p.done = true;
         FHE.allowTransient(p.amount, address(fund));
-        trancheId = fund.lockTranche(p.amount);
+        trancheId = fund.announceTranche(p.amount);
         emit LockApproved(id, msg.sender, trancheId);
     }
 

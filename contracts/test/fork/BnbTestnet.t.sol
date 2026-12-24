@@ -29,7 +29,7 @@ contract BnbTestnetForkTest is TestFhevm {
         fhevm.createSelectFork(getFhevmChain("bnb_smart_chain_testnet"));
         // The supply was encrypted before the fork, so its value cannot be read here. Any value works.
         forkUnknown(CUSDC.confidentialTotalSupply(), 1_000_000 * USD);
-        fund = new Parivault(CUSDC, address(this), 5 minutes, 30 minutes, 1 hours, 3, 50_000);
+        fund = new Parivault(CUSDC, address(this), 5 minutes, 30 minutes, 1 hours, 3, 50_000, 64);
         for (uint256 i = 0; i < 3; i++) {
             who[i] = makeAddr(string.concat("parivault-user-", vm.toString(i)));
             vm.startPrank(who[i]);
@@ -67,9 +67,10 @@ contract BnbTestnetForkTest is TestFhevm {
         vm.skip(!forked);
         resetHCU();
         for (uint256 i = 0; i < 3; i++) _move(who[i], 1_000 * USD, 0);
-        _seal();
         (externalEuint64 amount, bytes memory proof) = encryptUint64(1_500 * USD, address(fund), address(this));
-        fund.lockTranche(amount, proof);
+        uint256 id = fund.announceTranche(amount, proof);
+        _seal();
+        fund.startTranche(id);
         resetHCU();
         // Every call from here on also pays interest, out of money wrapped by the live token.
         USDC.mint(address(this), 1_000_000 * USD);

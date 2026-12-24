@@ -1,19 +1,21 @@
 /**
  * Plays a real shortage on BNB testnet with three wallets: everyone wants out, half the money is locked, and each wallet
- * is paid the same share. Safe to stop and start again: it reads the chain and goes on from there.
+ * is paid the same share. With --recovery it goes on until the lock is back and a wallet has left completely.
+ * Safe to stop and start again: it reads the chain and goes on from there. Losing a race against the keeper is no harm.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { parseArgs } from 'node:util'
-import { erc20Abi, formatEther, formatUnits, isAddressEqual, parseAbi, zeroHash, type Address } from 'viem'
+import { erc20Abi, formatEther, isAddressEqual, parseAbi, zeroHash, type Address } from 'viem'
 import { councilAbi, fundAbi } from '../../web/src/fund/abi.ts'
 import { openChain } from './fund.ts'
 import { LIVE_FUND, PUBLIC_RPC } from './options.ts'
 import { openPrivacy } from './private.ts'
-import { gasPriceNow, NotEnoughGas, send, type Call, type Client, type Wallet } from './send.ts'
-import { cost, JOIN_USDC, LOCK_USDC, neededNow, remaining, tell, type Actor, type Helper, type State, type Step, type StepName } from './shortage-plan.ts'
+import { gasPriceNow, NotEnoughGas, send, type Call, type Client, type Result, type Wallet } from './send.ts'
+import { cost, EVERYONE, JOIN_USDC, LOCK_USDC, neededNow, remaining, runRound, tell, type Actor, type Lock, type Person, type State, type Step } from './shortage-plan.ts'
+import { report, type Sent } from './shortage-report.ts'
 import { reason, say, unlock } from './terminal.ts'
 import { threeAccounts } from './wallets.ts'
 
@@ -21,8 +23,9 @@ const PRIVATE_USDC: Address = '0xbD875FBC6048461f703691793049Da082CeF9e78'
 const PUBLIC_USDC: Address = '0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC'
 const EVERYTHING = 2n ** 64n - 1n
 const ALLOW_SECONDS = 30 * 24 * 60 * 60
-const READ_TIME_LIMIT = 90_000
 const LONGEST_NAP = 10 * 60
+/** Steps in a row that the fund refused, because somebody else was faster or an endpoint was behind. */
+const MOST_REFUSALS = 5
 const mintAbi = parseAbi(['function mint(address to, uint256 amount)'])
 const privateAbi = parseAbi([
   'function wrap(address to, uint256 amount) returns (bytes32)',
@@ -31,7 +34,7 @@ const privateAbi = parseAbi([
   'function confidentialBalanceOf(address account) view returns (bytes32)',
 ])
 
-type Diary = { fund: Address; council: Address; firstRound: number; locksBefore: number; transactions: { what: string; hash: string; step: StepName; by: Actor }[] }
+type Diary = { fund: Address; council: Address; firstRound: number; locksBefore: number; transactions: Sent[] }
 
 const { values: options } = parseArgs({
   options: {
@@ -39,6 +42,8 @@ const { values: options } = parseArgs({
     send: { type: 'boolean', default: false },
     'no-wait': { type: 'boolean', default: false },
     restart: { type: 'boolean', default: false },
+    recovery: { type: 'boolean', default: false },
+    evidence: { type: 'string' },
     fund: { type: 'string', default: LIVE_FUND },
     rpc: { type: 'string', default: PUBLIC_RPC },
   },
@@ -52,7 +57,7 @@ const diaryFile = join(folder, `shortage-${FUND.toLowerCase()}.json`)
 async function main() {
   if (!options.account || !/^[\w-]+$/.test(options.account)) throw new Error('Add --account <wallet name>. It must be on the council of this fund.')
   const key = await unlock(options.account)
-  const { client, walletFor } = await openChain(options.rpc)
+  const { client, walletFor } = await openChain([options.rpc])
   const [first, second, third] = threeAccounts(key).map(walletFor)
   const wallets: Record<Actor, Wallet> = { manager: first!, second: second!, third: third! }
   const council = await client.readContract({ ...fund, functionName: 'manager' })
@@ -62,12 +67,17 @@ async function main() {
       throw new Error(`${account.address} is not on the council of this fund, so it cannot help to lock money.`)
     }
   }
-  say(`Wallets: ${Object.values(wallets).map((w) => w.account.address).join(', ')}`)
+  say(`Wallets: ${EVERYONE.map((who) => wallets[who].account.address).join(', ')}`)
 
   let diary = await openDiary(client, council)
+  let refusals = 0
   while (true) {
-    const steps = remaining(await look(client, wallets, diary))
-    if (steps.length === 0) return report(client, wallets, diary)
+    const state = await look(client, wallets, diary)
+    const steps = remaining(state)
+    if (steps.length === 0) {
+      const story = { client, wallets, rpc: options.rpc, fund: FUND, council, runRound: runRound(state), transactions: diary.transactions }
+      return report(story, options.evidence)
+    }
     await budget(client, wallets, steps)
     if (!options.send) {
       steps.forEach((step, i) => console.log(`${String(i + 1).padStart(3)}. ${tell(step)}`))
@@ -77,8 +87,17 @@ async function main() {
     save(diary)
     const step = steps[0]!
     if (!await waitFor(client, step)) return
-    const hash = await take(client, wallets, step, diary)
-    if (hash) diary = { ...diary, transactions: [...diary.transactions, { what: tell(step), hash, step: step.name, by: step.by }] }
+    const result = await take(client, wallets, step, steps, state, diary)
+    if (result.status === 'sent') {
+      say(`${tell(step)}: done, gas ${result.gasUsed}, ${result.hash}`)
+      diary = { ...diary, transactions: [...diary.transactions, { step: step.name, by: step.by, hash: result.hash }] }
+      refusals = 0
+    } else if (result.status === 'failed' || ++refusals > MOST_REFUSALS) {
+      throw new Error(`${tell(step)}: ${result.status}, ${result.reason}`)
+    } else {
+      say(`${tell(step)}: not possible now, ${result.reason}. Looking again.`)
+      await sleep(3_000)
+    }
     save(diary)
   }
 }
@@ -99,23 +118,21 @@ function save(diary: Diary) {
 }
 
 async function look(client: Client, wallets: Record<Actor, Wallet>, diary: Diary): Promise<State> {
-  const holder = async (who: Actor) => {
-    const h = await client.readContract({ ...fund, functionName: 'holderOf', args: [wallets[who].account.address] })
-    return { movedIn: h.position === zeroHash ? -1 : Number(h.requestEpoch), waiting: h.requested !== zeroHash }
-  }
-  const helper = async (who: Actor): Promise<Helper> => {
+  const person = async (who: Actor): Promise<Person> => {
     const me = wallets[who].account.address
     const [held, publicUsdc, allowance, privateUsdc, allowsFund] = await Promise.all([
-      holder(who),
+      client.readContract({ ...fund, functionName: 'holderOf', args: [me] }),
       client.readContract({ address: PUBLIC_USDC, abi: erc20Abi, functionName: 'balanceOf', args: [me] }),
       client.readContract({ address: PUBLIC_USDC, abi: erc20Abi, functionName: 'allowance', args: [me, PRIVATE_USDC] }),
       client.readContract({ ...token, functionName: 'confidentialBalanceOf', args: [me] }),
       client.readContract({ ...token, functionName: 'isOperator', args: [me, FUND] }),
     ])
-    // A balance is encrypted, so after an earlier story it may be empty. Then only a conversion from this story counts.
+    const movedIn = held.position === zeroHash ? -1 : Number(held.requestEpoch)
+    // A balance is encrypted, so it may be empty or too small. Wallet 1 is used for other things, so there only a
+    // conversion from this story counts, as for the others once they have played before.
     const converted = diary.transactions.some(({ step, by }) => step === 'convert' && by === who)
-    const hasPrivate = converted || (privateUsdc !== zeroHash && held.movedIn < 0)
-    return { ...held, publicUsdc, approved: allowance >= JOIN_USDC, hasPrivate, allowsFund }
+    const hasPrivate = converted || (privateUsdc !== zeroHash && movedIn < 0 && who !== 'manager')
+    return { movedIn, waiting: held.requested !== zeroHash, publicUsdc, approved: allowance >= JOIN_USDC[who], hasPrivate, allowsFund }
   }
   const [block, round, startedAt, length, delay, lockCount, manager, second, third] = await Promise.all([
     client.getBlock(),
@@ -124,25 +141,33 @@ async function look(client: Client, wallets: Record<Actor, Wallet>, diary: Diary
     client.readContract({ ...fund, functionName: 'epochLength' }),
     client.readContract({ ...fund, functionName: 'disclosureDelay' }),
     client.readContract({ ...fund, functionName: 'trancheCount' }),
-    holder('manager'), helper('second'), helper('third'),
+    person('manager'), person('second'), person('third'),
   ])
-  const [locks, run] = await Promise.all([
-    Promise.all(Array.from({ length: Number(lockCount) }, (_, id) => client.readContract({ ...fund, functionName: 'trancheOf', args: [BigInt(id)] }))),
-    client.readContract({ ...fund, functionName: 'epochOf', args: [BigInt(diary.firstRound + 1)] }),
-  ])
+  const lock = (await ourLock(client, diary, Number(lockCount), Number(round)))?.lock
+  const run = await client.readContract({ ...fund, functionName: 'epochOf', args: [BigInt(runRound({ round: Number(round), lock }))] })
   const proposal = await openProposal(client, wallets.manager.account.address, diary.council, block.timestamp)
   return {
     now: Number(block.timestamp),
     round: Number(round),
     closesAt: Number(startedAt + length),
-    manager, second, third,
+    people: { manager, second, third },
     firstRound: diary.firstRound,
-    locksBefore: diary.locksBefore,
+    lock,
     proposed: proposal !== undefined,
-    locks: locks.map((lock) => ({ unlocksAt: Number(lock.unlocksAt), returned: lock.returned })),
     totalsOpenAt: run.sealedAt === 0n ? undefined : Number(run.sealedAt + delay),
     totalsOpen: run.disclosed,
+    recovery: options.recovery,
   }
+}
+
+/** The first lock since the story began that has started or still can. */
+async function ourLock(client: Client, diary: Diary, count: number, round: number): Promise<{ id: number; lock: Lock } | undefined> {
+  for (let id = diary.locksBefore; id < count; id++) {
+    const t = await client.readContract({ ...fund, functionName: 'trancheOf', args: [BigInt(id)] })
+    const lock = { announcedIn: Number(t.announcedIn), unlocksAt: Number(t.unlocksAt), returned: t.returned }
+    if (lock.unlocksAt > 0 || lock.announcedIn + 1 >= round) return { id, lock }
+  }
+  return undefined
 }
 
 /** The newest suggestion of ours that can still be agreed to. */
@@ -189,16 +214,11 @@ async function waitFor(client: Client, step: Step): Promise<boolean> {
   return true
 }
 
-async function take(client: Client, wallets: Record<Actor, Wallet>, step: Step, diary: Diary): Promise<string | undefined> {
+async function take(client: Client, wallets: Record<Actor, Wallet>, step: Step, steps: Step[], state: State, diary: Diary): Promise<Result> {
   const wallet = wallets[step.by]
-  const call = await callFor(client, wallets, step, diary)
+  const call = await callFor(client, wallets, step, steps, state, diary)
   const topUp = step.by === 'manager' ? undefined : (missing: bigint) => pass(client, wallets.manager, wallet.account.address, missing)
-  const result = await send(client, wallet, call, tell(step), topUp)
-  if (result.status === 'sent') {
-    say(`${tell(step)}: done, gas ${result.gasUsed}, ${result.hash}`)
-    return result.hash
-  }
-  throw new Error(`${tell(step)}: ${result.status}, ${result.reason}`)
+  return send(client, wallet, call, tell(step), topUp)
 }
 
 /** Sends an extra wallet the fee it is missing, and no more. */
@@ -210,71 +230,71 @@ async function pass(client: Client, from: Wallet, to: Address, value: bigint) {
   await client.waitForTransactionReceipt({ hash, timeout: 120_000 })
 }
 
-async function callFor(client: Client, wallets: Record<Actor, Wallet>, step: Step, diary: Diary): Promise<Call> {
+const AMOUNTS = {
+  join: (who: Actor) => [JOIN_USDC[who], 0n],
+  leave: () => [0n, EVERYTHING],
+  leaveRest: () => [0n, EVERYTHING],
+  blank: () => [0n, 0n],
+}
+type MoveName = keyof typeof AMOUNTS
+const isMove = (step: Step): step is Step & { name: MoveName } => step.name in AMOUNTS
+const encryptedMoves = new Map<string, Promise<unknown[]>>()
+
+/**
+ * A round takes moves for a few minutes only, and encrypting can take a while. So the first move of a kind has the amounts
+ * of all the others encrypted along with it, before it goes out and starts the clock.
+ */
+async function encryptMoves(client: Client, wallets: Record<Actor, Wallet>, step: Step & { name: MoveName }, steps: Step[]) {
+  const key = ({ name, by }: Step) => `${name} ${by}`
+  const kind: MoveName[] = step.name === 'leaveRest' ? ['leaveRest', 'blank'] : [step.name]
+  const missing = steps.filter(isMove).filter((other) => kind.includes(other.name) && !encryptedMoves.has(key(other)))
+  if (missing.length > 0) say(`Encrypting ${missing.length} amounts`)
+  for (const other of missing) {
+    const privacy = openPrivacy(client, wallets[other.by], options.rpc)
+    encryptedMoves.set(key(other), privacy.encrypt(FUND, AMOUNTS[other.name](other.by)).finally(() => privacy.close()))
+  }
+  try {
+    await Promise.all(missing.map((other) => encryptedMoves.get(key(other))))
+    return (await encryptedMoves.get(key(step)))!
+  } catch (error) {
+    encryptedMoves.clear()
+    throw error
+  }
+}
+
+async function callFor(client: Client, wallets: Record<Actor, Wallet>, step: Step, steps: Step[], state: State, diary: Diary): Promise<Call> {
   const wallet = wallets[step.by]
   const me = wallet.account.address
   const council = { address: diary.council, abi: councilAbi } as const
-  const encrypted = async (to: typeof fund | typeof council, functionName: 'move' | 'proposeLock', amounts: bigint[]): Promise<Call> => {
-    say(`${tell(step)}: encrypting`)
-    const privacy = openPrivacy(client, wallet, options.rpc)
-    try { return { ...to, functionName, args: await privacy.encrypt(to.address, amounts) } } finally { privacy.close() }
-  }
+  if (isMove(step)) return { ...fund, functionName: 'move', args: await encryptMoves(client, wallets, step, steps) }
   switch (step.name) {
-    case 'mint': return { address: PUBLIC_USDC, abi: mintAbi, functionName: 'mint', args: [me, JOIN_USDC] }
-    case 'approve': return { address: PUBLIC_USDC, abi: erc20Abi, functionName: 'approve', args: [PRIVATE_USDC, JOIN_USDC] }
-    case 'convert': return { ...token, functionName: 'wrap', args: [me, JOIN_USDC] }
+    case 'mint': return { address: PUBLIC_USDC, abi: mintAbi, functionName: 'mint', args: [me, JOIN_USDC[step.by]] }
+    case 'approve': return { address: PUBLIC_USDC, abi: erc20Abi, functionName: 'approve', args: [PRIVATE_USDC, JOIN_USDC[step.by]] }
+    case 'convert': return { ...token, functionName: 'wrap', args: [me, JOIN_USDC[step.by]] }
     case 'allow': return { ...token, functionName: 'setOperator', args: [FUND, Math.floor(Date.now() / 1000) + ALLOW_SECONDS] }
-    case 'join': return encrypted(fund, 'move', [JOIN_USDC, 0n])
-    case 'leave': return encrypted(fund, 'move', [0n, EVERYTHING])
-    case 'propose': return encrypted(council, 'proposeLock', [LOCK_USDC])
-    case 'lock': {
+    case 'propose': {
+      say(`${tell(step)}: encrypting`)
+      const privacy = openPrivacy(client, wallet, options.rpc)
+      try { return { ...council, functionName: 'proposeLock', args: await privacy.encrypt(diary.council, [LOCK_USDC]) } } finally { privacy.close() }
+    }
+    case 'announce': {
       const id = await openProposal(client, wallets.manager.account.address, diary.council, (await client.getBlock()).timestamp)
       if (id === undefined) throw new Error('The suggestion to lock money has run out. Run this again to make a new one.')
       return { ...council, functionName: 'approveLock', args: [id] }
     }
-    case 'closeQuiet': case 'closeRun': return { ...fund, functionName: 'seal', args: [] }
-    case 'collect': return { ...fund, functionName: 'settle', args: [me] }
-    case 'openTotals': return { ...fund, functionName: 'disclose', args: [BigInt(diary.firstRound + 1)] }
-    case 'returnLock': return { ...fund, functionName: 'returnTranche', args: [BigInt(diary.locksBefore)] }
+    case 'closeQuiet': case 'closeRun': case 'closeRecovery': return { ...fund, functionName: 'seal', args: [] }
+    case 'collect': case 'collectRest': return { ...fund, functionName: 'settle', args: [me] }
+    case 'openTotals': return { ...fund, functionName: 'disclose', args: [BigInt(runRound(state))] }
+    case 'startLock': case 'returnLock': {
+      const count = await client.readContract({ ...fund, functionName: 'trancheCount' })
+      const ours = await ourLock(client, diary, Number(count), state.round)
+      if (!ours) throw new Error('The lock is gone. Run this again.')
+      return { ...fund, functionName: step.name === 'startLock' ? 'startTranche' : 'returnTranche', args: [BigInt(ours.id)] }
+    }
+    default: throw new Error(`There is no such step: ${step.name}`)
   }
 }
 
-/** The links first, then the answers: the public totals, and each wallet's own payout. */
-async function report(client: Client, wallets: Record<Actor, Wallet>, diary: Diary) {
-  say('The run is over.')
-  for (const { what, hash } of diary.transactions) console.log(`  ${what}\n    https://testnet.bscscan.com/tx/${hash}`)
-  const run = await client.readContract({ ...fund, functionName: 'epochOf', args: [BigInt(diary.firstRound + 1)] })
-  const totals = await tryToRead(client, wallets.manager, (privacy) => privacy.readPublic([run.requested, run.paid, run.solvent]))
-  if (totals) {
-    console.log(`  Asked for:            ${usdc(totals[run.requested])} USDC`)
-    console.log(`  Paid:                 ${usdc(totals[run.paid])} USDC`)
-    console.log(`  Fund held enough:     ${totals[run.solvent] ? 'yes' : 'NO'}`)
-  }
-  const payouts: unknown[] = []
-  for (const [who, wallet] of Object.entries(wallets)) {
-    const { lastFill } = await client.readContract({ ...fund, functionName: 'holderOf', args: [wallet.account.address] })
-    const paid = await tryToRead(client, wallet, (privacy) => privacy.readOwn(FUND, lastFill))
-    if (paid === undefined) continue
-    payouts.push(paid)
-    console.log(`  ${who.padEnd(8)} was paid:   ${usdc(paid)} USDC`)
-  }
-  if (!totals || payouts.length < Object.keys(wallets).length) say('Not every amount could be read. Run the same command again to read them.')
-}
-
-/** An unreadable amount is reported, never fatal: the transactions are done by now. */
-async function tryToRead<T>(client: Client, wallet: Wallet, read: (privacy: ReturnType<typeof openPrivacy>) => Promise<T>): Promise<T | undefined> {
-  const privacy = openPrivacy(client, wallet, options.rpc)
-  const tooLong = sleep(READ_TIME_LIMIT, undefined, { ref: false }).then(() => { throw new Error('Zama took too long to answer.') })
-  try {
-    return await Promise.race([read(privacy), tooLong])
-  } catch (error) {
-    say(`Could not read an amount: ${reason(error).split('\n')[0]}`)
-    return undefined
-  } finally {
-    privacy.close()
-  }
-}
-const usdc = (value: unknown) => (typeof value === 'bigint' ? formatUnits(value, 6) : 'unreadable')
 const short = (wei: bigint) => Number(formatEther(wei)).toFixed(5)
 
 main().then(() => process.exit(0), (error) => { console.error(reason(error)); process.exit(1) })

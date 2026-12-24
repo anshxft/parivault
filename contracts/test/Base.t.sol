@@ -29,7 +29,7 @@ abstract contract Base is TestFhevm {
         bob = makeAccount("bob");
         carol = makeAccount("carol");
         token = new TestCUSD();
-        fund = new Parivault(token, manager.addr, EPOCH, DELAY, TERM, CROWD, YIELD_BPS);
+        fund = new Parivault(token, manager.addr, EPOCH, DELAY, TERM, CROWD, YIELD_BPS, 0);
         _enrol(alice.addr);
         _enrol(bob.addr);
         _enrol(carol.addr);
@@ -47,10 +47,20 @@ abstract contract Base is TestFhevm {
         fund.move(externalEuint64.wrap(e._h[0]), externalEuint64.wrap(e._h[1]), e._ip);
     }
 
-    function _lock(uint64 amount) internal returns (uint256) {
+    function _announce(uint64 amount) internal returns (uint256) {
         (externalEuint64 x, bytes memory proof) = encryptUint64(amount, address(fund), manager.addr);
         vm.prank(manager.addr);
-        return fund.lockTranche(x, proof);
+        return fund.announceTranche(x, proof);
+    }
+
+    /// Announces, closes the open epoch and starts the tranche in the next one.
+    function _lock(uint64 amount) internal returns (uint256 id) {
+        id = _announce(amount);
+        resetHCU();
+        _seal();
+        resetHCU();
+        fund.startTranche(id);
+        resetHCU();
     }
 
     function _fundYield(uint64 amount) internal {

@@ -4,6 +4,8 @@ import { getAddress, isAddress, type Address } from 'viem'
 export const LIVE_FUND: Address = '0xF2ea2179422ACbd8caa2E85739901b9363f2EccF'
 const LIVE_BLOCK = 150318763
 export const PUBLIC_RPC = 'https://bsc-testnet-rpc.publicnode.com'
+/** BNB Chain's own. It answers no log queries, which only --pay-holders needs. */
+export const BACKUP_RPC = 'https://data-seed-prebsc-1-s1.bnbchain.org:8545'
 
 export const HELP = `Does the fund's routine work: returns matured locks, closes finished rounds and opens old totals.
 Without --send it only prints what is due.
@@ -15,10 +17,10 @@ Without --send it only prints what is due.
   --health <port>     With --watch: answer GET /health on this port, or on host:port (default host 127.0.0.1)
   --log json          One JSON object per line instead of plain text
   --password-file <f> Read the wallet password from a file, for a machine nobody sits at
-  --patience <min>    How long a finished round waits for enough wallets (default 60)
   --fund <address>    Fund to look after (default: the live one)
   --from-block <n>    Block the fund was deployed in
-  --rpc <url>         BNB testnet endpoint`
+  --rpc <url>         BNB testnet endpoint. Give it more than once to have others to fall back on
+                      (default: two public ones)`
 
 export type Options = {
   send: boolean
@@ -28,10 +30,9 @@ export type Options = {
   health?: { host: string; port: number }
   jsonLog: boolean
   passwordFile?: string
-  patience: number
   fund: Address
   fromBlock: bigint
-  rpc: string
+  rpcs: string[]
 }
 
 export function readOptions(args: string[]): Options | 'help' {
@@ -45,10 +46,9 @@ export function readOptions(args: string[]): Options | 'help' {
       health: { type: 'string' },
       log: { type: 'string', default: 'text' },
       'password-file': { type: 'string' },
-      patience: { type: 'string', default: '60' },
       fund: { type: 'string', default: LIVE_FUND },
       'from-block': { type: 'string', default: String(LIVE_BLOCK) },
-      rpc: { type: 'string', default: PUBLIC_RPC },
+      rpc: { type: 'string', multiple: true, default: [PUBLIC_RPC, BACKUP_RPC] },
       help: { type: 'boolean', default: false },
     },
   })
@@ -67,10 +67,9 @@ export function readOptions(args: string[]): Options | 'help' {
     health: values.health ? listenOn(values.health) : undefined,
     jsonLog: values.log === 'json',
     passwordFile: values['password-file'],
-    patience: wholeNumber('--patience', values.patience) * 60,
     fund: getAddress(values.fund),
     fromBlock: BigInt(wholeNumber('--from-block', values['from-block'])),
-    rpc: values.rpc,
+    rpcs: values.rpc,
   }
 }
 

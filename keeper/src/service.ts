@@ -1,0 +1,83 @@
+import { setTimeout as sleep } from 'node:timers/promises'
+import type { Fund } from './fund.ts'
+import type { Health, Look } from './health.ts'
+import { describe, plan, type Policy } from './plan.ts'
+import { NotEnoughGas } from './send.ts'
+import { reason, say } from './terminal.ts'
+
+const LOOK_AGAIN_MS = 60_000
+const FIRST_RETRY_MS = 5_000
+const LONGEST_RETRY_MS = 5 * 60_000
+const LOW_ON_GAS = 3
+
+export type Duty = Policy & { send: boolean; fromBlock: bigint }
+type Pause = (ms: number, stop: AbortSignal) => Promise<void>
+
+/**
+ * One look at the fund, and whatever is due. Everything is worked out from the chain each time, so a keeper that was
+ * killed halfway simply goes on. A job the fund refuses is reported and the next one still runs.
+ */
+export async function tend(fund: Fund, duty: Duty, stop?: AbortSignal, health?: Health): Promise<Omit<Look, 'at'>> {
+  const state = await fund.snapshot(duty.payHolders, duty.fromBlock)
+  const jobs = plan(state, duty)
+  const where = { round: state.round + 1, wallets: state.crowd }
+  if (jobs.length === 0) say(`Nothing to do. Round ${state.round + 1} is open, wallets so far: ${state.crowd}.`, where)
+  let failures = 0
+  let closed = false
+  for (const job of jobs) {
+    // A transaction on its way is always waited for. Only the next one is not started.
+    if (stop?.aborted) break
+    if (!duty.send) { say(`Due: ${describe(job)}`, { ...where, job: job.do }); continue }
+    const result = await fund.run(job)
+    health?.ran(job.do, result)
+    if (result.status === 'sent') say(`${describe(job)}: done, gas ${result.gasUsed}, ${result.hash}`, { ...where, job: job.do, gas: result.gasUsed, hash: result.hash })
+    else say(`${describe(job)}: ${result.status}, ${result.reason}`, { ...where, job: job.do }, result.status === 'failed' ? 'error' : 'info')
+    if (result.status === 'failed') failures++
+    if (result.status === 'sent' && job.do === 'closeRound') closed = true
+  }
+  // Closing a round is what makes its payouts and the next lock due.
+  if (closed && !stop?.aborted) {
+    const next = await tend(fund, duty, stop, health)
+    return { ...next, failures: failures + next.failures }
+  }
+  const roundsOfGas = duty.send ? await fund.roundsOfGas() : undefined
+  if (roundsOfGas !== undefined && roundsOfGas < LOW_ON_GAS) say(`The wallet can pay for ${roundsOfGas} more rounds. Send it some test BNB.`, { roundsOfGas }, 'error')
+  return { round: state.round, crowd: state.crowd, due: duty.send ? 0 : jobs.length, failures, roundsOfGas }
+}
+
+/** Twice as long after each failure in a row, up to five minutes. */
+export const retryAfter = (failuresInARow: number) => Math.min(FIRST_RETRY_MS * 2 ** (failuresInARow - 1), LONGEST_RETRY_MS)
+
+/** For a scheduler that starts the keeper again and again. An endpoint that is down for a moment does not fail the run. */
+export async function tendOnce(fund: Fund, duty: Duty, tries: number, pause: Pause = nap): Promise<Omit<Look, 'at'>> {
+  for (let failed = 1; ; failed++) {
+    try {
+      return await tend(fund, duty)
+    } catch (error) {
+      if (failed >= tries || error instanceof NotEnoughGas) throw error
+      say(`${reason(error)} Trying again.`, { failed }, 'error')
+      await pause(retryAfter(failed), new AbortController().signal)
+    }
+  }
+}
+
+/** Goes on until told to stop: a hosted keeper that quits is only noticed when a round stays open. /health says what is wrong. */
+export async function watch(fund: Fund, duty: Duty, health: Health, stop: AbortSignal, pause: Pause = nap): Promise<void> {
+  let failed = 0
+  while (!stop.aborted) {
+    try {
+      const look = await tend(fund, duty, stop, health)
+      if (stop.aborted) return
+      health.looked(look)
+      failed = 0
+    } catch (error) {
+      health.failed(reason(error).split('\n')[0]!)
+      say(reason(error), { failed: ++failed }, 'error')
+    }
+    await pause(failed > 0 ? retryAfter(failed) : LOOK_AGAIN_MS, stop)
+  }
+}
+
+async function nap(ms: number, signal: AbortSignal) {
+  try { await sleep(ms, undefined, { signal }) } catch (error) { if (!signal.aborted) throw error }
+}

@@ -8,37 +8,45 @@ export type Snapshot = {
   closesAt: number
   /** Wallets that moved in the open round. */
   crowd: number
+  /** Totals over fewer wallets stay closed. */
   minCrowd: number
   disclosureDelay: number
   closedRounds: { id: number; closedAt: number; crowd: number; disclosed: boolean }[]
-  locks: { id: number; unlocksAt: number; returned: boolean }[]
+  /** `unlocksAt` is 0 until the lock starts. */
+  locks: { id: number; announcedIn: number; unlocksAt: number; returned: boolean }[]
   /** Wallets whose request from a closed round has not been paid. */
   unpaid: Address[]
 }
 
 export type Policy = {
-  /** Seconds to hold a finished round open for `minCrowd` wallets. A total over fewer people says too much. */
-  patience: number
   /** Also pay out every waiting wallet. Otherwise each holder collects for themselves. */
   payHolders: boolean
 }
 
 export type Job =
   | { do: 'returnLock'; id: number }
+  | { do: 'startLock'; id: number }
   | { do: 'closeRound'; round: number }
   | { do: 'payHolder'; holder: Address }
   | { do: 'openTotals'; round: number }
 
-/** Everything that is due now, most useful first. An empty round is left alone, because closing it only burns gas. */
+/**
+ * Everything that is due now, most useful first. A round is closed as soon as its time is up: nobody can join it any more,
+ * so waiting helps no one. An empty round is left alone, because closing it only burns gas, unless a lock waits for it.
+ */
 export function plan(state: Snapshot, policy: Policy): Job[] {
   const { now } = state
   // Before closing, so that the returned money counts for the people leaving in this round.
   const locks = state.locks
-    .filter((lock) => !lock.returned && now >= lock.unlocksAt)
+    .filter((lock) => lock.unlocksAt > 0 && !lock.returned && now >= lock.unlocksAt)
     .map((lock): Job => ({ do: 'returnLock', id: lock.id }))
 
-  const waitedEnough = state.crowd >= state.minCrowd || now >= state.closesAt + policy.patience
-  const closing = state.crowd > 0 && now >= state.closesAt && waitedEnough
+  const announced = state.locks.filter((lock) => lock.unlocksAt === 0)
+  // Also before closing: a lock can start only in the round after its announcement and lapses with it.
+  const starts = announced.filter((lock) => lock.announcedIn + 1 === state.round).map((lock): Job => ({ do: 'startLock', id: lock.id }))
+
+  const lockWaits = announced.some((lock) => lock.announcedIn === state.round)
+  const closing = now >= state.closesAt && (state.crowd > 0 || lockWaits)
   const close: Job[] = closing ? [{ do: 'closeRound', round: state.round }] : []
 
   const payouts = policy.payHolders ? state.unpaid.map((holder): Job => ({ do: 'payHolder', holder })) : []
@@ -47,12 +55,13 @@ export function plan(state: Snapshot, policy: Policy): Job[] {
     .filter((r) => !r.disclosed && r.crowd >= state.minCrowd && now >= r.closedAt + state.disclosureDelay)
     .map((r): Job => ({ do: 'openTotals', round: r.id }))
 
-  return [...locks, ...close, ...payouts, ...totals]
+  return [...locks, ...starts, ...close, ...payouts, ...totals]
 }
 
 export function describe(job: Job): string {
   switch (job.do) {
     case 'returnLock': return `Return lock ${job.id + 1} to the cash side`
+    case 'startLock': return `Start lock ${job.id + 1}`
     case 'closeRound': return `Close round ${job.round + 1}`
     case 'payHolder': return `Pay ${job.holder}`
     case 'openTotals': return `Open the totals of round ${job.round + 1}`

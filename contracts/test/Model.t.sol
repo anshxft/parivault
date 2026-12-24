@@ -55,6 +55,7 @@ contract PlainFund {
     uint256 carry;
     Person[] people;
     Round[] rounds;
+    bool reserveTaken;
     uint256[] public locks;
 
     constructor(uint256 count, uint256 wallet, uint256 minCrowd_, uint256 yearlyBps_) {
@@ -130,6 +131,7 @@ contract PlainFund {
 
     function close() external {
         uint256 cash = liquid;
+        reserveTaken = false;
         interest();
         // Exit costs from earlier rounds reach whoever is still in.
         uint256 rate = _ratio(surplus * 64, active);
@@ -156,13 +158,23 @@ contract PlainFund {
         (requested, moves, crowd, leavers, joiners) = (0, 0, 0, 0, 0);
     }
 
-    function lock(uint256 amount, uint256 until) external {
+    function announce() external {
+        locks.push(0);
+    }
+
+    /// A quarter of what was owed at the last close has to stay behind.
+    function lock(uint256 id, uint256 amount, uint256 until) external {
         interest();
         earnsUntil = until;
+        if (!reserveTaken) {
+            uint256 reserve = owedAtSeal / 4;
+            lockable = lockable > reserve ? lockable - reserve : 0;
+            reserveTaken = true;
+        }
         amount = _min(amount, lockable);
         lockable -= amount;
         liquid -= amount;
-        locks.push(amount);
+        locks[id] = amount;
     }
 
     function unlock(uint256 id) external {
@@ -210,12 +222,18 @@ contract ModelTest is Base {
 
     PlainFund plain;
     address[] who;
+    struct Plan {
+        uint64 amount;
+        uint256 round;
+    }
+    Plan[] plans;
     uint64[] unlocksAt;
     bool[] unlocked;
 
     function setUp() public override {
         super.setUp();
         disableHCULimits();
+        fund = new Parivault(token, manager.addr, EPOCH, DELAY, TERM, CROWD, YIELD_BPS, 64);
         plain = new PlainFund(PEOPLE, START, CROWD, YIELD_BPS);
         for (uint256 i = 0; i < PEOPLE; i++) {
             who.push(makeAddr(string.concat("person", vm.toString(i))));
@@ -236,14 +254,15 @@ contract ModelTest is Base {
             for (uint256 t = 0; t < turns; t++) {
                 _randomMove(seed, r, t);
                 // In the middle of a round, when the cash differs from what was there at the last close.
-                if (_pick(seed, r, 100 + t) % 6 == 0) _lockSome(_amount(_pick(seed, r, 200 + t), 600_000 * USD));
+                if (_pick(seed, r, 100 + t) % 4 == 0) _startPlanned(r);
+                if (_pick(seed, r, 150 + t) % 5 == 0) _plan(_amount(_pick(seed, r, 200 + t), 600_000 * USD), r);
             }
             if (_pick(seed, r, 91) % 2 == 0) _collectSomeone(_pick(seed, r, 92) % PEOPLE);
             vm.warp(block.timestamp + _pick(seed, r, 93) % 2 days);
             _seal();
             plain.close();
             _compareRound(r);
-            if (_pick(seed, r, 94) % 3 != 0) _lockSome(_amount(_pick(seed, r, 95), 600_000 * USD));
+            if (_pick(seed, r, 94) % 3 != 0) _startPlanned(r + 1);
             _unlockMatured();
             _comparePeople();
         }
@@ -279,18 +298,34 @@ contract ModelTest is Base {
         plain.collect(i);
     }
 
-    function _lockSome(uint64 amount) private {
-        uint256 id = _lock(amount);
-        unlocksAt.push(uint64(block.timestamp) + TERM);
-        plain.lock(amount, unlocksAt[id]);
-        assertEq(fund.trancheOf(id).unlocksAt, unlocksAt[id], "unlocks at");
+    function _plan(uint64 amount, uint256 r) private {
+        assertEq(_announce(amount), plans.length);
+        plans.push(Plan(amount, r));
+        unlocksAt.push(0);
         unlocked.push(false);
-        assertEq(plaintextOf(fund.trancheOf(id).amount), plain.locks(id), "lock");
+        plain.announce();
+    }
+
+    /// Starts what was announced one round ago. Anything older has lapsed.
+    function _startPlanned(uint256 r) private {
+        for (uint256 id = 0; id < plans.length; id++) {
+            if (unlocksAt[id] != 0) continue;
+            if (plans[id].round + 1 != r) {
+                vm.expectRevert(abi.encodeWithSelector(Parivault.WrongEpoch.selector, plans[id].round + 1));
+                fund.startTranche(id);
+                continue;
+            }
+            fund.startTranche(id);
+            unlocksAt[id] = uint64(block.timestamp) + TERM;
+            plain.lock(id, plans[id].amount, unlocksAt[id]);
+            assertEq(fund.trancheOf(id).unlocksAt, unlocksAt[id], "unlocks at");
+            assertEq(plaintextOf(fund.trancheOf(id).amount), plain.locks(id), "lock");
+        }
     }
 
     function _unlockMatured() private {
         for (uint256 id = 0; id < unlocksAt.length; id++) {
-            if (unlocked[id] || block.timestamp < unlocksAt[id]) continue;
+            if (unlocked[id] || unlocksAt[id] == 0 || block.timestamp < unlocksAt[id]) continue;
             fund.returnTranche(id);
             plain.unlock(id);
             unlocked[id] = true;

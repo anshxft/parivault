@@ -37,6 +37,11 @@ export const fundAbi = [
         "name": "yieldRate_",
         "type": "uint32",
         "internalType": "uint32"
+      },
+      {
+        "name": "reserveShare_",
+        "type": "uint8",
+        "internalType": "uint8"
       }
     ],
     "stateMutability": "nonpayable"
@@ -92,6 +97,49 @@ export const fundAbi = [
       }
     ],
     "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "announceTranche",
+    "inputs": [
+      {
+        "name": "amount",
+        "type": "bytes32",
+        "internalType": "euint64"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "id",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "announceTranche",
+    "inputs": [
+      {
+        "name": "amountIn",
+        "type": "bytes32",
+        "internalType": "externalEuint64"
+      },
+      {
+        "name": "proof",
+        "type": "bytes",
+        "internalType": "bytes"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "id",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "nonpayable"
   },
   {
     "type": "function",
@@ -257,6 +305,11 @@ export const fundAbi = [
             "internalType": "euint64"
           },
           {
+            "name": "startedAt",
+            "type": "uint64",
+            "internalType": "uint64"
+          },
+          {
             "name": "sealedAt",
             "type": "uint64",
             "internalType": "uint64"
@@ -363,49 +416,6 @@ export const fundAbi = [
   },
   {
     "type": "function",
-    "name": "lockTranche",
-    "inputs": [
-      {
-        "name": "amountIn",
-        "type": "bytes32",
-        "internalType": "externalEuint64"
-      },
-      {
-        "name": "proof",
-        "type": "bytes",
-        "internalType": "bytes"
-      }
-    ],
-    "outputs": [
-      {
-        "name": "id",
-        "type": "uint256",
-        "internalType": "uint256"
-      }
-    ],
-    "stateMutability": "nonpayable"
-  },
-  {
-    "type": "function",
-    "name": "lockTranche",
-    "inputs": [
-      {
-        "name": "amount",
-        "type": "bytes32",
-        "internalType": "euint64"
-      }
-    ],
-    "outputs": [
-      {
-        "name": "id",
-        "type": "uint256",
-        "internalType": "uint256"
-      }
-    ],
-    "stateMutability": "nonpayable"
-  },
-  {
-    "type": "function",
     "name": "manager",
     "inputs": [],
     "outputs": [
@@ -455,6 +465,19 @@ export const fundAbi = [
   },
   {
     "type": "function",
+    "name": "reserveShare",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint8",
+        "internalType": "uint8"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "returnTranche",
     "inputs": [
       {
@@ -481,6 +504,19 @@ export const fundAbi = [
         "name": "holder",
         "type": "address",
         "internalType": "address"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "startTranche",
+    "inputs": [
+      {
+        "name": "id",
+        "type": "uint256",
+        "internalType": "uint256"
       }
     ],
     "outputs": [],
@@ -532,6 +568,11 @@ export const fundAbi = [
             "name": "amount",
             "type": "bytes32",
             "internalType": "euint64"
+          },
+          {
+            "name": "announcedIn",
+            "type": "uint64",
+            "internalType": "uint64"
           },
           {
             "name": "unlocksAt",
@@ -684,6 +725,25 @@ export const fundAbi = [
   },
   {
     "type": "event",
+    "name": "TrancheAnnounced",
+    "inputs": [
+      {
+        "name": "id",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      {
+        "name": "epoch",
+        "type": "uint64",
+        "indexed": true,
+        "internalType": "uint64"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
     "name": "TrancheLocked",
     "inputs": [
       {
@@ -761,10 +821,15 @@ export const fundAbi = [
   },
   {
     "type": "error",
+    "name": "EpochOver",
+    "inputs": []
+  },
+  {
+    "type": "error",
     "name": "EpochStillOpen",
     "inputs": [
       {
-        "name": "opensAt",
+        "name": "endsAt",
         "type": "uint64",
         "internalType": "uint64"
       }
@@ -778,6 +843,11 @@ export const fundAbi = [
   {
     "type": "error",
     "name": "NotManager",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "NotStarted",
     "inputs": []
   },
   {
@@ -837,6 +907,17 @@ export const fundAbi = [
     "type": "error",
     "name": "TooMuchYield",
     "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "WrongEpoch",
+    "inputs": [
+      {
+        "name": "startsIn",
+        "type": "uint64",
+        "internalType": "uint64"
+      }
+    ]
   },
   {
     "type": "error",

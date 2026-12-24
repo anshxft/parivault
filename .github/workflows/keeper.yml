@@ -1,0 +1,46 @@
+# The keeper, hosted for free. GitHub starts it every ten minutes or so, often later when it is busy.
+# Without the two secrets it only looks and reports what is due. How to add them: docs/KEEPER.md
+name: Keeper
+
+on:
+  schedule:
+    - cron: '7/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: keeper
+  cancel-in-progress: false
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: keeper
+        shell: bash # stops when the keeper fails, although its output goes through tee
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci --omit=dev
+      - name: Look at the fund and do what is due
+        env:
+          KEEPER_KEYSTORE: ${{ secrets.KEEPER_KEYSTORE }}
+          KEEPER_PASSWORD: ${{ secrets.KEEPER_PASSWORD }}
+        run: |
+          if [ -z "$KEEPER_KEYSTORE" ] || [ -z "$KEEPER_PASSWORD" ]; then
+            echo "No wallet is set up, so this run only looks." | tee -a "$GITHUB_STEP_SUMMARY"
+            node src/keeper.ts | tee -a "$GITHUB_STEP_SUMMARY"
+            exit
+          fi
+          umask 077
+          mkdir -p ~/.foundry/keystores
+          printf '%s' "$KEEPER_KEYSTORE" > ~/.foundry/keystores/keeper
+          printf '%s' "$KEEPER_PASSWORD" > "$RUNNER_TEMP/password"
+          unset KEEPER_KEYSTORE KEEPER_PASSWORD
+          node src/keeper.ts --send --account keeper --password-file "$RUNNER_TEMP/password" | tee -a "$GITHUB_STEP_SUMMARY"

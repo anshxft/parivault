@@ -1,9 +1,9 @@
-import { createPublicClient, createWalletClient, defineChain, http, type Account, type Address } from 'viem'
+import { createPublicClient, createWalletClient, defineChain, fallback, http, type Account, type Address } from 'viem'
 import { bscTestnet } from 'viem/chains'
 // The website's copy, generated from the compiled contract by `npm run abi`.
 import { fundAbi } from '../../web/src/fund/abi.ts'
 import { describe, type Job, type Snapshot } from './plan.ts'
-import { send, type Client, type Result } from './send.ts'
+import { gasPriceNow, LOCAL_CHAIN, send, type Client, type Result } from './send.ts'
 
 /** The public endpoint refuses wider log queries: some of its servers stop at 10,000 blocks, others at 50,000. */
 const LOG_RANGE = 9_500n
@@ -11,21 +11,30 @@ const LOG_QUERIES_AT_ONCE = 6
 /** Blocks read again on the next look, in case the last ones were replaced. */
 const REREAD = 200n
 const NOTHING = `0x${'0'.repeat(64)}`
-const LOCAL_CHAIN = 31337
+/** Closing a round, the most expensive job, rounded up. */
+const CLOSING_GAS = 5_000_000n
 
-/** Test networks only, whatever the endpoint says it is. */
-export async function openChain(rpc: string) {
-  const transport = http(rpc, { batch: true, retryCount: 3 })
-  const id = await createPublicClient({ transport }).getChainId()
+/**
+ * Test networks only, whatever the endpoint says it is. With several endpoints, the next one answers when one fails.
+ * Each is asked for its chain, so that a wrong one in the list cannot be used by accident later.
+ */
+export async function openChain(rpcs: string[]) {
+  const answers = await Promise.allSettled(rpcs.map((url) => createPublicClient({ transport: http(url, { retryCount: 1 }) }).getChainId()))
+  const ids = [...new Set(answers.flatMap((answer) => (answer.status === 'fulfilled' ? [answer.value] : [])))]
+  if (ids.length === 0) throw (answers[0] as PromiseRejectedResult).reason
+  if (ids.length > 1) throw new Error('The endpoints are for different chains.')
+  const id = ids[0]!
   if (id !== bscTestnet.id && id !== LOCAL_CHAIN) throw new Error(`Chain ${id} is not BNB testnet.`)
+  const known = rpcs.filter((_, i) => answers[i]!.status === 'fulfilled')
+  const transport = fallback(known.map((url) => http(url, { batch: true, retryCount: 3 })))
   const chain = id === bscTestnet.id ? bscTestnet : defineChain({ ...bscTestnet, id, name: 'Local' })
   const client: Client = createPublicClient({ chain, transport })
   const walletFor = (account: Account) => createWalletClient({ chain, transport, account })
   return { client, walletFor }
 }
 
-export async function connect(rpc: string, address: Address, account?: Account) {
-  const { client, walletFor } = await openChain(rpc)
+export async function connect(rpcs: string[], address: Address, account?: Account) {
+  const { client, walletFor } = await openChain(rpcs)
   const wallet = account && walletFor(account)
   const fund = { address, abi: fundAbi } as const
   const read = <T>(functionName: 'currentEpoch' | 'epochStartedAt' | 'epochLength' | 'currentCrowd' | 'minCrowd' | 'disclosureDelay' | 'trancheCount') =>
@@ -58,7 +67,7 @@ export async function connect(rpc: string, address: Address, account?: Account) 
       minCrowd,
       disclosureDelay: Number(delay),
       closedRounds: epochs.map((e, id) => ({ id, closedAt: Number(e.sealedAt), crowd: e.crowd, disclosed: e.disclosed })),
-      locks: locks.map((t, id) => ({ id, unlocksAt: Number(t.unlocksAt), returned: t.returned })),
+      locks: locks.map((t, id) => ({ id, announcedIn: Number(t.announcedIn), unlocksAt: Number(t.unlocksAt), returned: t.returned })),
       unpaid,
     }
   }
@@ -88,7 +97,14 @@ export async function connect(rpc: string, address: Address, account?: Account) 
     return send(client, wallet, { ...fund, ...callFor(job) }, describe(job))
   }
 
-  return { snapshot, run }
+  /** How many more rounds the wallet could close at today's price. */
+  async function roundsOfGas(): Promise<number | undefined> {
+    if (!wallet) return undefined
+    const [balance, price] = await Promise.all([client.getBalance({ address: wallet.account.address }), gasPriceNow(client)])
+    return Number(balance / (CLOSING_GAS * price))
+  }
+
+  return { snapshot, run, roundsOfGas }
 }
 
 export type Fund = Awaited<ReturnType<typeof connect>>
@@ -96,6 +112,7 @@ export type Fund = Awaited<ReturnType<typeof connect>>
 function callFor(job: Job) {
   switch (job.do) {
     case 'returnLock': return { functionName: 'returnTranche', args: [BigInt(job.id)] } as const
+    case 'startLock': return { functionName: 'startTranche', args: [BigInt(job.id)] } as const
     case 'closeRound': return { functionName: 'seal', args: [] } as const
     case 'payHolder': return { functionName: 'settle', args: [job.holder] } as const
     case 'openTotals': return { functionName: 'disclose', args: [BigInt(job.round)] } as const

@@ -30,7 +30,7 @@ contract Rehearse is TestFhevm {
     function open() external onLocalNode returns (Parivault fund) {
         vm.startBroadcast(_key(0));
         TestCUSD token = new TestCUSD();
-        fund = new Parivault(token, vm.addr(_key(0)), 5 minutes, 30 minutes, 1 hours, 3, 50_000);
+        fund = new Parivault(token, vm.addr(_key(0)), 5 minutes, 30 minutes, 1 hours, 3, 50_000, 64);
         for (uint32 i = 1; i <= 3; i++) token.mint(vm.addr(_key(i)), 1_000 * USD);
         vm.stopBroadcast();
         for (uint32 i = 1; i <= 3; i++) {
@@ -38,13 +38,13 @@ contract Rehearse is TestFhevm {
             token.setOperator(address(fund), type(uint48).max);
             _move(fund, i, 1_000 * USD, 0);
         }
-    }
-
-    /// 1,500 of the 3,000 is locked and everyone asks for everything: half can be paid.
-    function run(Parivault fund) external onLocalNode {
         (externalEuint64 amount, bytes memory proof) = encryptUint64(1_500 * USD, address(fund), vm.addr(_key(0)));
         vm.broadcast(_key(0));
-        fund.lockTranche(amount, proof);
+        fund.announceTranche(amount, proof);
+    }
+
+    /// The keeper has started the lock of 1,500 of the 3,000. Everyone asks for everything: half can be paid.
+    function run(Parivault fund) external onLocalNode {
         for (uint32 i = 1; i <= 3; i++) _move(fund, i, 0, 1_000 * USD);
     }
 

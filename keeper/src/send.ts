@@ -1,5 +1,6 @@
+import { setTimeout as sleep } from 'node:timers/promises'
 import {
-  BaseError, ContractFunctionRevertedError, formatEther, parseGwei,
+  BaseError, ContractFunctionRevertedError, formatEther, parseGwei, toFunctionSelector,
   type Abi, type Account, type Address, type Chain, type PublicClient, type Transport, type WalletClient,
 } from 'viem'
 
@@ -12,6 +13,15 @@ export type Call = { address: Address; abi: Abi | readonly unknown[]; functionNa
 export type Result = { status: 'sent'; hash: string; gasUsed: bigint } | { status: 'skipped' | 'failed'; reason: string }
 
 export class NotEnoughGas extends Error {}
+/** Nothing is wrong with the call. The same one can work a little later. */
+export class TryLater extends Error {}
+
+/** `HCUBlockLimitExceeded()` of Zama's cost meter: this block has no room left for encrypted work. */
+const BLOCK_IS_FULL = toFunctionSelector('HCUBlockLimitExceeded()')
+/** The transaction's own block and one on top. A local test chain makes no block of its own accord. */
+const confirmationsOn = (chain: Chain) => (chain.id === LOCAL_CHAIN ? 1 : 2)
+export const LOCAL_CHAIN = 31337
+const CHECKS_FOR_PENDING = 20
 
 export async function gasPriceNow(client: Client): Promise<bigint> {
   const suggested = await client.getGasPrice()
@@ -26,12 +36,14 @@ export async function send(
   client: Client, wallet: Wallet, call: Call, label: string, topUp?: (missing: bigint) => Promise<void>,
 ): Promise<Result> {
   const request = { ...call, account: wallet.account }
+  await nothingPending(client, wallet)
   let gas: bigint
   try {
     // By address only: an estimate that carries a fee can be refused for a wallet that has no BNB yet.
     gas = await client.estimateContractGas({ ...call, account: wallet.account.address } as never)
   } catch (error) {
     const revert = error instanceof BaseError && error.walk((e) => e instanceof ContractFunctionRevertedError)
+    if (revert instanceof ContractFunctionRevertedError && revert.signature === BLOCK_IS_FULL) throw new TryLater('The block is full.')
     if (revert instanceof ContractFunctionRevertedError) return { status: 'skipped', reason: revert.data?.errorName ?? revert.shortMessage }
     throw error
   }
@@ -43,7 +55,22 @@ export async function send(
     await topUp(fee - balance)
   }
   const hash = await wallet.writeContract({ ...request, gas, gasPrice } as never)
-  const receipt = await client.waitForTransactionReceipt({ hash, timeout: 120_000 })
+  const receipt = await client.waitForTransactionReceipt({ hash, timeout: 120_000, confirmations: confirmationsOn(client.chain) })
   if (receipt.status !== 'success') return { status: 'failed', reason: `Transaction ${hash} was reverted.` }
   return { status: 'sent', hash, gasUsed: receipt.gasUsed }
+}
+
+/**
+ * Waits for an earlier transaction of this wallet, perhaps from a keeper that was stopped halfway. Until it is through,
+ * the same job still looks undone and would be sent a second time.
+ */
+async function nothingPending(client: Client, { account: { address } }: Wallet) {
+  for (let check = 0; check < CHECKS_FOR_PENDING; check++) {
+    const [done, all] = await Promise.all([
+      client.getTransactionCount({ address }), client.getTransactionCount({ address, blockTag: 'pending' }),
+    ])
+    if (all <= done) return
+    await sleep(client.pollingInterval)
+  }
+  throw new TryLater('An earlier transaction of this wallet is still on its way.')
 }

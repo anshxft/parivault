@@ -52,7 +52,7 @@ test('the keeper carries a shortage from the run to the published totals', { tim
   await pass(5 * 60)
   assert.match(await keeper(), /Due: Close round 1/)
   assert.equal(await round(), 0n, 'looking must not send anything')
-  assert.match(await keeper('--send'), /Close round 1: done/)
+  assert.match(await keeper('--send'), /Close round 1: done[\s\S]*Start lock 1: done/)
   assert.equal(await round(), 1n)
 
   await step('run(address)', fund)
