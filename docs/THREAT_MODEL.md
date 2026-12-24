@@ -91,7 +91,7 @@ wallets moved, and then decide.
 | Someone who sends thousands of moves in one round can learn the last sealed total to the nearest 137,438 USDC | It reveals a coarse fund total, not a person |
 | About 8,000 moves in one round stop further deposits until it closes | Deposits then move zero and no money is lost. Withdrawals still work |
 | One person can use two extra wallets with tiny real withdrawals to open a round's total, then subtract their own | The chain cannot tell people apart. A higher minimum makes it cost more, not impossible |
-| A lock that starts early in a round lowers the share of that round | Everyone could see it coming for a whole round, a quarter of what is owed stays in cash, and the unfilled part stays in the holder's position |
+| A lock lowers the share of the round it starts in, also for people who asked earlier in that round | Everyone could see it coming for a whole round, a quarter of what is owed stays in cash, and the unfilled part stays in the holder's position |
 | Whoever starts an announced lock chooses the moment within its round, or that it lapses if nobody else does | Anyone can start it, so nobody can hold it back alone |
 | Council members who also hold a position can earn exit costs caused by locking, and interest by locking next to nothing | Exit costs are at most 6.06% of each payout. Interest is limited to the public rate and the reserve |
 | Council members know the amount they suggested, and so the most that was locked | They need it to decide. The amount after trimming stays hidden from them |

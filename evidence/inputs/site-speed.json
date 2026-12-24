@@ -1,0 +1,70 @@
+{
+  "measuredOn": "2026-12-24",
+  "how": "Playwright Chromium as a Pixel 7, processor slowed four times, 1.6 Mbit/s and 150 ms latency, middle of three runs, on a computer",
+  "before": "commit e1ca0a6, version 2 of the site",
+  "pages": [
+    {
+      "page": "landing",
+      "version": "before",
+      "lcpSeconds": 2.18,
+      "layoutShift": 0,
+      "downloadedKB": 766
+    },
+    {
+      "page": "landing",
+      "version": "after",
+      "lcpSeconds": 2.34,
+      "layoutShift": 0,
+      "downloadedKB": 791
+    },
+    {
+      "page": "#demo",
+      "version": "before",
+      "lcpSeconds": 5.59,
+      "layoutShift": 0.01,
+      "downloadedKB": 455
+    },
+    {
+      "page": "#demo",
+      "version": "after",
+      "lcpSeconds": 5.66,
+      "layoutShift": 0.01,
+      "downloadedKB": 649
+    },
+    {
+      "page": "#proof",
+      "version": "before",
+      "lcpSeconds": 9.82,
+      "layoutShift": 0.01,
+      "downloadedKB": 476
+    },
+    {
+      "page": "#proof",
+      "version": "after",
+      "lcpSeconds": 4.16,
+      "layoutShift": 0.01,
+      "downloadedKB": 919
+    },
+    {
+      "page": "#challenge",
+      "version": "after",
+      "lcpSeconds": 5.63,
+      "layoutShift": 0.01,
+      "downloadedKB": 788
+    },
+    {
+      "page": "#lab",
+      "version": "after",
+      "lcpSeconds": 5.31,
+      "layoutShift": 0.01,
+      "downloadedKB": 350
+    },
+    {
+      "page": "#privacy",
+      "version": "after",
+      "lcpSeconds": 7.4,
+      "layoutShift": 0.01,
+      "downloadedKB": 301
+    }
+  ]
+}

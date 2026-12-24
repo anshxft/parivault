@@ -83,7 +83,7 @@ export default function ChallengePage() {
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               {scene === 'closed' && <Button look="light" className="min-h-13 px-6 text-lg" onClick={() => setScene('recovered')}>See what happens next</Button>}
-              <Button look={scene === 'closed' ? 'quiet' : 'light'} className={cn('min-h-13 px-6 text-lg', scene === 'closed' && 'border-paper/50 hover:border-paper')} onClick={again}>
+              <Button look={scene === 'closed' ? 'quiet' : 'light'} className={cn('min-h-13 px-6 text-lg', scene === 'closed' && 'border-paper/50 bg-night/80 text-paper hover:border-paper')} onClick={again}>
                 Play again
               </Button>
             </div>

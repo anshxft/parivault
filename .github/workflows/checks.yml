@@ -64,6 +64,9 @@ jobs:
 
   web:
     runs-on: ubuntu-latest
+    env:
+      VITE_FUND_ADDRESS: '0xF2ea2179422ACbd8caa2E85739901b9363f2EccF'
+      VITE_FUND_BLOCK: '150318763'
     defaults:
       run:
         working-directory: web
@@ -76,3 +79,14 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - run: npx playwright install --with-deps
+      - run: npm run e2e
+
+  evidence:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: node evidence/validate.mjs

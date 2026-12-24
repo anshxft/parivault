@@ -30,8 +30,8 @@ Parivault is about that day.
 2. **Close.** When the timer ends, anyone can close the round. The contract adds up the encrypted requests and works out
    one share for all of them, without decrypting any.
 3. **Collect.** Each person is paid the same share of what they asked for. If cash was short, the rest stays in the fund
-   as theirs. In a short round a part of each payout goes to the people who stay: 1.6% when half can be paid, and about
-   6% when there is almost no cash.
+   as theirs. In a short round a part of each payout goes to the people who stay: 1.6% when half can be paid, and at most
+   6.1% when there is almost no cash.
 
 At every close the contract also tests whether it holds what it owes, and anyone can read the yes or no.
 
@@ -45,7 +45,7 @@ At every close the contract also tests whether it holds what it owes, and anyone
 
 Totals show zero when fewer than three wallets withdrew, because a total could then be one person's amount. Your wallet
 address and the time of your move are public. The [threat model](docs/THREAT_MODEL.md) lists the limits that remain and
-two leaks we found in our own first version and fixed.
+four problems we found in our own fund and fixed, two of them leaks.
 
 ```mermaid
 flowchart LR
@@ -108,7 +108,7 @@ hosted for free.
 | [Judge guide](docs/JUDGE_GUIDE.md) | The short way through, and the questions we expect |
 | [Architecture](docs/ARCHITECTURE.md), [Design](docs/DESIGN.md) | The parts, and why they are built this way |
 | [Economic model](docs/ECONOMIC_MODEL.md), [Fairness](docs/FAIRNESS.md) | Who is paid what, and how we know |
-| [Confidentiality](docs/CONFIDENTIALITY.md), [Threat model](docs/THREAT_MODEL.md) | Who can read what, two leaks we fixed, and the limits that remain |
+| [Confidentiality](docs/CONFIDENTIALITY.md), [Threat model](docs/THREAT_MODEL.md) | Who can read what, what we found and fixed, and the limits that remain |
 | [Safeguards](docs/SAFEGUARDS.md) | Fifteen questions about locks, rounds and power |
 | [Benchmarks](docs/BENCHMARKS.md), [Testing](docs/TESTING.md) | Encrypted work before and after, and how to repeat every check |
 | [Keeper](docs/KEEPER.md), [Deployment](docs/DEPLOYMENT.md) | Running it |

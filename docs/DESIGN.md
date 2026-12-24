@@ -64,7 +64,8 @@ is worked out later, in its own `settle`.
 rate and the reasons are in the [economic model](ECONOMIC_MODEL.md).
 
 **Locks are announced a round ahead.** In version 2 the council could lock cash in the middle of a round and lower the share of people
-who had already asked. Now requests are always paid from cash that no lock can reach any more. The reserve is worked out when a lock
+who had already asked. Now everyone who asked before the announcement, or in the same round, is paid from cash the lock cannot reach.
+In the round where it starts, the share can still be lower, which everyone could see coming. The reserve is worked out when a lock
 starts and not at the close, because the close has no room left for it.
 
 **Nobody joins after the time is up.** See [Safeguards](SAFEGUARDS.md).

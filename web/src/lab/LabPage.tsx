@@ -46,7 +46,7 @@ export default function LabPage() {
         ) : result && shownSetup ? (
           <Story key={JSON.stringify(shownSetup)} result={result} setup={shownSetup} />
         ) : (
-          <p role="status" className="text-lg font-medium">Working out the first story…</p>
+          <p role="status" className="min-h-[150vh] text-lg font-medium">Working out the first story…</p>
         )}
       </main>
       <SiteFooter onDemo />

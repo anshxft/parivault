@@ -30,7 +30,7 @@ While at least a third of the requests can be paid, the fund keeps `(1 − share
 
 | Share that can be paid | 100% | 75% | 50% | 33% | 25% | 10% | 1% |
 |---|---|---|---|---|---|---|---|
-| Kept from a payout | 0% | 0.8% | 1.6% | 2.1% | 3.1% | 4.9% | 4.9% |
+| Kept from a payout | 0% | 0.8% | 1.6% | 2.1% | 3.1% | 4.9% | 5.0% |
 
 The formula tends to 6.25%. Because amounts round down in steps of 1/4096, the most anyone can lose is 6.06% of the payout. Measured
 against what was asked for it is never more than about 0.8%, because little is paid when the rate is high.
@@ -45,8 +45,8 @@ The cost also falls on people who really need their money that day. That is a ch
 The council can put cash into a time lock, which stands for a slow asset. Five rules limit that, and none can be changed after
 the fund is deployed:
 
-1. A lock is announced in one round and can only start in the next. Everyone can see it coming and leave first, and requests already
-   made are paid from cash it cannot touch.
+1. A lock is announced in one round and can only start in the next. Everyone can see it coming and leave first, and requests made up
+   to the end of that round are paid from cash it cannot touch.
 2. A lock that is not started in that round lapses. An old announcement cannot be kept for a bad day.
 3. At least a quarter of what the fund owed at the last close stays in cash when a lock starts.
 4. A lock takes at most what was cash at the last close, never the live balance, because the difference could be one deposit.

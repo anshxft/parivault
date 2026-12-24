@@ -45,3 +45,21 @@ Measured on a private copy of BNB testnet with amounts encrypted by Zama's real 
 | Publish totals | 0.12M |
 
 At the 0.1 gwei BNB testnet asks for, closing a round costs about 0.0004 test BNB.
+
+## The website on a slow phone
+
+A computer pretending to be a slow phone: processor slowed four times, 1.6 Mbit/s, middle of three runs. The time until the largest piece
+of text is on screen, from [site-speed.json](../evidence/inputs/site-speed.json):
+
+| Page | Before | Now |
+|---|---|---|
+| Opening page | 2.18 s | 2.34 s |
+| Demo | 5.59 s | 5.66 s |
+| Proof | 9.82 s | 4.16 s |
+| Challenge | New | 5.63 s |
+| Lab | New | 5.31 s |
+| Privacy | New | 7.4 s |
+
+The proof page used to wait for the wallet library before it showed a word. The other two did not get faster, and pages other than the
+opening one are still slow on such a phone. Without the slowed processor the demo shows its text after 1.8 seconds.
+Nothing jumps while a page loads: layout shift is 0.01 or less on every page.
