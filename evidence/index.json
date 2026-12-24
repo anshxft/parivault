@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T15:43:38.556Z",
+  "generatedAt": "2026-12-24T15:47:23.283Z",
   "contractSource": "f88cdff423031017d36306628898cd0b738ecaca083642dfc9ec4bee6e1fca00",
   "files": [
     {
@@ -8,7 +8,7 @@
       "kind": "on-chain",
       "what": "Addresses, code and whether Sourcify matches the source.",
       "status": "ready",
-      "sha256": "6946a0a813a3c3a24cb364ad84430588f683b80ea12941891a32f23545597e5c"
+      "sha256": "d310f89fc5f67e192fdd216cf35b85e5a58d578a33a796f51058db1ebd0c7d4e"
     },
     {
       "file": "testnet-run.json",
