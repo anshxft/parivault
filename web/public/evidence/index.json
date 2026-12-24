@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T15:47:23.283Z",
+  "generatedAt": "2026-12-24T17:58:58.802Z",
   "contractSource": "f88cdff423031017d36306628898cd0b738ecaca083642dfc9ec4bee6e1fca00",
   "files": [
     {
@@ -8,13 +8,13 @@
       "kind": "on-chain",
       "what": "Addresses, code and whether Sourcify matches the source.",
       "status": "ready",
-      "sha256": "d310f89fc5f67e192fdd216cf35b85e5a58d578a33a796f51058db1ebd0c7d4e"
+      "sha256": "9b1d46b714eeae42918a54df4d37aafe4887ab8166fe87b6e8ead70b5f1ab363"
     },
     {
       "file": "testnet-run.json",
-      "title": "A shortage on BNB testnet",
+      "title": "Three rounds on BNB testnet",
       "kind": "on-chain",
-      "what": "Every transaction of one full story, and what each side could read.",
+      "what": "A normal round, a shortage and a recovery: every transaction, what each round paid, and whether the books add up.",
       "status": "pending"
     },
     {
@@ -39,7 +39,7 @@
       "kind": "local test",
       "what": "Every contract test by name, and the counts for the website and the keeper.",
       "status": "ready",
-      "sha256": "b79b85018146b80623781ca61ce3eb61c4b0fc0cda536f48d3c10fd26d22c174"
+      "sha256": "09e9ec5764d09b95a24cbe43d27faed8ad53a7ed235896dbac36c6c65e7ca25c"
     },
     {
       "file": "mutations.json",
@@ -47,7 +47,7 @@
       "kind": "local test",
       "what": "One safeguard removed at a time, and which test noticed.",
       "status": "ready",
-      "sha256": "7342e082ac401e5c895e5794e8f8d04caa974a1a9aa148b12b0f018126e56dad"
+      "sha256": "02bfa90a638e5c28199cfe8d944089d9b7e9068b130697c56f33c2148617c9a6"
     },
     {
       "file": "browsers.json",
@@ -55,7 +55,7 @@
       "kind": "local test",
       "what": "The site in Chromium, Firefox, WebKit and phone sizes.",
       "status": "ready",
-      "sha256": "33a9219267c676386a8194c2dbed533d2de3b986479bf76d45a8fb7179bb0bc6"
+      "sha256": "f3ef568b82b5b99107801e5d3639ae7efc799a652679494ee3b250b7f672a0fd"
     }
   ]
 }

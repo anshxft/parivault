@@ -22,7 +22,7 @@ The parts and how they talk to each other are drawn in [Architecture](ARCHITECTU
 | Move | `move` | Anyone | Takes an encrypted deposit and an encrypted withdrawal. Either or both can be zero |
 | Close | `seal` | Anyone, once the time is up. From then on nobody can join | Fixes one share for every request, and tests whether the fund holds what it owes |
 | Collect | `settle` | Anyone, for anyone | Pays a request at that share. The unpaid part returns to the holder's position |
-| Publish | `disclose` | Anyone, after the delay | Opens the round's totals, if enough wallets moved. The manager has no way to stop it |
+| Publish | `disclose` | Anyone, after the delay | Opens the round's totals, if enough wallets moved. The council has no way to stop it |
 
 ```mermaid
 flowchart TD
@@ -44,9 +44,9 @@ flowchart TD
 The two questions about cash are drawn here for the reader. The contract never learns the answer: it does both and keeps the
 right one, encrypted.
 
-The manager has one power, `announceTranche`. It names an amount of cash for a time lock inside the same contract. Two rounds
-later, and only for a while, anyone can call `startTranche`, and when the time is up anyone can call `returnTranche`. The manager is a contract,
-`Council`, and it takes two of its three members.
+The council has one power over the money, `announceTranche`. It names an amount of cash for a time lock inside the same contract.
+Two rounds later, and only for a while, anyone can call `startTranche`, and when the time is up anyone can call `returnTranche`. The
+code calls it the fund's `manager`. That is a contract, `Council`, and it takes two of its three members.
 
 ## Decisions
 

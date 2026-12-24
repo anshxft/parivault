@@ -2,7 +2,8 @@
 
 ## Not real yet
 
-- The slow assets are time locks. Nothing is invested, and the interest is play money.
+- The slow assets are time locks. Nothing is invested, and the interest is play money. Its reserve rule would be
+  [too expensive with real money](MAINNET_READINESS.md#the-interest-reserve).
 - One person holds all three council wallets on testnet. That tests the code. It does not spread the power.
 - Nobody outside the project has audited the contracts.
 - A full shortage has been played on a private copy of BNB testnet. Until `testnet-run.json` is in the evidence folder, it has not

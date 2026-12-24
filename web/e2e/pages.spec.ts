@@ -43,3 +43,11 @@ test('the first screen leads to everything a judge wants to see', async ({ page 
     await expect(page.getByRole('main').getByRole('link', { name }).first()).toBeInViewport()
   }
 })
+
+test('the questions say what the interest would cost with real money', async ({ page }) => {
+  await page.goto('/')
+  const questions = page.getByRole('region', { name: 'Questions before you join' })
+  await questions.getByText('Would this interest work with real money?').click()
+  await expect(questions.getByText('it would be far too expensive')).toBeVisible()
+  await expect(questions.getByRole('link', { name: 'What real money would need' })).toHaveAttribute('href', /MAINNET_READINESS\.md#the-interest-reserve$/)
+})

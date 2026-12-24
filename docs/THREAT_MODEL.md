@@ -35,10 +35,10 @@ seal. Nothing from the open round is involved. `test_depositLimitDoesNotRevealOt
 
 ## Found and fixed: blank moves could expose a lone leaver
 
-**Problem.** Totals open only when at least three wallets took part. Blank moves counted as taking part. If one person
-withdrew and two others sent blank moves, the total was that one person's amount. The manager could read it when the
-round closed, and everyone could after the delay. The manager could read a lone deposit the same way, from the liquid
-balance. Our tests recovered 77 and 500 USDC exactly.
+**Problem.** Totals open only when at least three wallets took part. Blank moves counted as taking part. If one person withdrew and
+two others sent blank moves, the total was that one person's amount. The manager, a single address in that version and the council
+today, could read it when the round closed, and everyone could after the delay. The manager could read a lone deposit the same way,
+from the liquid balance. Our tests recovered 77 and 500 USDC exactly.
 
 **Fix.** The contract now counts, in encrypted form, how many wallets really withdrew and really deposited. Below three,
 the matching totals are replaced with zero before anyone may read them. The manager can no longer read the size of a

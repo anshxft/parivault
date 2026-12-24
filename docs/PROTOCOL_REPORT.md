@@ -1,7 +1,7 @@
 # Protocol report
 
-For whoever works on the website next. It says what the backend offers, what changed on the branch `claude/protocol-finalization`, and
-what is still missing. No rule of the fund and no line of `contracts/src` changed.
+For whoever works on the website next. It says what the backend offers, what changed last, and what is still missing. No rule of the
+fund and no line of `contracts/src` changed.
 
 ## Where it stands
 
@@ -112,7 +112,7 @@ event of that step with the right holder and round, and each round against the f
 
 ## The keeper
 
-New on this branch:
+New:
 
 - An endpoint more than two minutes behind goes to the end of the list. After three failures in a row it chooses again.
 - Finished rounds and locks are read once, so a look does not grow with the history.
@@ -139,7 +139,7 @@ that is always on, or press the button.
 | Contracts | 93 passed. The random sequences now also end with everybody leaving in full once the locks are back | local test |
 | Safeguards taken out | 40 of 40 noticed, 13 of them new. One was missed at first: nothing tested that a lock returns only once. `test_aLockComesBackOnce` does now | local test |
 | Keeper | 61 passed | local test |
-| Website logic | 24 passed, nothing changed there | local test |
+| Website logic | 24 passed | local test |
 | Live code and live tokens | 3 passed: the live fund runs this source, a deposit and a withdrawal with the live token, and closes within the live limits | fork test |
 | All three rounds, 35 transactions, with every receipt checked | Passed, except for reading amounts, which a copy does not allow | fork test |
 | The keeper carries a shortage to the end by itself | Passed | local test |
@@ -149,20 +149,16 @@ The cost did not change, because the live code did not. Making a close cheaper n
 
 ## For the website
 
-Nothing is needed to keep it working. When this branch is merged:
+Nothing is needed to keep it working. Once `testnet-run.json` is ready, show `rounds` as three parts and `books` as the final sum.
+Extend `Story` in `web/src/proof/useEvidence.ts`, and keep treating the new fields as optional.
 
-1. Run `node evidence/publish.mjs`. It refreshes `web/public/evidence`, which `generate.mjs` no longer touches. Until then
-   `validate.mjs` prints a note and `validate.mjs --live` fails.
-2. Once `testnet-run.json` is ready, show `rounds` as three parts and `books` as the final sum. Extend `Story` in
-   `web/src/proof/useEvidence.ts`. Keep treating the new fields as optional.
-3. Say 40 safeguards instead of 27 in `docs/JUDGE_GUIDE.md` and `docs/TESTING.md`.
-4. In `docs/KEEPER.md`, add `--wait`, and that stuck endpoints are left.
-5. In `AGENTS.md`, note that `web/public/evidence` is written by `publish.mjs`.
+`node evidence/publish.mjs` refreshes `web/public/evidence`, which `generate.mjs` no longer touches. Run it after every
+`generate.mjs`, or `validate.mjs --live` fails.
 
 ## Limits that remain
 
 - No round has run on the live fund. Until `testnet-run.json` is ready, call the three rounds a rehearsal on a copy.
 - Zama's service cannot decrypt what exists only in a copy, so reading real payouts is untested until the public run.
 - One person holds all three council wallets, and all three wallets of the run.
-- The keeper needs its own funded wallet and a place to run. The change to its workflow counts only once it is on `main`.
+- The keeper needs its own funded wallet and a place to run.
 - Interest is play money, nothing is audited, and there is no mainnet version.

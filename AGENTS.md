@@ -29,7 +29,7 @@ address or a path from somebody's computer.
 
 - Never invent a transaction, a test result, a number, an audit, a user or a partner.
 - Say which kind of proof it is: simulation, local test, test on a copy of testnet, or a real transaction on testnet.
-- `evidence/*.json` and `web/public/evidence` are written by `evidence/generate.mjs`. Never edit them by hand.
+- `evidence/*.json` and `web/public/evidence` are written by `evidence/generate.mjs` and `evidence/publish.mjs`. Never edit them by hand.
 - Still true today: the interest is play money, one person holds all three council wallets, nobody outside has audited it, and a
   whole shortage has not run on the public testnet yet. Do not write around these.
 

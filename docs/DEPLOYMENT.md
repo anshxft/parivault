@@ -38,14 +38,16 @@ Then:
 
    ```sh
    cd keeper
-   npm run shortage -- --account breakwater                                                              # the steps and the cost
-   npm run shortage -- --account breakwater --send --recovery --evidence ../evidence/testnet-run.json
+   npm run shortage -- --account breakwater --recovery --low-fees   # the steps and the cost
+   npm run shortage -- --account breakwater --send --stay --recovery --low-fees --evidence ../evidence/testnet-run.json
    ```
 
-   It needs about 0.0035 test BNB, takes up to two hours with the waiting, and can be stopped and started again.
+   It plays a normal round, a shortage and a recovery. It needs about 0.0028 test BNB, or 0.0045 if the low fee does not get through.
+   It takes up to two hours with the waiting, and can be stopped and started again.
    Do not stop it between "announces the lock" and "starts the lock". The lock lapses after 20 minutes, and a new one costs two more
    closed rounds.
-6. `node evidence/generate.mjs`, then `node evidence/validate.mjs --live`.
+6. `node evidence/generate.mjs`, then `node evidence/publish.mjs` for the copy on the website, then
+   `node evidence/validate.mjs --live`.
 
 ## Going back
 

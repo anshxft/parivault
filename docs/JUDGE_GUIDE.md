@@ -15,9 +15,9 @@
 |---|---|---|
 | 0:00 | [`seal` in Parivault.sol](../contracts/src/Parivault.sol) | One transaction closes a round for any number of people, on encrypted totals |
 | 0:40 | [EncryptedRatio.sol](../contracts/src/EncryptedRatio.sol) | FHEVM cannot divide by an encrypted number. This does it, two bits at a time where that shortens the chain |
-| 1:10 | [Benchmarks](BENCHMARKS.md) | The longest chain in `seal` went from 4.71M to 3.93M of the 5M allowed |
+| 1:10 | [Benchmarks](BENCHMARKS.md) | The longest chain in `seal` went from 4.71M to 3.93M of the 5M allowed. All its work together is 18.13M of 20M |
 | 1:40 | [Threat model](THREAT_MODEL.md) | Two leaks we found in our own fund, with the tests that replay them |
-| 2:20 | [mutations.json](../evidence/mutations.json) | 27 safeguards taken out one at a time, and the test that noticed each |
+| 2:20 | [mutations.json](../evidence/mutations.json) | 40 safeguards taken out one at a time, and the test that noticed each |
 | 2:40 | [Limitations](LIMITATIONS.md) | What we would not claim |
 
 To run the tests yourself: [Testing](TESTING.md).
@@ -39,6 +39,9 @@ among the operators of Zama's key network, and we trust them not to work togethe
 
 **What does the council know?** The totals of a round in which at least three wallets withdrew or deposited, and the amount it
 suggested to lock. Not the cash there is now, not what was really locked, and nobody's amounts.
+
+**Is the interest real?** No, it is play money at one public rate. The rate says nothing about how much is locked, and the reserve
+behind it would be [too expensive with real money](MAINNET_READINESS.md#the-interest-reserve).
 
 **Can somebody measure the share by withdrawing a cent?** Yes. We say so in the threat model. Acting on it costs up to 6% of the
 payout, which goes to those who stay.

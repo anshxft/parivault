@@ -1,10 +1,13 @@
 import { PlusIcon } from '@phosphor-icons/react/dist/csr/Plus'
+import { REPO } from '../addresses'
 
-const QUESTIONS = [
+type Question = { ask: string; answer: string; link?: { href: string; label: string } }
+
+const QUESTIONS: Question[] = [
   {
     ask: 'Can the people who run it take my money?',
     answer:
-      'No. A council of three can lock cash for a fixed time, and two of them have to agree. They have to announce it two rounds ahead, and a lock cannot take cash below a quarter of what the fund owes. The money never leaves the contract, and when the time is up anyone can return it to cash.',
+      'No. A council of three can lock cash for a fixed time, and two of them have to agree. They have to announce it two rounds ahead, and a lock cannot take cash below a quarter of what the fund owes. The money never leaves the contract, and when the time is up anyone can return it to cash. The council can also read the totals of a closed round. It cannot move, take or freeze your money.',
   },
   {
     ask: 'What does leaving cost?',
@@ -27,6 +30,12 @@ const QUESTIONS = [
       'To keep the locked amount secret. If interest depended on it, you could divide what you earned by what you hold and work out how much is locked. After a quiet round that could be one person’s deposit. So the rate is public, fixed, and the same however much is locked.',
   },
   {
+    ask: 'Would this interest work with real money?',
+    answer:
+      'Not this way. Before it pays, the fund checks that enough was put in for the most that everyone could have deposited, and it counts every move as a full deposit. That uses public numbers only, so it gives nothing away. But most of the reserve sits idle. With play money that costs nothing. With real money it would be far too expensive.',
+    link: { href: `${REPO}/blob/main/docs/MAINNET_READINESS.md#the-interest-reserve`, label: 'What real money would need' },
+  },
+  {
     ask: 'Who closes a round?',
     answer: 'Anyone, once the timer ends. No one has special rights to close it, delay it or pick who is paid. A small program in our code can do it on a timer, and anyone can run it.',
   },
@@ -45,13 +54,20 @@ export function Questions() {
           Questions before you join
         </h2>
         <div className="border-t border-ink/20">
-          {QUESTIONS.map(({ ask, answer }, i) => (
+          {QUESTIONS.map(({ ask, answer, link }, i) => (
             <details key={ask} name="questions" open={i === 0} className="answer group border-b border-ink/20">
               <summary className="flex min-h-18 cursor-pointer list-none items-center justify-between gap-6 py-4 text-xl font-semibold tracking-tight [&::-webkit-details-marker]:hidden">
                 {ask}
                 <PlusIcon aria-hidden="true" className="size-7 shrink-0 transition-transform duration-300 ease-(--ease-out) group-open:rotate-45 motion-reduce:transition-none" />
               </summary>
-              <p className="max-w-[58ch] pb-7 text-lg leading-relaxed text-ink/90">{answer}</p>
+              <div className="max-w-[58ch] pb-7 text-lg leading-relaxed text-ink/90">
+                <p>{answer}</p>
+                {link && (
+                  <a href={link.href} className="mt-1 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+                    {link.label}
+                  </a>
+                )}
+              </div>
             </details>
           ))}
         </div>

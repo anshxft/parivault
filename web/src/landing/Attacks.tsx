@@ -14,12 +14,12 @@ const ATTACKS = [
     stolen: '500.00',
     color: 'bg-sage',
     title: 'Unmasking a lone depositor',
-    how: 'Blank moves counted as company. With one real deposit and two blanks, the total that the fund’s manager could read was that one deposit.',
+    how: 'Blank moves counted as company. With one real deposit and two blanks, the total that whoever ran the fund could read was that one deposit.',
     fix: 'Now the contract counts real deposits and withdrawals, in encrypted form. Below three, the total reads zero.',
   },
 ]
 const CHECKS: { count: string; what: string; color: string; shape: Shape }[] = [
-  { count: '91', what: 'contract tests, with both attacks among them', color: 'bg-steel', shape: 'rings' },
+  { count: '93', what: 'contract tests, with both attacks among them', color: 'bg-steel', shape: 'rings' },
   { count: '3', what: 'more tests against a copy of the live chain', color: 'bg-emerald text-paper', shape: 'dome' },
   { count: '0', what: 'outside audits so far. This is testnet software', color: 'bg-white', shape: 'wedge' },
 ]

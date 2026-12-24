@@ -124,7 +124,7 @@ hosted for free.
 | [Confidentiality](docs/CONFIDENTIALITY.md), [Threat model](docs/THREAT_MODEL.md) | Who can read what, what we found and fixed, and the limits that remain |
 | [Safeguards](docs/SAFEGUARDS.md) | Fifteen questions about locks, rounds and power |
 | [Benchmarks](docs/BENCHMARKS.md), [Testing](docs/TESTING.md) | Encrypted work before and after, and how to repeat every check |
-| [Keeper](docs/KEEPER.md), [Deployment](docs/DEPLOYMENT.md) | Running it |
+| [Keeper](docs/KEEPER.md), [Deployment](docs/DEPLOYMENT.md), [Protocol report](docs/PROTOCOL_REPORT.md) | Running it, and what has run so far |
 | [Limitations](docs/LIMITATIONS.md), [Mainnet readiness](docs/MAINNET_READINESS.md) | What we would not claim |
 
 ## How it is built

@@ -1,6 +1,6 @@
 {
   "contracts": {
-    "passed": 91,
+    "passed": 93,
     "failed": 0,
     "suites": {
       "CommitmentsTest": [
@@ -10,6 +10,10 @@
         },
         {
           "name": "test_aLockCanStillStartAfterALateFirstMove",
+          "ok": true
+        },
+        {
+          "name": "test_aLockComesBackOnce",
           "ok": true
         },
         {
@@ -341,6 +345,12 @@
           "ok": true
         }
       ],
+      "TestnetStoryTest": [
+        {
+          "name": "test_theBooksOfTheTestnetStoryBalance",
+          "ok": true
+        }
+      ],
       "YieldTest": [
         {
           "name": "test_anUnderfundedReservePaysNothingAndStaysSolvent",
@@ -398,7 +408,7 @@
     "failed": 0
   },
   "keeper": {
-    "passed": 37,
+    "passed": 61,
     "failed": 0
   }
 }

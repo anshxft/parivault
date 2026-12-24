@@ -15,6 +15,7 @@ anyone, and if it stops, the fund page shows the same buttons to everybody.
 
 It reads the chain, tries each transaction without sending it, sends it, and waits for two confirmations. It works out what is due
 from the chain each time and keeps nothing on disk, so it can be stopped and started at any point.
+It leaves an endpoint that is stuck on an old block, and connects again after three failures in a row.
 If an earlier transaction never gets through, the next one takes its place at twice the fee, so only one of the two can happen.
 
 ## Try it
@@ -29,8 +30,8 @@ npm start -- --help
 
 ## Host it for free on GitHub
 
-`.github/workflows/keeper.yml` looks at the fund about every ten minutes. GitHub starts it late when it is busy. Without a wallet it
-only looks and reports. To let it send:
+`.github/workflows/keeper.yml` looks at the fund about every ten minutes. GitHub starts it late when it is busy. With `--wait 8` it
+stays for a job that is due within eight minutes. Without a wallet it only looks and reports. To let it send:
 
 1. Make a wallet for it that holds only a little test BNB. Do not use one of the council's.
 
