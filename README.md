@@ -128,7 +128,8 @@ curl http://127.0.0.1:8080/health
 `/health` answers 200 while the keeper is well. It answers 503, with the reason, when it has not managed a complete look at the
 fund for three minutes, when a transaction failed, or when its wallet is out of test BNB. Point any uptime monitor at it. The
 container restarts by itself, writes one JSON object per line to its log, and keeps trying when the endpoint is down. Password and
-wallet file are mounted read-only and are not part of the image.
+wallet file are mounted read-only and are not part of the image. The container runs as user 1000, which
+has to be able to read both.
 
 If no keeper runs, nothing is lost. The fund page shows **Close the round** to everyone as soon as the timer ends.
 

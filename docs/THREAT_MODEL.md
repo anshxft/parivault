@@ -102,7 +102,7 @@ any chain other than BNB testnet or a local one. If it stops, rounds stay open u
   extended. All twelve are caught now.
 - Three tests against a copy of live BNB testnet. Two play whole rounds under the real computation limits. The third rebuilds
   the fund from this source and checks that the live address holds the same code.
-- 23 keeper tests, and a full shortage on a local chain: three deposits, a lock, three withdrawals, then the keeper closes,
+- 24 keeper tests, and a full shortage on a local chain: three deposits, a lock, three withdrawals, then the keeper closes,
   pays, returns the lock and opens the totals. Everyone received the same amount and the published total matched.
 - The same three-wallet shortage on a private copy of BNB testnet, with every amount encrypted by Zama's real service. This
   covers the transactions, the proofs and the computation limits. Zama does not decrypt what exists only in a copy, so it

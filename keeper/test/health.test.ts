@@ -24,10 +24,19 @@ test('a keeper that never manages a look is reported', () => {
 })
 test('failures show until a clean look', () => {
   const health = new Health(180_000, () => 0)
-  health.failed('The wallet is empty.')
-  assert.equal(health.report().problem, 'The wallet is empty.')
   health.looked({ ...look, failures: 2 })
   assert.match(health.report().problem!, /2 transactions/)
+  health.looked(look)
+  assert.equal(health.report().ok, true)
+})
+test('one missed look is no alarm, and three minutes of them say why', () => {
+  let now = 0
+  const health = new Health(180_000, () => now)
+  health.looked(look)
+  health.failed('The endpoint is down.')
+  assert.equal(health.report().ok, true)
+  now = 180_001
+  assert.equal(health.report().problem, 'The endpoint is down.')
   health.looked(look)
   assert.equal(health.report().ok, true)
 })
@@ -37,10 +46,10 @@ test('answers over http', async () => {
   try {
     const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
     assert.equal((await fetch(`${url}/health`)).status, 200)
-    health.failed('down')
+    health.looked({ ...look, failures: 1 })
     const answer = await fetch(`${url}/health`)
     assert.equal(answer.status, 503)
-    assert.equal(((await answer.json()) as { problem: string }).problem, 'down')
+    assert.equal(((await answer.json()) as { problem: string }).problem, '1 transactions failed.')
     assert.equal((await fetch(url)).status, 404)
   } finally {
     server.closeAllConnections()
