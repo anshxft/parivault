@@ -40,6 +40,15 @@ test('closes empty rounds while a lock waits, but not after it could start', () 
   assert.deepEqual(jobs({ crowd: 0, locks, round: 4 }), [{ do: 'startLock', id: 0 }])
   assert.deepEqual(jobs({ crowd: 0, locks, closesAt: 1001 }), [])
 })
+test('a keeper that looks every ten minutes misses the start when somebody moves late in the round of notice', () => {
+  // Rounds of 300 seconds. The announcement round closed at 0. A late first move at 599 lets the round of notice end at 899.
+  const locks = [{ id: 0, announcedIn: 2, unlocksAt: 0, returned: false }]
+  const at = (now: number, round = 3) => jobs({ now, round, crowd: 1, closesAt: 899, locks, closedRounds: closed(2, 0) })
+  assert.deepEqual(at(600), [])
+  assert.deepEqual(at(899), [{ do: 'closeRound', round: 3 }], 'one that watches is in time')
+  assert.deepEqual(at(1199, 4)[0], { do: 'startLock', id: 0 })
+  assert.deepEqual(at(1200, 4).filter((job) => job.do === 'startLock'), [])
+})
 test('returns only matured locks, and before closing the round', () => {
   const locks = [
     { id: 0, announcedIn: 0, unlocksAt: 1000, returned: false },

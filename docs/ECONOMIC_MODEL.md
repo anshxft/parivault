@@ -47,8 +47,8 @@ the fund is deployed:
 
 1. A lock can only start two rounds after its announcement. The round in between is open to everyone in full, and requests made up
    to its end are paid from cash the lock cannot touch.
-2. It lapses four round lengths after the close of the round it was announced in. Whoever holds an announcement back longer than
-   that has to announce again and give notice again.
+2. It lapses four round lengths after the close of the round it was announced in. After that the council has to announce
+   again and give notice again.
 3. At least a quarter of what the fund owed at the last close stays in cash when a lock starts.
 4. A lock takes at most what was cash at the last close, never the live balance, because the difference could be one deposit.
 5. The money never leaves the contract, and anyone can return it when its time is up.

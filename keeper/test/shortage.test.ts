@@ -67,6 +67,12 @@ test('a wallet that missed the first round joins the next, and the lock waits fo
   const names = remaining({ ...start(), round: 2, people }).slice(0, 4).map((step) => `${step.by} ${step.name}`)
   assert.deepEqual(names, ['third join', 'manager propose', 'second announce', 'manager closeQuiet'])
 })
+test('a lock that lapsed before it started is suggested again', () => {
+  const state: State = { ...start(), round: 3, people: everyone({ movedIn: 1, waiting: true }) }
+  const names = remaining(state).map((step) => step.name)
+  assert.deepEqual(names.slice(0, 5), ['propose', 'announce', 'closeQuiet', 'closeNotice', 'startLock'])
+  assert.equal(play(state).story.at(-1), 'manager returnLock')
+})
 test('stops when the round with the run closed without all three', () => {
   const state: State = { ...start(), round: 4, people: everyone({ movedIn: 1 }), lock: { announcedIn: 1, unlocksAt: 9, returned: false } }
   assert.throws(() => remaining(state), Interrupted)

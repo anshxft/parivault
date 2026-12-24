@@ -82,7 +82,7 @@ until a round took no more moves, announce, close it and start the lock, all wit
 bad day, because a round nobody joins stays open for as long as nobody closes it.
 
 **Fix.** A lock starts two rounds after its announcement, so one whole round lies in between. It lapses four round lengths after
-the close of the round it was announced in, a moment the council cannot move afterwards. `test_aLastMinuteAnnouncementLeavesTimeToLeave`, `test_anAnnouncementCannotWaitInAnEmptyEpochOfNotice`
+the close of the round it was announced in, so holding the round of notice open no longer helps. `test_aLastMinuteAnnouncementLeavesTimeToLeave`, `test_anAnnouncementCannotWaitInAnEmptyEpochOfNotice`
 
 ## Found and fixed: the last to join a late round knew more
 
@@ -101,7 +101,8 @@ wallets moved, and then decide.
 | About 8,000 moves in one round stop further deposits until it closes | Deposits then move zero and no money is lost. Withdrawals still work |
 | One person can use two extra wallets with tiny real withdrawals to open a round's total, then subtract their own | The chain cannot tell people apart. A higher minimum makes it cost more, not impossible |
 | A lock lowers the share of the round it starts in, also for people who asked earlier in that round | Everyone could see it coming for a whole round, a quarter of what is owed stays in cash, and the unfilled part stays in the holder's position |
-| Whoever starts an announced lock chooses the moment until it lapses, or lets it lapse if nobody else does | Anyone can start it, so nobody can hold it back alone. A keeper that is late can miss the moment, and the council then announces again |
+| Whoever starts an announced lock chooses the moment until it lapses, or lets it lapse if nobody else does | Anyone can start it, so nobody can hold it back alone. If nobody closes the round of notice when it is due, the lock can lapse, and the council announces again. `test_knownLimit_aLockLapsesIfNobodyClosesTheEpochOfNotice` |
+| An announcement does not age while the round it was made in stays empty and open | A whole round of notice still follows, so it gives the council nothing over announcing again. `test_knownLimit_anAnnouncementWaitsWhileItsOwnEpochIsOpen` |
 | Council members who also hold a position can earn exit costs caused by locking, and interest by locking next to nothing | Exit costs are at most 6.06% of each payout. Interest is limited to the public rate and the reserve |
 | Council members know the amount they suggested, and so the most that was locked | They need it to decide. The amount after trimming stays hidden from them |
 | Many moves use up the interest reserve faster | The worst case is counted per move, so somebody can spend fees to end the interest early. Nobody's deposit is touched |

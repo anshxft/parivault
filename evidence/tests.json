@@ -1,11 +1,15 @@
 {
   "contracts": {
-    "passed": 89,
+    "passed": 91,
     "failed": 0,
     "suites": {
       "CommitmentsTest": [
         {
           "name": "test_aLastMinuteAnnouncementLeavesTimeToLeave",
+          "ok": true
+        },
+        {
+          "name": "test_aLockCanStillStartAfterALateFirstMove",
           "ok": true
         },
         {
@@ -25,11 +29,15 @@
           "ok": true
         },
         {
-          "name": "test_locksLeaveTheReserve",
+          "name": "test_knownLimit_aLockLapsesIfNobodyClosesTheEpochOfNotice",
           "ok": true
         },
         {
-          "name": "test_nobodyCanMakeALockLapseByMovingLate",
+          "name": "test_knownLimit_anAnnouncementWaitsWhileItsOwnEpochIsOpen",
+          "ok": true
+        },
+        {
+          "name": "test_locksLeaveTheReserve",
           "ok": true
         },
         {
@@ -390,7 +398,7 @@
     "failed": 0
   },
   "keeper": {
-    "passed": 35,
+    "passed": 37,
     "failed": 0
   }
 }

@@ -7,8 +7,9 @@ anyone, and if it stops, the fund page shows the same buttons to everybody.
 
 1. Returns locked money whose time is up.
 2. Closes a round whose time is up. It leaves an empty round alone, unless a lock waits to start.
-3. Starts an announced lock. It lapses four round lengths after the round of its announcement closed, so a keeper that is very late
-   misses it, and the council has to announce again.
+3. Starts an announced lock. It lapses four round lengths after the round of its announcement closed, which is 20 minutes on
+   testnet. The scheduled keeper on GitHub looks about every ten minutes and is often late, so do not rely on it for this: keep one
+   running with `--watch`, or press the button on the fund page.
 4. Publishes totals once the delay has passed.
 5. With `--pay-holders`, also collects for everyone who is waiting. That costs one transaction for each of them.
 

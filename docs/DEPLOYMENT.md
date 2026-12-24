@@ -43,6 +43,8 @@ Then:
    ```
 
    It needs about 0.0035 test BNB, takes up to two hours with the waiting, and can be stopped and started again.
+   Do not stop it between "announces the lock" and "starts the lock". The lock lapses after 20 minutes, and a new one costs two more
+   closed rounds.
 6. `node evidence/generate.mjs`, then `node evidence/validate.mjs --live`.
 
 ## Going back

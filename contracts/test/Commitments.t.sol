@@ -88,13 +88,38 @@ contract CommitmentsTest is Base {
         fund.startTranche(id);
     }
 
-    /// Late moves restart the clock of the epoch of notice. That must not be enough to make a lock lapse.
-    function test_nobodyCanMakeALockLapseByMovingLate() public {
+    /// A first move after the time is up restarts the clock of the epoch of notice. There is room for that.
+    function test_aLockCanStillStartAfterALateFirstMove() public {
         uint256 id = _announce(100 * USD);
         _seal();
         vm.warp(block.timestamp + 2 * EPOCH - 1);
         _move(alice.addr, 0, 0);
         _seal();
+        fund.startTranche(id);
+    }
+
+    /// If nobody closes the empty epoch of notice when it is due, a late move can use up the time that is left.
+    function test_knownLimit_aLockLapsesIfNobodyClosesTheEpochOfNotice() public {
+        uint256 id = _announce(100 * USD);
+        _seal();
+        vm.warp(block.timestamp + 3 * EPOCH);
+        _move(alice.addr, 0, 0);
+        _seal();
+        vm.expectRevert(Parivault.Lapsed.selector);
+        fund.startTranche(id);
+    }
+
+    /// While the epoch of the announcement itself stays empty and open, the announcement does not age. The whole
+    /// epoch of notice still comes after it, so this gives the council nothing over announcing again.
+    function test_knownLimit_anAnnouncementWaitsWhileItsOwnEpochIsOpen() public {
+        uint256 id = _announce(100 * USD);
+        vm.warp(block.timestamp + 30 days);
+        fund.seal();
+        uint256 closed = block.timestamp;
+        vm.expectRevert(abi.encodeWithSelector(Parivault.WrongEpoch.selector, 3));
+        fund.startTranche(id);
+        _seal();
+        assertGe(block.timestamp, closed + EPOCH);
         fund.startTranche(id);
     }
 
