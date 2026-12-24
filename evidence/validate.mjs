@@ -26,6 +26,9 @@ for (const { id, contractAgrees } of load('scenarios.json').scenarios) expect(co
 for (const { name, caughtBy } of load('mutations.json')?.mutations ?? []) expect(caughtBy.length > 0, `No test noticed: ${name}`)
 for (const { browser, failed } of load('browsers.json')?.browsers ?? []) expect(failed === 0, `${browser}: ${failed} checks failed.`)
 
+// Right after a change to the contract this is expected. Before the site goes live it must be true.
+if (process.argv.includes('--live')) expect(load('deployment.json').repositoryMatchesLive, 'The live fund does not run the contract in this repository. Deploy it first.')
+
 const story = load('testnet-run.json')
 if (story) {
   expect(story.chainId === 97, 'testnet-run.json is not from BNB testnet.')

@@ -50,7 +50,7 @@ contract Rehearse is TestFhevm {
 
     /// Everyone got the same half, less the same exit cost, and the published totals say so too.
     function check(Parivault fund) external onLocalNode {
-        Parivault.Epoch memory e = fund.epochOf(1);
+        Parivault.Epoch memory e = fund.epochOf(2);
         assertTrue(decryptPublic(e.solvent));
         assertEq(decryptPublic(e.requested), 3_000 * USD);
         uint64 paid = decryptPublic(e.paid);

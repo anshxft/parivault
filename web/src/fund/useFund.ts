@@ -83,13 +83,19 @@ export function useHolder(account: Hex | undefined, round: bigint | undefined) {
 
 const handleOrUndefined = (handle: Hex | undefined) => (handle && handle !== zeroHash ? handle : undefined)
 
-/** Chain time, ticking every second between blocks. */
-export function useChainNow(): number | undefined {
-  const { data: block, dataUpdatedAt } = useBlock({ chainId: CHAIN_ID, query: { refetchInterval: REFRESH_MS } })
+/** This device's clock in milliseconds, ticking every second. */
+export function useDeviceClock(): number {
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1_000)
     return () => clearInterval(timer)
   }, [])
+  return now
+}
+
+/** Chain time, ticking every second between blocks. */
+export function useChainNow(): number | undefined {
+  const { data: block, dataUpdatedAt } = useBlock({ chainId: CHAIN_ID, query: { refetchInterval: REFRESH_MS } })
+  const now = useDeviceClock()
   return block && Number(block.timestamp) + Math.max(0, now - dataUpdatedAt) / 1000
 }

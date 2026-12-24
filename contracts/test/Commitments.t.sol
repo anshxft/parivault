@@ -27,23 +27,54 @@ contract CommitmentsTest is Base {
     function test_requestsAlreadyMadeAreSafeFromANewLock() public {
         _move(alice.addr, 0, 1_000 * USD);
         uint256 id = _announce(type(uint64).max);
-        vm.expectRevert(abi.encodeWithSelector(Parivault.WrongEpoch.selector, 2));
-        fund.startTranche(id);
-        _seal();
+        for (uint256 i = 0; i < 2; i++) {
+            vm.expectRevert(abi.encodeWithSelector(Parivault.WrongEpoch.selector, 3));
+            fund.startTranche(id);
+            _seal();
+        }
         fund.startTranche(id);
         fund.settle(alice.addr);
         assertEq(_wallet(alice.addr), 1_000_000 * USD);
+    }
+
+    /// Two members could wait until a round took no more moves, announce, close it and lock, all at once.
+    function test_aLastMinuteAnnouncementLeavesTimeToLeave() public {
+        _move(alice.addr, 0, 0);
+        vm.warp(block.timestamp + EPOCH); // nobody can join this round any more
+        uint256 id = _announce(type(uint64).max);
+        fund.seal();
+        vm.expectRevert(abi.encodeWithSelector(Parivault.WrongEpoch.selector, 3));
+        fund.startTranche(id);
+        _move(bob.addr, 0, 1_000 * USD); // sees it and leaves
+        _seal();
+        fund.startTranche(id);
+        fund.settle(bob.addr);
+        assertEq(_wallet(bob.addr), 1_000_000 * USD);
     }
 
     function test_anAnnouncementLapses() public {
         uint256 id = _announce(100 * USD);
         _seal();
         _seal();
-        vm.expectRevert(abi.encodeWithSelector(Parivault.WrongEpoch.selector, 2));
+        _seal();
+        vm.expectRevert(abi.encodeWithSelector(Parivault.WrongEpoch.selector, 3));
         fund.startTranche(id);
         vm.expectRevert(Parivault.NotStarted.selector);
         fund.returnTranche(id);
         assertEq(plaintextOf(fund.liquid()), 3_000 * USD);
+    }
+
+    /// An epoch nobody joins stays open. An announcement must not wait in it for a bad day.
+    function test_anAnnouncementLapsesInAnEpochThatNeverCloses() public {
+        uint256 id = _announce(100 * USD);
+        _seal();
+        _seal();
+        vm.warp(block.timestamp + EPOCH);
+        vm.expectRevert(Parivault.Lapsed.selector);
+        fund.startTranche(id);
+        _move(alice.addr, 0, 100 * USD); // restarts the clock of the epoch, but not of the lock
+        vm.expectRevert(Parivault.Lapsed.selector);
+        fund.startTranche(id);
     }
 
     function test_aTrancheStartsOnce() public {
@@ -56,6 +87,7 @@ contract CommitmentsTest is Base {
     function test_locksLeaveTheReserve() public {
         uint256 first = _announce(2_000 * USD);
         uint256 second = _announce(2_000 * USD);
+        _seal();
         _seal();
         fund.startTranche(first);
         fund.startTranche(second);
@@ -109,6 +141,7 @@ contract CommitmentsTest is Base {
     function test_startingALockWithAReserveIsCheap() public {
         uint256 id = _announce(100 * USD);
         _fundYield(1_000_000 * USD);
+        _seal();
         _seal();
         resetHCU();
         fund.startTranche(id);

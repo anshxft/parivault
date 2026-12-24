@@ -91,6 +91,8 @@ contract PrivacyTest is Base {
         uint256 id = _announce(type(uint64).max);
         resetHCU();
         _seal();
+        resetHCU();
+        _seal();
         _move(alice.addr, 123 * USD, 0);
         resetHCU();
         fund.startTranche(id);

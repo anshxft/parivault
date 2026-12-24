@@ -41,7 +41,7 @@ export function RoundHeader({ state, now, canWrite, onChange }: Props) {
               {ready && (
                 <>
                   <p className="text-[0.95rem] text-paper/80">{empty
-                      ? 'The clock starts again with the first move. Closing it now only matters to a lock that waits for the next round.'
+                      ? 'The clock starts again with the first move. Closing it now only matters to a lock that waits to start.'
                       : 'Its time is up, so nobody can join it. Anyone can close it, without the council and without a server.'}</p>
                   <Button look="light" className="mt-4" onClick={canWrite ? close : goToConnect} disabled={action.busy}>
                     {canWrite ? 'Close the round' : 'Connect to close it'}

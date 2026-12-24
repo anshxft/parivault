@@ -17,7 +17,7 @@
 | 0:40 | [EncryptedRatio.sol](../contracts/src/EncryptedRatio.sol) | FHEVM cannot divide by an encrypted number. This does it, two bits at a time where that shortens the chain |
 | 1:10 | [Benchmarks](BENCHMARKS.md) | The longest chain in `seal` went from 4.71M to 3.93M of the 5M allowed |
 | 1:40 | [Threat model](THREAT_MODEL.md) | Two leaks we found in our own fund, with the tests that replay them |
-| 2:20 | [mutations.json](../evidence/mutations.json) | 24 safeguards taken out one at a time, and the test that noticed each |
+| 2:20 | [mutations.json](../evidence/mutations.json) | 26 safeguards taken out one at a time, and the test that noticed each |
 | 2:40 | [Limitations](LIMITATIONS.md) | What we would not claim |
 
 To run the tests yourself: [Testing](TESTING.md).

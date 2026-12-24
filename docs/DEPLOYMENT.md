@@ -9,7 +9,7 @@ A fund cannot be upgraded. Every change is a new contract at a new address, and 
 | Retired | `0xd3b3aE60298D35F65136689b1f3C28814B19FE0e` | The first. Has the two leaks in the [threat model](THREAT_MODEL.md) |
 | 1 | `0xdE03727BeE1e94451dD5C4189350645292cbD4fa` | Both leaks closed. One manager, no interest |
 | 2 | `0xF2ea2179422ACbd8caa2E85739901b9363f2EccF` | Council of three, interest, second slope of the exit cost |
-| 3 | Not deployed yet | Locks are announced a round ahead and leave a reserve. No late joiners. A shorter chain in `seal` |
+| 3 | Not deployed yet | Locks are announced two rounds ahead and leave a reserve. No late joiners. A shorter chain in `seal` |
 
 `deployment.json` in the evidence folder says whether the source here is the source of the live fund.
 
@@ -42,7 +42,7 @@ Then:
    npm run shortage -- --account breakwater --send --recovery --evidence ../evidence/testnet-run.json
    ```
 
-   It needs about 0.003 test BNB, takes up to two hours with the waiting, and can be stopped and started again.
+   It needs about 0.0035 test BNB, takes up to two hours with the waiting, and can be stopped and started again.
 6. `node evidence/generate.mjs`, then `node evidence/validate.mjs --live`.
 
 ## Going back

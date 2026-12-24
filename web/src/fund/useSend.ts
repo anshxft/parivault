@@ -45,7 +45,9 @@ export function useSend() {
         return write()
       })
       stage('Sent. Waiting for BNB testnet to confirm', 'chain', hash)
-      const receipt = await client.waitForTransactionReceipt({ hash })
+      let replaced = false
+      const receipt = await client.waitForTransactionReceipt({ hash, onReplaced: ({ reason }) => { replaced = reason !== 'repriced' } })
+      if (replaced) throw new PlainError('You cancelled or replaced this in your wallet, so it did not happen.')
       if (receipt.status !== 'success') throw new PlainError('The transaction failed on chain. Nothing moved.')
     },
     [address, client, connector, writeContractAsync],

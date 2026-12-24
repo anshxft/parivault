@@ -22,7 +22,7 @@ export function App() {
   const { address, chainId } = useAccount()
   const { state, error, refresh } = useFund()
   const now = useChainNow()
-  const { ledger, refresh: refreshLedger } = useLedger(state?.round ?? 0n)
+  const { ledger, error: ledgerError, refresh: refreshLedger } = useLedger(state?.round)
   const canWrite = address !== undefined && chainId === CHAIN_ID
   const refreshAll = async () => {
     await Promise.all([refresh(), refreshLedger()])
@@ -50,7 +50,7 @@ export function App() {
         ) : (
           <Welcome connected={address !== undefined} />
         )}
-        {state && ledger && <History ledger={ledger} round={state.round} minCrowd={state.minCrowd} now={now} canWrite={canWrite} onChange={refreshAll} />}
+        {state && ledger && <History ledger={ledger} problem={ledgerError ? explain(ledgerError) : undefined} round={state.round} roundLength={state.roundLength} minCrowd={state.minCrowd} now={now} canWrite={canWrite} onChange={refreshAll} />}
       </main>
       <SiteFooter />
     </div>
@@ -106,7 +106,7 @@ function Desk({ account, state, ledger, now, refreshFund }: DeskProps) {
         <Holdings holder={holder} walletHandle={ready.walletHandle} closesIn={closesIn} onChange={refresh} />
       </div>
       {ledger && (
-        <CouncilDesk council={ledger.manager} account={account} lastRound={ledger.rounds[0]} minCrowd={state.minCrowd} now={now} onChange={refresh} />
+        <CouncilDesk council={ledger.manager} account={account} round={state.round} lastRound={ledger.rounds?.[0]} minCrowd={state.minCrowd} now={now} onChange={refresh} />
       )}
     </>
   )

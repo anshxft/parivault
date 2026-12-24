@@ -85,7 +85,7 @@ test('three wallets run on a fund that has locked half its money', { timeout: 90
   await copy.setBalance({ address: account.address, value: parseEther('0.0045') })
 
   const outputs: string[] = []
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < 11; i++) {
     const { out, err } = await shortage('--send')
     outputs.push(out, err)
     const wait = /Next: Wallet \d (closes|opens|returns)/.exec(out)?.[1]
@@ -104,7 +104,7 @@ test('three wallets run on a fund that has locked half its money', { timeout: 90
   assert.equal(times(/starts the lock: done/g), 1)
   assert.equal(times(/sends a blank move: done/g), 1)
   assert.equal(times(/collects the rest: done/g), 1)
-  const e = await copy.readContract({ address: fund, abi: fundAbi, functionName: 'epochOf', args: [1n] })
+  const e = await copy.readContract({ address: fund, abi: fundAbi, functionName: 'epochOf', args: [2n] })
   assert.equal(e.crowd, 3)
   assert.equal(e.disclosed, true)
   assert.equal((await copy.readContract({ address: fund, abi: fundAbi, functionName: 'trancheOf', args: [0n] })).returned, true)

@@ -44,8 +44,8 @@ flowchart TD
 The two questions about cash are drawn here for the reader. The contract never learns the answer: it does both and keeps the
 right one, encrypted.
 
-The manager has one power, `announceTranche`. It names an amount of cash for a time lock inside the same contract. In the next round,
-and only then, anyone can call `startTranche`, and when the time is up anyone can call `returnTranche`. The manager is a contract,
+The manager has one power, `announceTranche`. It names an amount of cash for a time lock inside the same contract. Two rounds
+later, and only for the length of one round, anyone can call `startTranche`, and when the time is up anyone can call `returnTranche`. The manager is a contract,
 `Council`, and it takes two of its three members.
 
 ## Decisions
@@ -63,9 +63,9 @@ is worked out later, in its own `settle`.
 **Leaving a short round costs a little.** Seeing a shortage with a tiny withdrawal cannot be prevented, so acting on it has a price. The
 rate and the reasons are in the [economic model](ECONOMIC_MODEL.md).
 
-**Locks are announced a round ahead.** In version 2 the council could lock cash in the middle of a round and lower the share of people
-who had already asked. Now everyone who asked before the announcement, or in the same round, is paid from cash the lock cannot reach.
-In the round where it starts, the share can still be lower, which everyone could see coming. The reserve is worked out when a lock
+**Locks are announced two rounds ahead.** In version 2 the council could lock cash in the middle of a round and lower the share of people
+who had already asked. Now everyone who asks up to the end of the round after the announcement is paid from cash the lock cannot
+reach. One round would not be enough, because an announcement in its last second would leave no time to react. In the round where it starts, the share can still be lower, which everyone could see coming. The reserve is worked out when a lock
 starts and not at the close, because the close has no room left for it.
 
 **Nobody joins after the time is up.** See [Safeguards](SAFEGUARDS.md).

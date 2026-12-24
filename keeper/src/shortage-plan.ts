@@ -1,5 +1,7 @@
 /** The order of a real shortage with three wallets, worked out from the chain alone, so it can stop and go on anywhere. */
 
+import { NOTICE } from './plan.ts'
+
 export type Actor = 'manager' | 'second' | 'third'
 /** What each wallet puts in: 2,000 USDC in all, in unequal parts, so that an equal share is easy to tell from an equal amount. */
 export const JOIN_USDC: Record<Actor, bigint> = { manager: 250_000_000n, second: 875_000_000n, third: 875_000_000n }
@@ -37,14 +39,14 @@ export type State = {
 }
 
 export type StepName =
-  | 'mint' | 'approve' | 'convert' | 'allow' | 'join' | 'propose' | 'announce' | 'closeQuiet' | 'startLock' | 'leave' | 'closeRun'
+  | 'mint' | 'approve' | 'convert' | 'allow' | 'join' | 'propose' | 'announce' | 'closeQuiet' | 'closeNotice' | 'startLock' | 'leave' | 'closeRun'
   | 'collect' | 'openTotals' | 'returnLock' | 'leaveRest' | 'blank' | 'closeRecovery' | 'collectRest'
 export type Step = { name: StepName; by: Actor; notBefore?: number }
 
 /** Measured on BNB testnet or a copy of it, rounded up. Used only to say beforehand what the rest will cost. */
 export const GAS: Record<StepName, bigint> = {
   mint: 80_000n, approve: 60_000n, convert: 400_000n, allow: 60_000n, join: 1_450_000n, propose: 450_000n, announce: 200_000n,
-  closeQuiet: 4_300_000n, startLock: 400_000n, leave: 2_350_000n, closeRun: 4_500_000n, collect: 950_000n, openTotals: 150_000n,
+  closeQuiet: 4_300_000n, closeNotice: 4_300_000n, startLock: 400_000n, leave: 2_350_000n, closeRun: 4_500_000n, collect: 950_000n, openTotals: 150_000n,
   returnLock: 200_000n, leaveRest: 1_800_000n, blank: 1_650_000n, closeRecovery: 4_300_000n, collectRest: 950_000n,
 }
 
@@ -52,13 +54,13 @@ export const EVERYONE = ['manager', 'second', 'third'] as const
 
 export class Interrupted extends Error {}
 
-/** The round people run in follows the one the lock was announced in. Until there is a lock, that round is still open. */
-export const runRound = (state: Pick<State, 'round' | 'lock'>) => (state.lock?.announcedIn ?? state.round) + 1
+/** The round people run in is the one the lock starts in. Until there is a lock, it would be announced in the open round. */
+export const runRound = (state: Pick<State, 'round' | 'lock'>) => (state.lock?.announcedIn ?? state.round) + NOTICE
 
 /** What is still to do, in order. Empty when the story is over. */
 export function remaining(state: State): Step[] {
   const run = runRound(state)
-  const quiet = run - 1
+  const quiet = run - NOTICE
   const { people, lock, round } = state
   const steps: Step[] = []
   const need = (done: boolean, name: StepName, by: Actor, notBefore?: number) => {
@@ -78,6 +80,8 @@ export function remaining(state: State): Step[] {
   need(lock !== undefined || state.proposed, 'propose', 'manager')
   need(lock !== undefined, 'announce', 'second')
   need(round > quiet, 'closeQuiet', 'manager', round === quiet ? state.closesAt : undefined)
+  // A round in which anybody could still leave. Nobody does here.
+  need(round >= run, 'closeNotice', 'manager', round === run - 1 ? state.closesAt : undefined)
   need((lock?.unlocksAt ?? 0) > 0, 'startLock', 'manager')
   for (const who of EVERYONE) {
     const left = people[who].movedIn >= run
@@ -128,6 +132,7 @@ const WHAT: Record<StepName, string> = {
   propose: 'asks the council to lock half the money',
   announce: 'agrees, which announces the lock',
   closeQuiet: 'closes the calm round',
+  closeNotice: 'closes the round of notice',
   startLock: 'starts the lock',
   leave: 'asks for everything back',
   closeRun: 'closes the round with the run',

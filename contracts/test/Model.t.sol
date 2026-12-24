@@ -311,12 +311,12 @@ contract ModelTest is Base {
         plain.announce();
     }
 
-    /// Starts what was announced one round ago. Anything older has lapsed.
+    /// Starts what was announced two rounds ago. Anything older has lapsed.
     function _startPlanned(uint256 r) private {
         for (uint256 id = 0; id < plans.length; id++) {
             if (unlocksAt[id] != 0) continue;
-            if (plans[id].round + 1 != r) {
-                vm.expectRevert(abi.encodeWithSelector(Parivault.WrongEpoch.selector, plans[id].round + 1));
+            if (plans[id].round + 2 != r) {
+                vm.expectRevert(abi.encodeWithSelector(Parivault.WrongEpoch.selector, plans[id].round + 2));
                 fund.startTranche(id);
                 continue;
             }

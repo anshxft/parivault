@@ -100,6 +100,19 @@ export const fundAbi = [
   },
   {
     "type": "function",
+    "name": "NOTICE",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint64",
+        "internalType": "uint64"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "announceTranche",
     "inputs": [
       {
@@ -838,6 +851,11 @@ export const fundAbi = [
   {
     "type": "error",
     "name": "InvalidConfig",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "Lapsed",
     "inputs": []
   },
   {

@@ -53,6 +53,7 @@ export function playOut(crowd: Crowd, { cash, unlock }: Pick<Setup, 'cash' | 'un
   deposits.forEach((deposit, i) => shared.move(i, deposit, 0n))
   shared.announceLock(locked)
   shared.close()
+  shared.close() // a round of notice
   shared.startLocks()
   for (let i = 0; i < people; i++) shared.collect(i)
   const queue = new OpenQueue(deposits, all - locked, locked, keep)

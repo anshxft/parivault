@@ -2,16 +2,18 @@ import { useDecryptPublicValues } from '@zama-fhe/react-sdk'
 import { formatUsdc } from '../fund/amount'
 import { useAction } from '../fund/useAction'
 import { useFundWrites } from '../fund/useFundWrites'
-import { lockState, type Tranche } from '../fund/lockState'
+import { lockState, NOTICE, type Tranche } from '../fund/lockState'
 import type { Ledger, PastRound } from '../fund/useLedger'
 import { clock } from '../lib/clock'
 import { ActionNote } from './ActionNote'
 import { Button } from './Button'
 
-type Props = { ledger: Ledger; round: bigint; minCrowd: number; now: number | undefined; canWrite: boolean; onChange: () => Promise<void> }
+type Props = { ledger: Ledger; problem: string | undefined; round: bigint; roundLength: number; minCrowd: number; now: number | undefined; canWrite: boolean; onChange: () => Promise<void> }
 
 /** Closed rounds and locks. Anyone may publish a total, start an announced lock or return its money once the time has come. */
-export function History({ ledger, round: open, minCrowd, now, canWrite, onChange }: Props) {
+export function History({ ledger, problem, round: open, roundLength, minCrowd, now, canWrite, onChange }: Props) {
+  const { rounds, tranches } = ledger
+  const startBy = (rounds?.[0]?.sealedAt ?? 0) + roundLength
   const action = useAction()
   const { publish, startLock, unlock } = useFundWrites()
 
@@ -41,9 +43,9 @@ export function History({ ledger, round: open, minCrowd, now, canWrite, onChange
           <p className="mt-2 max-w-[52ch] text-ink/80">
             Anyone can publish a round's totals once the delay has passed. The council cannot stop it.
           </p>
-          {ledger.rounds.length === 0 && <p className="mt-5 font-medium">No round has closed yet.</p>}
+          {!rounds?.length && <p className="mt-5 font-medium">{rounds ? 'No round has closed yet.' : (problem ?? 'Reading the closed rounds…')}</p>}
           <ul className="mt-3 divide-y divide-ink/15">
-            {ledger.rounds.map((round) => (
+            {rounds?.map((round) => (
               <li key={String(round.id)} className="flex min-h-15 flex-wrap items-center justify-between gap-x-6 gap-y-1 py-2">
                 <span>
                   <span className="font-semibold">Round {String(round.id + 1n)}</span>, {walletCount(round.crowd)}
@@ -56,15 +58,15 @@ export function History({ ledger, round: open, minCrowd, now, canWrite, onChange
         <div>
           <h2 className="text-2xl">Locked money</h2>
           <p className="mt-2 max-w-[52ch] text-ink/80">
-            The council announces a lock one round ahead, so everyone can leave before it starts. A quarter of what the fund owes
-            always stays in cash. The money never leaves the contract, and anyone can return it when its time is up.
+            The council announces a lock two rounds ahead, so everyone has a whole round to leave first. When it starts, a quarter
+            of what the fund owes stays in cash. The money never leaves the contract, and anyone can return it when its time is up.
           </p>
-          {ledger.tranches.length === 0 && <p className="mt-5 font-medium">No lock has been announced.</p>}
+          {!tranches?.length && <p className="mt-5 font-medium">{tranches ? 'No lock has been announced.' : (problem ?? 'Reading the locks…')}</p>}
           <ul className="mt-3 divide-y divide-ink/15">
-            {ledger.tranches.map((tranche) => (
+            {rounds && tranches?.map((tranche) => (
               <li key={String(tranche.id)} className="flex min-h-15 flex-wrap items-center justify-between gap-x-6 gap-y-1 py-2">
                 <span className="font-semibold">Lock {String(tranche.id + 1n)}</span>
-                <TrancheState tranche={tranche} round={open} now={now} canWrite={canWrite} busy={action.busy} onStart={start} onReturn={returnMoney} />
+                <TrancheState tranche={tranche} startBy={startBy} round={open} now={now} canWrite={canWrite} busy={action.busy} onStart={start} onReturn={returnMoney} />
               </li>
             ))}
           </ul>
@@ -116,6 +118,8 @@ function RoundTotals({ round, minCrowd, now, canWrite, busy, onPublish }: Totals
 }
 
 type TrancheProps = {
+  /** Chain time until which a lock whose round has come can start. */
+  startBy: number
   tranche: Tranche
   round: bigint
   now: number | undefined
@@ -125,12 +129,12 @@ type TrancheProps = {
   onReturn: (id: bigint) => void
 }
 
-function TrancheState({ tranche, round, now, canWrite, busy, onStart, onReturn }: TrancheProps) {
+function TrancheState({ tranche, startBy, round, now, canWrite, busy, onStart, onReturn }: TrancheProps) {
   if (now === undefined) return null
-  const state = lockState(tranche, round, now)
+  const state = lockState(tranche, round, now, startBy)
   if (state === 'returned') return <span className="text-ink/80">Back in cash</span>
   if (state === 'lapsed') return <span className="text-ink/80">Nobody started it in time, so it lapsed</span>
-  if (state === 'announced') return <span>Can start once round {String(tranche.announcedIn + 1n)} closes</span>
+  if (state === 'announced') return <span>Can start once round {String(tranche.announcedIn + NOTICE)} closes</span>
   if (state === 'locked') return <span>Unlocks in {clock(tranche.unlocksAt - now)}</span>
   const starts = state === 'can start'
   if (!canWrite) return <span>Anyone can {starts ? 'start' : 'return'} it now</span>

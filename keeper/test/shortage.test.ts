@@ -21,7 +21,7 @@ function after(state: State, { name, by }: Step): State {
     case 'join': case 'leave': case 'leaveRest': case 'blank': return change({ movedIn: state.round, waiting: true })
     case 'propose': return { ...state, proposed: true }
     case 'announce': return { ...state, proposed: false, lock: { announcedIn: state.round, unlocksAt: 0, returned: false } }
-    case 'closeQuiet': case 'closeRecovery': return closed
+    case 'closeQuiet': case 'closeNotice': case 'closeRecovery': return closed
     case 'closeRun': return { ...closed, totalsOpenAt: state.now + 1800 }
     case 'startLock': return { ...state, lock: { ...state.lock!, unlocksAt: state.now + 3600 } }
     case 'collect': case 'collectRest': return change({ waiting: false })
@@ -48,7 +48,7 @@ test('goes from nothing to the end, one step at a time, in the right order', () 
   const all = (name: string) => EVERYONE.map((who) => at(`${who} ${name}`))
   assert.ok(Math.max(...all('join')) < at('second announce'))
   assert.ok(at('second announce') < at('manager closeQuiet'))
-  assert.ok(at('manager closeQuiet') < at('manager startLock'))
+  assert.ok(at('manager closeQuiet') < at('manager closeNotice') && at('manager closeNotice') < at('manager startLock'))
   assert.ok(at('manager startLock') < Math.min(...all('leave')))
   assert.ok(Math.max(...all('leave')) < at('manager closeRun'))
   assert.equal(story.at(-1), 'manager returnLock')
@@ -68,7 +68,7 @@ test('a wallet that missed the first round joins the next, and the lock waits fo
   assert.deepEqual(names, ['third join', 'manager propose', 'second announce', 'manager closeQuiet'])
 })
 test('stops when the round with the run closed without all three', () => {
-  const state: State = { ...start(), round: 3, people: everyone({ movedIn: 1 }), lock: { announcedIn: 1, unlocksAt: 9, returned: false } }
+  const state: State = { ...start(), round: 4, people: everyone({ movedIn: 1 }), lock: { announcedIn: 1, unlocksAt: 9, returned: false } }
   assert.throws(() => remaining(state), Interrupted)
 })
 test('will not start the part that must not stop halfway without the money for all of it', () => {

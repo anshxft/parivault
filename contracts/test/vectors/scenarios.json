@@ -51,6 +51,42 @@
     {
      "returns": [],
      "collectFirst": [],
+     "asks": [],
+     "blanks": [],
+     "lock": 0,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 4096,
+      "pay": 4096,
+      "requested": 0,
+      "paid": 0,
+      "liquid": 6000000000,
+      "surplus": 0,
+      "locked": 0,
+      "owed": 6000000000,
+      "leavers": 0,
+      "positions": [
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000
+      ],
+      "received": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "returns": [],
+     "collectFirst": [],
      "asks": [
       500,
       700,
@@ -180,6 +216,42 @@
     {
      "returns": [],
      "collectFirst": [],
+     "asks": [],
+     "blanks": [],
+     "lock": 0,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 4096,
+      "pay": 4096,
+      "requested": 0,
+      "paid": 0,
+      "liquid": 6000000000,
+      "surplus": 0,
+      "locked": 0,
+      "owed": 6000000000,
+      "leavers": 0,
+      "positions": [
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000
+      ],
+      "received": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "returns": [],
+     "collectFirst": [],
      "asks": [
       1000000,
       1000000,
@@ -276,6 +348,42 @@
      "asks": [],
      "blanks": [],
      "lock": 1000000,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 4096,
+      "pay": 4096,
+      "requested": 0,
+      "paid": 0,
+      "liquid": 6000000000,
+      "surplus": 0,
+      "locked": 0,
+      "owed": 6000000000,
+      "leavers": 0,
+      "positions": [
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000
+      ],
+      "received": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "returns": [],
+     "collectFirst": [],
+     "asks": [],
+     "blanks": [],
+     "lock": 0,
      "collectAll": true,
      "collect": [],
      "expected": {
@@ -481,6 +589,42 @@
     {
      "returns": [],
      "collectFirst": [],
+     "asks": [],
+     "blanks": [],
+     "lock": 0,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 4096,
+      "pay": 4096,
+      "requested": 0,
+      "paid": 0,
+      "liquid": 17000000000,
+      "surplus": 0,
+      "locked": 0,
+      "owed": 17000000000,
+      "leavers": 0,
+      "positions": [
+       12000000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000
+      ],
+      "received": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "returns": [],
+     "collectFirst": [],
      "asks": [
       1000000,
       300,
@@ -577,6 +721,42 @@
      "asks": [],
      "blanks": [],
      "lock": 4500,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 4096,
+      "pay": 4096,
+      "requested": 0,
+      "paid": 0,
+      "liquid": 6000000000,
+      "surplus": 0,
+      "locked": 0,
+      "owed": 6000000000,
+      "leavers": 0,
+      "positions": [
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000
+      ],
+      "received": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "returns": [],
+     "collectFirst": [],
+     "asks": [],
+     "blanks": [],
+     "lock": 0,
      "collectAll": true,
      "collect": [],
      "expected": {
@@ -743,6 +923,42 @@
      "returns": [],
      "collectFirst": [],
      "asks": [],
+     "blanks": [],
+     "lock": 0,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 4096,
+      "pay": 4096,
+      "requested": 0,
+      "paid": 0,
+      "liquid": 6000000000,
+      "surplus": 0,
+      "locked": 0,
+      "owed": 6000000000,
+      "leavers": 0,
+      "positions": [
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000
+      ],
+      "received": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "returns": [],
+     "collectFirst": [],
+     "asks": [],
      "blanks": [
       0,
       1,
@@ -838,6 +1054,42 @@
      "asks": [],
      "blanks": [],
      "lock": 4500,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 4096,
+      "pay": 4096,
+      "requested": 0,
+      "paid": 0,
+      "liquid": 6000000000,
+      "surplus": 0,
+      "locked": 0,
+      "owed": 6000000000,
+      "leavers": 0,
+      "positions": [
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000
+      ],
+      "received": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "returns": [],
+     "collectFirst": [],
+     "asks": [],
+     "blanks": [],
+     "lock": 0,
      "collectAll": true,
      "collect": [],
      "expected": {
@@ -1055,6 +1307,42 @@
       "pay": 4096,
       "requested": 0,
       "paid": 0,
+      "liquid": 4500000000,
+      "surplus": 0,
+      "locked": 0,
+      "owed": 4500000000,
+      "leavers": 0,
+      "positions": [
+       1000000000,
+       2000000000,
+       500000000,
+       1000000000,
+       0,
+       0
+      ],
+      "received": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "returns": [],
+     "collectFirst": [],
+     "asks": [],
+     "blanks": [],
+     "lock": 0,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 4096,
+      "pay": 4096,
+      "requested": 0,
+      "paid": 0,
       "liquid": 3500000000,
       "surplus": 0,
       "locked": 1000000000,
@@ -1134,6 +1422,42 @@
      "asks": [],
      "blanks": [],
      "lock": 4000,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 4096,
+      "pay": 4096,
+      "requested": 0,
+      "paid": 0,
+      "liquid": 6000000000,
+      "surplus": 0,
+      "locked": 0,
+      "owed": 6000000000,
+      "leavers": 0,
+      "positions": [
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000
+      ],
+      "received": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "returns": [],
+     "collectFirst": [],
+     "asks": [],
+     "blanks": [],
+     "lock": 0,
      "collectAll": true,
      "collect": [],
      "expected": {
@@ -1298,6 +1622,42 @@
     {
      "returns": [],
      "collectFirst": [],
+     "asks": [],
+     "blanks": [],
+     "lock": 0,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 4096,
+      "pay": 4096,
+      "requested": 0,
+      "paid": 0,
+      "liquid": 3008178711,
+      "surplus": 5626,
+      "locked": 0,
+      "owed": 3008173085,
+      "leavers": 0,
+      "positions": [
+       0,
+       493774414,
+       493774414,
+       7837742,
+       987548828,
+       1000000000
+      ],
+      "received": [
+       991821289,
+       498046875,
+       498046875,
+       992187500,
+       11718750,
+       0
+      ]
+     }
+    },
+    {
+     "returns": [],
+     "collectFirst": [],
      "asks": [
       1000000,
       1000000,
@@ -1394,6 +1754,42 @@
      "asks": [],
      "blanks": [],
      "lock": 3000,
+     "collectAll": true,
+     "collect": [],
+     "expected": {
+      "fill": 4096,
+      "pay": 4096,
+      "requested": 0,
+      "paid": 0,
+      "liquid": 6000000000,
+      "surplus": 0,
+      "locked": 0,
+      "owed": 6000000000,
+      "leavers": 0,
+      "positions": [
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000,
+       1000000000
+      ],
+      "received": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "returns": [],
+     "collectFirst": [],
+     "asks": [],
+     "blanks": [],
+     "lock": 0,
      "collectAll": true,
      "collect": [],
      "expected": {

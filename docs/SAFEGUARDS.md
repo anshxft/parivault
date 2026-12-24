@@ -5,7 +5,7 @@ it afterwards, the council included.
 
 | Question | Answer | Test |
 |---|---|---|
-| 1. Can people predict locks? | Yes. A lock is announced a round before it can start | `test_anAnnouncementLapses` |
+| 1. Can people predict locks? | Yes. After the announcement there is a whole round to leave before it can start | `test_aLastMinuteAnnouncementLeavesTimeToLeave` |
 | 2. Is there a policy for them? | Yes, in code and fixed: notice, reserve, term | `CommitmentsTest` |
 | 3. Is there a reserve? | A quarter of what is owed stays in cash when a lock starts | `test_locksLeaveTheReserve` |
 | 4. How much can be locked? | What was cash at the last close, less the reserve | `test_nothingIsLockedBelowTheReserveAndNobodyLearnsIt` |
@@ -16,7 +16,7 @@ it afterwards, the council included.
 | 9. When can people leave? | In every round, always. Nothing can close the door | `test_nobodyJoinsARoundAfterItsTimeIsUp` |
 | 10. When does a round close? | Its time ends on the second, and nobody can join after that. Anyone can close it from then on | `test_sealWaitsForEpochEnd` |
 | 11. Who gets exit costs? | Whoever holds at the next close. They are part of the solvency test until then | `RunIncentivesTest` |
-| 12. What if I collect late? | Nothing changes. The share was fixed at the close | `test_collectingOrderDoesNotMatter` |
+| 12. What if I collect late? | Your share is fixed at the close and waits for you. The part that was not paid earns nothing until you collect | `test_collectingOrderDoesNotMatter` |
 | 13. Where do rounding errors go? | To the fund, at most two millionths of a USDC per payout | `testFuzz_fundNeverOwesMoreThanItHolds` |
 | 14. How does locked money return? | Anyone can return it once its time is up | `test_unfilledPartIsRedeemableAfterTrancheReturns` |
 | 15. What can be done in an emergency? | Nothing, on purpose. See [Mainnet readiness](MAINNET_READINESS.md) | |

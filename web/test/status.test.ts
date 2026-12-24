@@ -17,4 +17,5 @@ test('the keeper is only called checked after a recent visit that worked', () =>
 test('an old block means the page is behind', () => {
   assert.equal(blockState(3), 'verified')
   assert.equal(blockState(61), 'stale')
+  assert.equal(blockState(-3600), 'stale', 'this device is behind, so nothing can be said')
 })

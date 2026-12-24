@@ -131,10 +131,10 @@ export class PlainFund {
     this.locks.push({ asked: amount, amount: 0n, announcedIn: this.round, state: 'announced' })
   }
 
-  /** Starts what was announced in the round before. Older announcements have lapsed. */
+  /** Starts what was announced two rounds before. Older announcements have lapsed. */
   startLocks() {
     for (const lock of this.locks) {
-      if (lock.state !== 'announced' || lock.announcedIn + 1 !== this.round) continue
+      if (lock.state !== 'announced' || lock.announcedIn + 2 !== this.round) continue
       if (!this.reserveTaken) {
         const reserve = (this.owedAtClose * this.reserveShare) >> 8n
         this.lockable = this.lockable > reserve ? this.lockable - reserve : 0n

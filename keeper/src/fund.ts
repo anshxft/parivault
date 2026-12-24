@@ -63,6 +63,7 @@ export async function connect(rpcs: string[], address: Address, account?: Accoun
       now: Number(block.timestamp),
       round: Number(epoch),
       closesAt: Number(startedAt + length),
+      roundLength: Number(length),
       crowd,
       minCrowd,
       disclosureDelay: Number(delay),

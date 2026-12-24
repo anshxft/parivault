@@ -19,10 +19,11 @@ export type PastRound = {
   solvent: Hex
   cashAfter: Hex
 }
-export type Ledger = { manager: Address; rounds: PastRound[]; tranches: Tranche[] }
+/** A list is undefined until it has been read, which is not the same as empty. */
+export type Ledger = { manager: Address; rounds: PastRound[] | undefined; tranches: Tranche[] | undefined }
 
 /** Five closed rounds and the latest locks, newest first. `round` is the one still open, `skip` leaves out newer rounds. */
-export function useLedger(round: bigint, skip = 0n) {
+export function useLedger(round: bigint | undefined, skip = 0n) {
   const base = useReadContracts({
     allowFailure: false,
     contracts: [
@@ -32,7 +33,7 @@ export function useLedger(round: bigint, skip = 0n) {
     ],
     query: { enabled: IS_DEPLOYED, refetchInterval: REFRESH_MS },
   })
-  const roundIds = latest(round > skip ? round - skip : 0n)
+  const roundIds = latest(round !== undefined && round > skip ? round - skip : 0n)
   const trancheIds = latest(base.data?.[2] ?? 0n)
   const rounds = useReadContracts({
     allowFailure: false,
@@ -47,7 +48,7 @@ export function useLedger(round: bigint, skip = 0n) {
 
   const ledger: Ledger | undefined = base.data && {
     manager: base.data[0],
-    rounds: (rounds.data ?? []).map((epoch, i) => ({
+    rounds: roundIds.length === 0 && round !== undefined ? [] : rounds.data?.map((epoch, i) => ({
       id: roundIds[i]!,
       crowd: epoch.crowd,
       sealedAt: Number(epoch.sealedAt),
@@ -58,7 +59,7 @@ export function useLedger(round: bigint, skip = 0n) {
       solvent: epoch.solvent,
       cashAfter: epoch.liquidAfter,
     })),
-    tranches: (tranches.data ?? []).map((tranche, i) => ({
+    tranches: trancheIds.length === 0 ? [] : tranches.data?.map((tranche, i) => ({
       id: trancheIds[i]!,
       announcedIn: tranche.announcedIn,
       unlocksAt: Number(tranche.unlocksAt),

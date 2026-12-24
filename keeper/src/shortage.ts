@@ -12,6 +12,7 @@ import { erc20Abi, formatEther, isAddressEqual, parseAbi, zeroHash, type Address
 import { councilAbi, fundAbi } from '../../web/src/fund/abi.ts'
 import { openChain } from './fund.ts'
 import { LIVE_FUND, PUBLIC_RPC } from './options.ts'
+import { NOTICE } from './plan.ts'
 import { openPrivacy } from './private.ts'
 import { gasPriceNow, NotEnoughGas, send, type Call, type Client, type Result, type Wallet } from './send.ts'
 import { cost, EVERYONE, JOIN_USDC, LOCK_USDC, neededNow, remaining, runRound, tell, type Actor, type Lock, type Person, type State, type Step } from './shortage-plan.ts'
@@ -143,7 +144,13 @@ async function look(client: Client, wallets: Record<Actor, Wallet>, diary: Diary
     client.readContract({ ...fund, functionName: 'trancheCount' }),
     person('manager'), person('second'), person('third'),
   ])
-  const lock = (await ourLock(client, diary, Number(lockCount), Number(round)))?.lock
+  /** A lock whose round has come can start for one round's length after the last close. */
+  const stillStarts = async () => {
+    if (round === 0n) return false
+    const { sealedAt } = await client.readContract({ ...fund, functionName: 'epochOf', args: [round - 1n] })
+    return block.timestamp < sealedAt + length
+  }
+  const lock = (await ourLock(client, diary, Number(lockCount), Number(round), await stillStarts()))?.lock
   const run = await client.readContract({ ...fund, functionName: 'epochOf', args: [BigInt(runRound({ round: Number(round), lock }))] })
   const proposal = await openProposal(client, wallets.manager.account.address, diary.council, block.timestamp)
   return {
@@ -161,11 +168,12 @@ async function look(client: Client, wallets: Record<Actor, Wallet>, diary: Diary
 }
 
 /** The first lock since the story began that has started or still can. */
-async function ourLock(client: Client, diary: Diary, count: number, round: number): Promise<{ id: number; lock: Lock } | undefined> {
+async function ourLock(client: Client, diary: Diary, count: number, round: number, inTime: boolean): Promise<{ id: number; lock: Lock } | undefined> {
   for (let id = diary.locksBefore; id < count; id++) {
     const t = await client.readContract({ ...fund, functionName: 'trancheOf', args: [BigInt(id)] })
     const lock = { announcedIn: Number(t.announcedIn), unlocksAt: Number(t.unlocksAt), returned: t.returned }
-    if (lock.unlocksAt > 0 || lock.announcedIn + 1 >= round) return { id, lock }
+    const startsIn = lock.announcedIn + NOTICE
+    if (lock.unlocksAt > 0 || startsIn > round || (startsIn === round && inTime)) return { id, lock }
   }
   return undefined
 }
@@ -282,12 +290,12 @@ async function callFor(client: Client, wallets: Record<Actor, Wallet>, step: Ste
       if (id === undefined) throw new Error('The suggestion to lock money has run out. Run this again to make a new one.')
       return { ...council, functionName: 'approveLock', args: [id] }
     }
-    case 'closeQuiet': case 'closeRun': case 'closeRecovery': return { ...fund, functionName: 'seal', args: [] }
+    case 'closeQuiet': case 'closeNotice': case 'closeRun': case 'closeRecovery': return { ...fund, functionName: 'seal', args: [] }
     case 'collect': case 'collectRest': return { ...fund, functionName: 'settle', args: [me] }
     case 'openTotals': return { ...fund, functionName: 'disclose', args: [BigInt(runRound(state))] }
     case 'startLock': case 'returnLock': {
       const count = await client.readContract({ ...fund, functionName: 'trancheCount' })
-      const ours = await ourLock(client, diary, Number(count), state.round)
+      const ours = await ourLock(client, diary, Number(count), state.round, true)
       if (!ours) throw new Error('The lock is gone. Run this again.')
       return { ...fund, functionName: step.name === 'startLock' ? 'startTranche' : 'returnTranche', args: [BigInt(ours.id)] }
     }

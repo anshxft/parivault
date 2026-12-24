@@ -6,7 +6,7 @@ anyone, and if it stops, the fund page shows the same buttons to everybody.
 ## What it does, in this order
 
 1. Returns locked money whose time is up.
-2. Closes a round whose time is up. It leaves an empty round alone, unless a lock waits for the next one.
+2. Closes a round whose time is up. It leaves an empty round alone, unless a lock waits to start.
 3. Starts an announced lock.
 4. Publishes totals once the delay has passed.
 5. With `--pay-holders`, also collects for everyone who is waiting. That costs one transaction for each of them.

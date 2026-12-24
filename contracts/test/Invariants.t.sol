@@ -79,12 +79,18 @@ contract InvariantsTest is Base {
     function doTranches() public {
         for (uint256 id = 0; id < fund.trancheCount(); id++) {
             Parivault.Tranche memory t = fund.trancheOf(id);
-            if (t.unlocksAt == 0 && t.announcedIn + 1 == fund.currentEpoch()) {
+            if (_canStart(t)) {
                 fund.startTranche(id);
             } else if (t.unlocksAt != 0 && !t.returned && block.timestamp >= t.unlocksAt) {
                 fund.returnTranche(id);
             }
         }
+    }
+
+    function _canStart(Parivault.Tranche memory t) private view returns (bool) {
+        uint64 epoch = fund.currentEpoch();
+        return t.unlocksAt == 0 && t.announcedIn + 2 == epoch
+            && block.timestamp < fund.epochOf(epoch - 1).sealedAt + fund.epochLength();
     }
 
     function doWait(uint256 time) public {
@@ -133,9 +139,7 @@ contract InvariantsTest is Base {
 
     /// The order in which people collect must not change what anybody gets.
     function test_collectingOrderDoesNotMatter() public {
-        uint256 id = _announce(45_000 * USD);
-        _seal();
-        fund.startTranche(id);
+        _lock(45_000 * USD);
         for (uint256 i = 0; i < PEOPLE; i++) {
             _move(who[i], 0, type(uint64).max);
         }
@@ -157,9 +161,7 @@ contract InvariantsTest is Base {
 
     /// Nor must the order in which they ask.
     function test_askingOrderDoesNotMatter() public {
-        uint256 id = _announce(45_000 * USD);
-        _seal();
-        fund.startTranche(id);
+        _lock(45_000 * USD);
         uint256 start = vm.snapshotState();
         for (uint256 i = 0; i < PEOPLE; i++) {
             _move(who[i], 0, type(uint64).max);

@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-24T10:42:29.789Z",
-  "contractSource": "cafbff92cb4d228d6f08300474a6d6d90226d83f23821294a9991d888a33a984",
+  "generatedAt": "2026-12-24T14:31:52.775Z",
+  "contractSource": "d72a466c5ec8c4dd6b8df44a106215752089f080f9fdbbd5557649372af5838d",
   "files": [
     {
       "file": "deployment.json",
@@ -8,7 +8,7 @@
       "kind": "on-chain",
       "what": "Addresses, code and whether Sourcify matches the source.",
       "status": "ready",
-      "sha256": "c61f2bf54386af7cfb791e46e77d057b0c50fa4b0275ae1355dedfaf2587a7c1"
+      "sha256": "089e2391189131a06783d76fb91c4d102ef33e89ee97eeb17d0b6b3fc796f622"
     },
     {
       "file": "testnet-run.json",
@@ -31,7 +31,7 @@
       "kind": "local test",
       "what": "What each round paid, from a normal day to locks that never return.",
       "status": "ready",
-      "sha256": "5410ba976ec511d1a6c47acef3d1fcf7b2c3ad7f4f173b9c697c5760e6fb5c60"
+      "sha256": "ac46c3f72971389d736f4b93757debf94fffb8d969e791c35965f6fde0c3929e"
     },
     {
       "file": "tests.json",
@@ -39,21 +39,23 @@
       "kind": "local test",
       "what": "Every contract test by name, and the counts for the website and the keeper.",
       "status": "ready",
-      "sha256": "d1987c1959de52cfca051b8c8061f3bc690f340cc0cb1bb0b674fc24d602a665"
+      "sha256": "9faa145ead9abc5fbe444945f1faddfcd52496debd04642bb466bda3be7e9c16"
     },
     {
       "file": "mutations.json",
       "title": "Safeguards taken out on purpose",
       "kind": "local test",
       "what": "One safeguard removed at a time, and which test noticed.",
-      "status": "pending"
+      "status": "ready",
+      "sha256": "2c957cbeae2dfbe36f8dada2725c13e9bb4cc77fddac342db63fbc8cd3ddfa73"
     },
     {
       "file": "browsers.json",
       "title": "Browser checks",
       "kind": "local test",
       "what": "The site in Chromium, Firefox, WebKit and phone sizes.",
-      "status": "pending"
+      "status": "ready",
+      "sha256": "9d1c3a1d4637080bef52baccef5783cdfd1bed1714e590373d7f54885c284c5f"
     }
   ]
 }

@@ -7,7 +7,7 @@ import { NotEnoughGas, type Result } from '../src/send.ts'
 import { retryAfter, tendOnce, watch } from '../src/service.ts'
 
 const DUTY = { send: true, payHolders: false, fromBlock: 0n }
-const QUIET: Snapshot = { now: 1000, round: 2, closesAt: 2000, crowd: 0, minCrowd: 3, disclosureDelay: 100, closedRounds: [], locks: [], unpaid: [] }
+const QUIET: Snapshot = { now: 1000, round: 2, closesAt: 2000, roundLength: 300, crowd: 0, minCrowd: 3, disclosureDelay: 100, closedRounds: [], locks: [], unpaid: [] }
 const OVER: Snapshot = { ...QUIET, closesAt: 900, crowd: 3 }
 const sent: Result = { status: 'sent', hash: '0x1', gasUsed: 5n }
 

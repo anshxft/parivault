@@ -1,15 +1,23 @@
 {
   "contracts": {
-    "passed": 85,
+    "passed": 87,
     "failed": 0,
     "suites": {
       "CommitmentsTest": [
+        {
+          "name": "test_aLastMinuteAnnouncementLeavesTimeToLeave",
+          "ok": true
+        },
         {
           "name": "test_aTrancheStartsOnce",
           "ok": true
         },
         {
           "name": "test_anAnnouncementLapses",
+          "ok": true
+        },
+        {
+          "name": "test_anAnnouncementLapsesInAnEpochThatNeverCloses",
           "ok": true
         },
         {
@@ -370,11 +378,11 @@
     }
   },
   "web": {
-    "passed": 22,
+    "passed": 24,
     "failed": 0
   },
   "keeper": {
-    "passed": 33,
+    "passed": 35,
     "failed": 0
   }
 }

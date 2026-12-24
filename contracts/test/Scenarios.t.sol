@@ -18,7 +18,8 @@ contract ScenariosTest is Base {
     string json;
     address[] who;
     uint256[] tranches; // the story's lock number to the contract's id
-    uint256[] pending;
+    uint256[] pending; // announced in the round before
+    uint256[] due; // announced two rounds before
 
     function setUp() public override {
         super.setUp();
@@ -85,9 +86,10 @@ contract ScenariosTest is Base {
     }
 
     function _step(string memory at, uint64 round) private {
-        for (uint256 i = 0; i < pending.length; i++) {
-            fund.startTranche(pending[i]);
+        for (uint256 i = 0; i < due.length; i++) {
+            fund.startTranche(due[i]);
         }
+        due = pending;
         delete pending;
         uint256[] memory list = json.readUintArray(string.concat(at, ".returns"));
         for (uint256 i = 0; i < list.length; i++) {

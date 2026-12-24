@@ -65,10 +65,12 @@ contract YieldTest is Base {
         vm.warp(block.timestamp + TERM);
         uint256 id = _announce(100 * USD);
         _seal();
+        _seal();
         _move(alice.addr, 0, 0);
         uint64 earned = _position(alice.addr);
-        vm.warp(block.timestamp + 1 hours);
+        vm.warp(block.timestamp + EPOCH - 1);
         fund.startTranche(id);
+        vm.warp(block.timestamp + 1);
         fund.seal();
         _move(alice.addr, 0, 0);
         assertEq(_position(alice.addr), earned);
@@ -177,6 +179,7 @@ contract YieldTest is Base {
     function _earnedWithLocks(uint256 count) private returns (uint64) {
         for (uint256 again = 0; again < 2; again++) {
             for (uint256 i = 0; i < count; i++) _announce(0);
+            _seal();
             _seal();
             for (uint256 i = 0; i < count; i++) fund.startTranche(again * count + i);
             vm.warp(block.timestamp + 1 days);

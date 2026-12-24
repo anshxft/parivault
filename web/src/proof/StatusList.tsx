@@ -6,8 +6,8 @@ import { CircleNotchIcon } from '@phosphor-icons/react/dist/csr/CircleNotch'
 import { QuestionIcon } from '@phosphor-icons/react/dist/csr/Question'
 import { WarningIcon } from '@phosphor-icons/react/dist/csr/Warning'
 import { CHAIN_ID, EXPLORER, FUND, IS_DEPLOYED, REPO } from '../config'
-import { useChainNow } from '../fund/useFund'
-import type { Ledger } from '../fund/useLedger'
+import { useChainNow, useDeviceClock } from '../fund/useFund'
+import type { Ledger, PastRound } from '../fund/useLedger'
 import { cn } from '../lib/utils'
 import { blockState, keeperStatus, STATE_NAMES, type State } from './status'
 import { useAnswer, useSourceMatch } from './useAnswers'
@@ -17,14 +17,15 @@ const ICONS = { loading: CircleNotchIcon, pending: ClockIcon, verified: CheckCir
 const LINK = 'font-medium break-all underline underline-offset-4'
 
 /** What the chain, Sourcify, Zama and GitHub say right now. A check that has no answer says so. */
-export function StatusList({ ledger, minCrowd }: { ledger: Ledger | undefined; minCrowd: number }) {
+export function StatusList({ ledger, failed, minCrowd }: { ledger: Ledger | undefined; failed: boolean; minCrowd: number }) {
   if (!IS_DEPLOYED) return <p className="mt-10 text-lg font-medium">No fund address is set for this build.</p>
-  const last = ledger?.rounds[0]
+  const rounds = ledger?.rounds
+  const last = rounds?.[0]
   return (
     <dl className="mt-10 border-t-2 border-ink">
       <Network />
       <Source />
-      {last ? <LastRound round={last} minCrowd={minCrowd} /> : <Row name="Holds what it owes" state={ledger ? 'pending' : 'loading'}>{ledger ? 'No round has closed yet, so there is nothing to check.' : 'Reading the fund'}</Row>}
+      {last ? <LastRound round={last} minCrowd={minCrowd} /> : <Row name="Holds what it owes" state={rounds ? 'pending' : failed ? 'unavailable' : 'loading'}>{rounds ? 'No round has closed yet, so there is nothing to check.' : failed ? 'The fund could not be read.' : 'Reading the fund'}</Row>}
       <Keeper />
       <Row name="This page">
         Built from <a className={LINK} href={`${REPO}/tree/${__COMMIT__}`}>{__COMMIT__ === 'main' ? 'the main branch' : `commit ${__COMMIT__.slice(0, 7)}`}</a>
@@ -51,14 +52,13 @@ function Row({ name, state, children }: { name: string; state?: State; children:
 
 function Network() {
   const { data: block, isError } = useBlock({ chainId: CHAIN_ID, query: { refetchInterval: 6_000 } })
-  const now = useChainNow()
-  const age = block && now !== undefined ? now - Number(block.timestamp) : 0
-  // The clock runs on from the last answer, so when answers stop coming the block grows old here too.
+  // Against this device's clock, not against the last answer: an endpoint that is stuck keeps answering.
+  const age = useDeviceClock() / 1000 - Number(block?.timestamp ?? 0)
   const state: State = block ? blockState(age) : isError ? 'unavailable' : 'loading'
   return (
     <Row name="Network" state={state}>
       BNB testnet, chain {CHAIN_ID}
-      {block ? `, block ${block.number.toLocaleString('en-US')}` : isError ? '. The endpoint does not answer.' : ''}
+      {block ? `, block ${block.number.toLocaleString('en-US')}${state === 'stale' ? '. By the clock of this device it is not from the last minute.' : ''}` : isError ? '. The endpoint does not answer.' : ''}
     </Row>
   )
 }
@@ -76,7 +76,7 @@ function Source() {
   )
 }
 
-function LastRound({ round, minCrowd }: { round: Ledger['rounds'][number]; minCrowd: number }) {
+function LastRound({ round, minCrowd }: { round: PastRound; minCrowd: number }) {
   const { data, isError, isFetching } = useAnswer(round, minCrowd)
   const state: State = data ? (data.solvent ? 'verified' : 'failed') : isError && !isFetching ? 'unavailable' : 'loading'
   return (

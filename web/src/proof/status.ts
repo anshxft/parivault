@@ -8,7 +8,7 @@ const OLDEST_BLOCK = 60
 /** GitHub starts the keeper every ten minutes, but may be an hour late when it is busy. */
 const OLDEST_VISIT = 2 * 60 * 60
 
-export const blockState = (age: number): State => (age > OLDEST_BLOCK ? 'stale' : 'verified')
+export const blockState = (age: number): State => (Math.abs(age) > OLDEST_BLOCK ? 'stale' : 'verified')
 
 export type KeeperRun = { at: number; finished: boolean; succeeded: boolean; url: string }
 export type KeeperStatus = { state: State; text: string; url?: string }

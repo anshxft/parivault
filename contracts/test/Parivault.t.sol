@@ -177,6 +177,8 @@ contract ParivaultTest is Base {
         resetHCU();
         _seal();
         resetHCU();
+        _seal();
+        resetHCU();
         fund.startTranche(id);
         _report("start a lock", lastHCU());
         _fundYield(1_000_000 * USD); // so that every call below also pays interest

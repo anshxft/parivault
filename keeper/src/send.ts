@@ -22,6 +22,8 @@ const BLOCK_IS_FULL = toFunctionSelector('HCUBlockLimitExceeded()')
 const confirmationsOn = (chain: Chain) => (chain.id === LOCAL_CHAIN ? 1 : 2)
 export const LOCAL_CHAIN = 31337
 const CHECKS_FOR_PENDING = 20
+/** The network takes a replacement only if it pays clearly more. */
+const REPLACE_TIMES = 2n
 
 export async function gasPriceNow(client: Client): Promise<bigint> {
   const suggested = await client.getGasPrice()
@@ -36,7 +38,7 @@ export async function send(
   client: Client, wallet: Wallet, call: Call, label: string, topUp?: (missing: bigint) => Promise<void>,
 ): Promise<Result> {
   const request = { ...call, account: wallet.account }
-  await nothingPending(client, wallet)
+  const stuck = await stuckNonce(client, wallet)
   let gas: bigint
   try {
     // By address only: an estimate that carries a fee can be refused for a wallet that has no BNB yet.
@@ -48,13 +50,14 @@ export async function send(
     throw error
   }
   gas = (gas * 12n) / 10n
-  const [gasPrice, balance] = await Promise.all([gasPriceNow(client), client.getBalance({ address: wallet.account.address })])
+  const [price, balance] = await Promise.all([gasPriceNow(client), client.getBalance({ address: wallet.account.address })])
+  const gasPrice = stuck === undefined ? price : price * REPLACE_TIMES
   const fee = gas * gasPrice
   if (balance < fee) {
     if (!topUp) throw new NotEnoughGas(`${label} may need ${formatEther(fee)} test BNB. The wallet has ${formatEther(balance)}.`)
     await topUp(fee - balance)
   }
-  const hash = await wallet.writeContract({ ...request, gas, gasPrice } as never)
+  const hash = await wallet.writeContract({ ...request, gas, gasPrice, nonce: stuck } as never)
   const receipt = await client.waitForTransactionReceipt({ hash, timeout: 120_000, confirmations: confirmationsOn(client.chain) })
   if (receipt.status !== 'success') return { status: 'failed', reason: `Transaction ${hash} was reverted.` }
   return { status: 'sent', hash, gasUsed: receipt.gasUsed }
@@ -62,15 +65,18 @@ export async function send(
 
 /**
  * Waits for an earlier transaction of this wallet, perhaps from a keeper that was stopped halfway. Until it is through,
- * the same job still looks undone and would be sent a second time.
+ * the same job still looks undone and would be sent a second time. If it never gets through, its number is returned: a new
+ * transaction with the same number takes its place, so only one of the two can happen.
  */
-async function nothingPending(client: Client, { account: { address } }: Wallet) {
+async function stuckNonce(client: Client, { account: { address } }: Wallet): Promise<number | undefined> {
+  let done = 0
   for (let check = 0; check < CHECKS_FOR_PENDING; check++) {
-    const [done, all] = await Promise.all([
+    const [mined, all] = await Promise.all([
       client.getTransactionCount({ address }), client.getTransactionCount({ address, blockTag: 'pending' }),
     ])
-    if (all <= done) return
+    if (all <= mined) return undefined
+    done = mined
     await sleep(client.pollingInterval)
   }
-  throw new TryLater('An earlier transaction of this wallet is still on its way.')
+  return done
 }

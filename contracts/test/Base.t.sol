@@ -53,9 +53,11 @@ abstract contract Base is TestFhevm {
         return fund.announceTranche(x, proof);
     }
 
-    /// Announces, closes the open epoch and starts the tranche in the next one.
+    /// Announces, closes two epochs and starts the tranche in the one after.
     function _lock(uint64 amount) internal returns (uint256 id) {
         id = _announce(amount);
+        resetHCU();
+        _seal();
         resetHCU();
         _seal();
         resetHCU();

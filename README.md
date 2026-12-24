@@ -50,7 +50,7 @@ four problems we found in our own fund and fixed, two of them leaks.
 ```mermaid
 flowchart LR
   you["You"] -- "encrypted move" --> fund["Parivault"]
-  council["Council, 2 of 3"] -- "announces locks a round ahead" --> fund
+  council["Council, 2 of 3"] -- "announces locks two rounds ahead" --> fund
   anyone["Anyone, or the keeper"] -- "closes rounds" --> fund
   fund -- "same share for everyone" --> you
   fund -- "yes or no: holds what it owes" --> world["Everyone"]

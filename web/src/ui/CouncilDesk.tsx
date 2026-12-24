@@ -17,6 +17,8 @@ import { PrivateAmounts } from './PrivateAmounts'
 type Props = {
   council: Address
   account: Address
+  /** The open round. */
+  round: bigint
   lastRound: PastRound | undefined
   minCrowd: number
   now: number | undefined
@@ -24,7 +26,7 @@ type Props = {
 }
 
 /** Shown only to the three council members. The contract enforces the same rule. */
-export function CouncilDesk({ council: address, account, lastRound, minCrowd, now, onChange }: Props) {
+export function CouncilDesk({ council: address, account, round, lastRound, minCrowd, now, onChange }: Props) {
   const council = useCouncil(address, lastRound?.id)
   if (!council.members.some((member) => isAddressEqual(member, account))) return null
   const refresh = async () => {
@@ -37,9 +39,9 @@ export function CouncilDesk({ council: address, account, lastRound, minCrowd, no
       </h2>
       <p className="mt-2 max-w-[60ch] text-ink/80">
         You are one of three. Locking money takes two: one of you suggests an amount and another agrees. That
-        announces the lock, and it can start when the open round has closed.
+        announces the lock. It can start two rounds later, so everyone has a whole round to leave first.
       </p>
-      {!lastRound ? (
+      {round === 0n ? (
         <p className="mt-3 max-w-[60ch]">Close the first round to begin. You can only lock cash that was there at a close.</p>
       ) : (
         <div className="mt-6 grid gap-x-16 gap-y-12 md:grid-cols-2">
@@ -47,7 +49,7 @@ export function CouncilDesk({ council: address, account, lastRound, minCrowd, no
             <SuggestLock council={address} onChange={refresh} />
             <Proposals council={address} account={account} proposals={council.proposals} now={now} onChange={refresh} />
           </div>
-          <Totals council={address} round={lastRound} shared={council.totalsShared} minCrowd={minCrowd} onChange={refresh} />
+          {lastRound && <Totals council={address} round={lastRound} shared={council.totalsShared} minCrowd={minCrowd} onChange={refresh} />}
         </div>
       )}
     </section>
@@ -89,7 +91,7 @@ function SuggestLock({ council, onChange }: { council: Address; onChange: () => 
           className="mt-1.5 w-full rounded-2xl border border-ink/35 bg-white px-4 py-3 text-2xl font-semibold placeholder:font-normal placeholder:text-ink/45"
         />
         <p id="lock-note" className={cn('mt-1.5 text-[0.95rem]', problem ? 'font-medium text-alert' : 'text-ink/80')}>
-          {problem ?? 'A quarter of what the fund owes always stays in cash. If you ask for more than the rest, only the rest is locked, and you are not told how much that was.'}
+          {problem ?? 'When a lock starts, a quarter of what the fund owes stays in cash. If you ask for more than the rest, only the rest is locked, and you are not told how much that was.'}
         </p>
         <Button type="submit" className="mt-4">
           Suggest this lock
@@ -109,7 +111,7 @@ function Proposals({ council, account, proposals, now, onChange }: ProposalsProp
   if (proposals.length === 0) return null
 
   const agree = (id: bigint) =>
-    action.run('Agreed. The lock is announced, and anyone can start it in the next round.', async (stage) => {
+    action.run('Agreed. The lock is announced, and anyone can start it two rounds from now.', async (stage) => {
       await agreeToLock(id, stage)
       await onChange()
     })

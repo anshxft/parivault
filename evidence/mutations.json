@@ -1,6 +1,6 @@
 {
-  "caught": 24,
-  "total": 24,
+  "caught": 26,
+  "total": 26,
   "mutations": [
     {
       "name": "The manager may pass in an encrypted number it was never given",
@@ -83,7 +83,21 @@
       "name": "A lock can start in the round it was announced in",
       "file": "src/Parivault.sol",
       "caughtBy": [
-        "test_anAnnouncementLapses"
+        "test_aLastMinuteAnnouncementLeavesTimeToLeave"
+      ]
+    },
+    {
+      "name": "A lock can start one round after a last-second announcement",
+      "file": "src/Parivault.sol",
+      "caughtBy": [
+        "test_anUnderfundedReservePaysNothingAndStaysSolvent"
+      ]
+    },
+    {
+      "name": "An announcement stays good for as long as the round is open",
+      "file": "src/Parivault.sol",
+      "caughtBy": [
+        "test_anAnnouncementLapsesInAnEpochThatNeverCloses"
       ]
     },
     {
@@ -141,6 +155,9 @@
       "file": "src/Parivault.sol",
       "caughtBy": [
         "test_B_moderateShortage",
+        "test_C_severeShortage",
+        "test_D_largeInvestorLeaves",
+        "test_E_tooFewToShowATotal",
         "test_G_shortageThenFullRecovery",
         "test_I_shortageAfterShortage",
         "test_J_collectedThreeRoundsLate"
@@ -150,7 +167,9 @@
       "name": "Payouts ignore the exit cost",
       "file": "src/Parivault.sol",
       "caughtBy": [
-        "test_runPaysEveryoneTheSameRatio"
+        "test_B_moderateShortage",
+        "test_C_severeShortage",
+        "test_G_shortageThenFullRecovery"
       ]
     },
     {

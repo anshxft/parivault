@@ -40,6 +40,7 @@ contract CouncilTest is Base {
         uint256 tranche = council.approveLock(id);
         assertEq(plaintextOf(fund.liquid()), 270 * USD); // only announced so far
         _seal();
+        _seal();
         fund.startTranche(tranche);
         assertEq(plaintextOf(fund.trancheOf(tranche).amount), 200 * USD);
         assertEq(plaintextOf(fund.liquid()), 70 * USD);
@@ -117,6 +118,8 @@ contract CouncilTest is Base {
         uint256 id = _propose(ann.addr, type(uint64).max);
         vm.prank(ben.addr);
         uint256 tranche = council.approveLock(id);
+        resetHCU();
+        _seal();
         resetHCU();
         _seal();
         resetHCU();

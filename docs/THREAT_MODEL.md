@@ -16,7 +16,7 @@ Scope: `Parivault.sol`, `Council.sol` and `EncryptedRatio.sol` in `contracts/src
 | Observer | See wallet addresses, times and which round | Decrypt amounts or tell the direction of a move |
 | Holder | Decrypt their own amounts, use many wallets, time their moves | Decrypt anyone else's amounts |
 | One council member | Suggest a lock, read totals when at least three wallets withdrew or deposited | Lock anything alone |
-| Two council members | Announce a lock for the next round, up to what was liquid at the last seal less the reserve | Withdraw holders' money, stop disclosure, decrypt a holder's own amounts |
+| Two council members | Announce a lock two rounds ahead, up to what was liquid at the last seal less the reserve | Withdraw holders' money, stop disclosure, decrypt a holder's own amounts |
 | Anyone | Close a finished round, settle anyone, start announced locks, return matured ones, publish totals after the delay | Change the ratio or redirect a payout |
 
 We trust Zama's coprocessor, key management network and relayer, the cUSDC token contract, and BNB Chain.
@@ -72,8 +72,17 @@ Every later one has them. The versions are listed in [Deployment](DEPLOYMENT.md)
 **Problem.** In version 2, two council members could lock cash while a round was open. Requests already made were then paid a smaller
 share. Nobody lost money, but the council could turn a normal round into a short one, and members who stayed earned the exit costs.
 
-**Fix.** A lock is announced in one round and starts in the next, a reserve stays in cash, and an unused announcement lapses.
+**Fix.** A lock is announced two rounds before it starts, a reserve stays in cash, and an unused announcement lapses.
 `CommitmentsTest` covers each rule.
+
+## Found and fixed before release: notice that was no notice
+
+**Problem.** Our own review of version 3 found that a lock could start one round after its announcement. Two council members could wait
+until a round took no more moves, announce, close it and start the lock, all within seconds. An announcement could also wait for a
+bad day while the next round stayed empty, because the clock of an empty round starts again.
+
+**Fix.** A lock starts two rounds after its announcement, so one whole round lies in between, and it must start within one round's length
+of the last close. `test_aLastMinuteAnnouncementLeavesTimeToLeave`, `test_anAnnouncementLapsesInAnEpochThatNeverCloses`
 
 ## Found and fixed: the last to join a late round knew more
 
@@ -92,7 +101,7 @@ wallets moved, and then decide.
 | About 8,000 moves in one round stop further deposits until it closes | Deposits then move zero and no money is lost. Withdrawals still work |
 | One person can use two extra wallets with tiny real withdrawals to open a round's total, then subtract their own | The chain cannot tell people apart. A higher minimum makes it cost more, not impossible |
 | A lock lowers the share of the round it starts in, also for people who asked earlier in that round | Everyone could see it coming for a whole round, a quarter of what is owed stays in cash, and the unfilled part stays in the holder's position |
-| Whoever starts an announced lock chooses the moment within its round, or that it lapses if nobody else does | Anyone can start it, so nobody can hold it back alone |
+| Whoever starts an announced lock chooses the moment within one round's length, or that it lapses if nobody else does | Anyone can start it, so nobody can hold it back alone. A keeper that is late can miss the moment, and the council then announces again |
 | Council members who also hold a position can earn exit costs caused by locking, and interest by locking next to nothing | Exit costs are at most 6.06% of each payout. Interest is limited to the public rate and the reserve |
 | Council members know the amount they suggested, and so the most that was locked | They need it to decide. The amount after trimming stays hidden from them |
 | Many moves use up the interest reserve faster | The worst case is counted per move, so somebody can spend fees to end the interest early. Nobody's deposit is touched |
@@ -112,7 +121,7 @@ Everything we run, and how to repeat it, is in [Testing](TESTING.md). The result
 unit and attack tests, a second version of the rules in plain numbers, random calls with the books checked after each, and 24
 safeguards taken out one at a time, each noticed by a test.
 
-Slither 0.11.6 gave 31 findings on version 2, none exploitable on review. 16 are ignored return values, 6 are state or events after calls to
-contracts that do not call back (Zama's coprocessor, and the fund for the council), and 6 are uses of block time for timers. The other
-3 are in the interest arithmetic: a remainder it takes for a random number, a division before a multiplication that rounds on purpose,
-and a comparison with zero.
+Slither 0.11.6 gives 34 findings on version 3, none exploitable on review. 16 are ignored return values, 7 are state or events after
+calls to contracts that do not call back (Zama's coprocessor, and the fund for the council), and 7 are uses of block time for timers.
+Three are in the interest arithmetic: a remainder it takes for a random number, a division before a multiplication that rounds on
+purpose, and a comparison with zero. The last is an array in the division that it calls unset, which the loop below it fills.

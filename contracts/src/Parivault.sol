@@ -57,11 +57,13 @@ contract Parivault is ZamaBscConfig, ReentrancyGuard {
 
     struct Tranche {
         euint64 amount; // what the manager asked for until the tranche starts, then what was really locked
-        uint64 announcedIn; // epoch in which it was announced. It can only start in the next one
+        uint64 announcedIn; // epoch in which it was announced. It can only start `NOTICE` epochs later
         uint64 unlocksAt; // zero until it starts
         bool returned;
     }
 
+    /// @dev Epochs from the announcement of a tranche to its start. At least one of them is open to everyone in full.
+    uint64 public constant NOTICE = 2;
     /// @dev Keeps amount * 4096 inside 64 bits. About 1.1 billion units of a 6-decimal token.
     uint64 public constant CAPACITY = uint64(1) << 50;
     /// @notice Most one move can deposit, about 137,000 units of a 6-decimal token. Larger deposits move zero.
@@ -146,6 +148,7 @@ contract Parivault is ZamaBscConfig, ReentrancyGuard {
     error NotYourAmount();
     error NotStarted();
     error WrongEpoch(uint64 startsIn);
+    error Lapsed();
     error TooMuchYield();
 
     constructor(
@@ -319,8 +322,8 @@ contract Parivault is ZamaBscConfig, ReentrancyGuard {
     // ----------------------------------------------------------------- manager
 
     /// @notice Announce that liquid money will go into a time-locked tranche. Tokens never leave this contract.
-    /// @dev Takes effect in the next epoch, so requests already made in this one are filled from cash that the
-    ///      manager cannot touch any more, and everyone who asks later could see it coming.
+    /// @dev Requests made in this epoch and in the whole next one are filled from cash the tranche cannot touch.
+    ///      One epoch would not do: announced in its last second, nobody could still react.
     function announceTranche(externalEuint64 amountIn, bytes calldata proof) external returns (uint256 id) {
         if (msg.sender != manager) revert NotManager();
         return _announce(FHE.fromExternal(amountIn, proof));
@@ -340,15 +343,17 @@ contract Parivault is ZamaBscConfig, ReentrancyGuard {
         emit TrancheAnnounced(id, currentEpoch);
     }
 
-    /// @notice Start an announced tranche. Anyone may, but only during the epoch after its announcement. One that
-    ///         is not started by then has lapsed, so an old announcement cannot be kept back for a bad day.
+    /// @notice Start an announced tranche, two epochs after its announcement. Anyone may, but only within one
+    ///         epoch length. Then it has lapsed, so an old announcement cannot be kept back for a bad day.
     /// @dev Trimmed to what was liquid at the last seal less the reserve, never to the live balance. Trimming to
     ///      the live balance would let the manager lock "everything" between two deposits and read the first one.
     ///      The manager cannot read the trimmed amount, because after a quiet epoch it could be one deposit.
     function startTranche(uint256 id) external {
         Tranche storage t = _tranches[id];
         if (t.unlocksAt != 0) revert AlreadyDone();
-        if (currentEpoch != t.announcedIn + 1) revert WrongEpoch(t.announcedIn + 1);
+        if (currentEpoch != t.announcedIn + NOTICE) revert WrongEpoch(t.announcedIn + NOTICE);
+        // Counted from the last seal, because the clock of an epoch without moves can start again.
+        if (block.timestamp >= _epochs[currentEpoch - 1].sealedAt + epochLength) revert Lapsed();
 
         _accrueYield();
         if (!_reserveTaken) _takeReserve();

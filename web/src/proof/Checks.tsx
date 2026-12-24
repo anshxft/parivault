@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { EXPLORER, FUND, IS_DEPLOYED } from '../addresses'
 import { explain } from '../fund/errors'
 import { useFund } from '../fund/useFund'
-import { SHOWN, useLedger, type Ledger } from '../fund/useLedger'
+import { SHOWN, useLedger, type PastRound } from '../fund/useLedger'
 import { Providers } from '../Providers'
 import { Button } from '../ui/Button'
 import { Costs } from './Costs'
@@ -26,16 +26,16 @@ export default function Checks(props: ChecksProps) {
 function Answers({ onCrowd }: ChecksProps) {
   const { state, error } = useFund()
   const [skip, setSkip] = useState(0n)
-  const { ledger: newest } = useLedger(state?.round ?? 0n)
-  const { ledger, error: ledgerError } = useLedger(state?.round ?? 0n, skip)
+  const { ledger: newest, error: newestError } = useLedger(state?.round)
+  const { ledger, error: ledgerError } = useLedger(state?.round, skip)
   const problem = error ?? ledgerError
-  const crowd = newest?.rounds[0]?.crowd ?? 0
+  const crowd = newest?.rounds?.[0]?.crowd ?? 0
   useEffect(() => onCrowd(crowd), [crowd, onCrowd])
   return (
     <>
       <section aria-labelledby="now">
         <h2 id="now" className="title max-w-[18ch]">Right now</h2>
-        <StatusList ledger={newest} minCrowd={state?.minCrowd ?? 0} />
+        <StatusList ledger={newest} failed={Boolean(error ?? newestError)} minCrowd={state?.minCrowd ?? 0} />
       </section>
       <section aria-labelledby="rounds" className="mt-24 md:mt-32">
         <h2 id="rounds" className="title scroll-mt-28 max-w-[18ch]">
@@ -47,8 +47,8 @@ function Answers({ onCrowd }: ChecksProps) {
         </p>
         {!IS_DEPLOYED ? (
           <p className="mt-10 text-lg font-medium">No fund address is set for this build.</p>
-        ) : state && ledger ? (
-          <Rounds ledger={ledger} minCrowd={state.minCrowd} open={state.round} skip={skip} onSkip={setSkip} />
+        ) : state && ledger?.rounds ? (
+          <Rounds rounds={ledger.rounds} minCrowd={state.minCrowd} open={state.round} skip={skip} onSkip={setSkip} />
         ) : (
           <p role="status" className="mt-10 text-lg font-medium">
             {problem ? `The fund could not be read. ${explain(problem)}` : 'Reading the fund…'}
@@ -63,15 +63,15 @@ function Answers({ onCrowd }: ChecksProps) {
   )
 }
 
-type RoundsProps = { ledger: Ledger; minCrowd: number; open: bigint; skip: bigint; onSkip: (skip: bigint) => void }
+type RoundsProps = { rounds: PastRound[]; minCrowd: number; open: bigint; skip: bigint; onSkip: (skip: bigint) => void }
 
-function Rounds({ ledger, minCrowd, open, skip, onSkip }: RoundsProps) {
+function Rounds({ rounds, minCrowd, open, skip, onSkip }: RoundsProps) {
   const page = BigInt(SHOWN)
   if (open === 0n) return <p className="mt-10 text-lg font-medium">No round has closed yet.</p>
   return (
     <>
       <ul className="mt-10 grid gap-3 sm:gap-5">
-        {ledger.rounds.map((round) => (
+        {rounds.map((round) => (
           <RoundProof key={String(round.id)} round={round} minCrowd={minCrowd} />
         ))}
       </ul>

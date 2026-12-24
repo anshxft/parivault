@@ -6,6 +6,7 @@ export type Snapshot = {
   round: number
   /** When the open round may be closed. */
   closesAt: number
+  roundLength: number
   /** Wallets that moved in the open round. */
   crowd: number
   /** Totals over fewer wallets stay closed. */
@@ -30,6 +31,9 @@ export type Job =
   | { do: 'payHolder'; holder: Address }
   | { do: 'openTotals'; round: number }
 
+/** Rounds from the announcement of a lock to its start, as in the contract. */
+export const NOTICE = 2
+
 /**
  * Everything that is due now, most useful first. A round is closed as soon as its time is up: nobody can join it any more,
  * so waiting helps no one. An empty round is left alone, because closing it only burns gas, unless a lock waits for it.
@@ -42,10 +46,12 @@ export function plan(state: Snapshot, policy: Policy): Job[] {
     .map((lock): Job => ({ do: 'returnLock', id: lock.id }))
 
   const announced = state.locks.filter((lock) => lock.unlocksAt === 0)
-  // Also before closing: a lock can start only in the round after its announcement and lapses with it.
-  const starts = announced.filter((lock) => lock.announcedIn + 1 === state.round).map((lock): Job => ({ do: 'startLock', id: lock.id }))
+  // Also before closing: a lock can start only two rounds after its announcement, and only within one round's length.
+  const lastClose = state.closedRounds.find((r) => r.id === state.round - 1)?.closedAt ?? 0
+  const inTime = now < lastClose + state.roundLength
+  const starts = announced.filter((lock) => inTime && lock.announcedIn + NOTICE === state.round).map((lock): Job => ({ do: 'startLock', id: lock.id }))
 
-  const lockWaits = announced.some((lock) => lock.announcedIn === state.round)
+  const lockWaits = announced.some((lock) => lock.announcedIn + NOTICE > state.round)
   const closing = now >= state.closesAt && (state.crowd > 0 || lockWaits)
   const close: Job[] = closing ? [{ do: 'closeRound', round: state.round }] : []
 

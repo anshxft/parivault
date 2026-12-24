@@ -70,6 +70,7 @@ contract BnbTestnetForkTest is TestFhevm {
         (externalEuint64 amount, bytes memory proof) = encryptUint64(1_500 * USD, address(fund), address(this));
         uint256 id = fund.announceTranche(amount, proof);
         _seal();
+        _seal();
         fund.startTranche(id);
         resetHCU();
         // Every call from here on also pays interest, out of money wrapped by the live token.
