@@ -1,3 +1,4 @@
+import { execSync } from 'node:child_process'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import glsl from 'vite-plugin-glsl'
@@ -32,11 +33,22 @@ function sharePicture(site: string | undefined): Plugin {
   }
 }
 
+/** The commit this build was made from. Vercel builds without a git folder and gives it in a variable. */
+function commit(): string {
+  if (process.env.VERCEL_GIT_COMMIT_SHA) return process.env.VERCEL_GIT_COMMIT_SHA
+  try {
+    return execSync('git rev-parse HEAD', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+  } catch {
+    return 'main'
+  }
+}
+
 export default defineConfig(({ mode }) => {
   const env = { ...loadEnv(mode, process.cwd(), ''), ...process.env }
   const onVercel = env.VERCEL_PROJECT_PRODUCTION_URL && `https://${env.VERCEL_PROJECT_PRODUCTION_URL}`
   return {
     plugins: [react(), tailwindcss(), glsl(), sharePicture(env.VITE_SITE_URL || onVercel)],
+    define: { __COMMIT__: JSON.stringify(commit()) },
     server: { headers },
     preview: { headers },
   }

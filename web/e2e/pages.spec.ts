@@ -1,0 +1,32 @@
+import { expect, test } from './setup'
+
+const PAGES = [
+  { hash: '', title: 'Parivault', heading: 'Nobody can see your withdrawal' },
+  { hash: '#demo', title: 'Parivault, try a run without a wallet', heading: undefined },
+  { hash: '#challenge', title: 'Parivault, the bank run challenge', heading: 'Your fund is in trouble. What do you do?' },
+  { hash: '#lab', title: 'Parivault, the bank run lab', heading: 'Run on the fund as often as you like' },
+  { hash: '#privacy', title: 'Parivault, who can see what', heading: 'Look at one round as somebody else' },
+  { hash: '#proof', title: 'Parivault, check the fund yourself', heading: 'Check the fund yourself' },
+  { hash: '#fund', title: 'Parivault, the live fund', heading: undefined },
+]
+
+for (const { hash, title, heading } of PAGES) {
+  test(`${hash || 'landing'} opens and fits the screen`, async ({ page }) => {
+    await page.goto(`/${hash}`)
+    await expect(page).toHaveTitle(title)
+    if (heading) await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading)
+    await expect(page.getByRole('contentinfo')).toBeAttached()
+    const tooWide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+    expect(tooWide).toBeLessThanOrEqual(0)
+    const unnamed = await page.evaluate(() =>
+      [...document.querySelectorAll('button, a[href]')].filter((e) => !(e.textContent?.trim() || e.getAttribute('aria-label') || e.querySelector('[aria-label], img[alt]'))).map((e) => e.outerHTML.slice(0, 120)))
+    expect(unnamed, 'buttons and links without a name').toEqual([])
+  })
+}
+
+test('the first screen leads to everything a judge wants to see', async ({ page }) => {
+  await page.goto('/')
+  for (const name of ['Take the bank run challenge', 'Try the demo', 'Check it on the chain', 'Read the documents']) {
+    await expect(page.getByRole('main').getByRole('link', { name }).first()).toBeInViewport()
+  }
+})

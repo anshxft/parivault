@@ -9,6 +9,7 @@ import { usePrivateAmounts } from '../fund/usePrivateAmounts'
 import { clock } from '../lib/clock'
 import { ActionNote } from './ActionNote'
 import { Button } from './Button'
+import { Journey } from './Journey'
 import { PrivateAmounts } from './PrivateAmounts'
 
 type Props = {
@@ -59,6 +60,7 @@ export function Holdings({ holder, walletHandle, closesIn, onChange }: Props) {
                 ? `If you asked to withdraw, you can collect once the round closes. It can close in ${clock(closesIn)}.`
                 : 'If you asked to withdraw, you can collect as soon as somebody closes the round. You can do it above.'}
           </p>
+          <Journey steps={['Sent', 'Round closes', 'Collect', 'In your wallet']} at={holder.payoutReady ? 2 : 1} />
           {holder.payoutReady && (
             <Button className="mt-4" disabled={action.busy} onClick={() => void collectPayout()}>
               Collect payout

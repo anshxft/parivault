@@ -17,6 +17,8 @@ export function RoundHeader({ state, now, canWrite, onChange }: Props) {
   const elapsed = now === undefined ? 0 : Math.max(0, now - state.startedAt)
   const left = Math.max(0, state.roundLength - elapsed)
   const ready = now !== undefined && left === 0
+  // A round nobody has joined has no end yet: the contract starts its clock again with the first move.
+  const empty = state.crowd === 0
 
   const close = () =>
     action.run(`Round ${state.round + 1n} is closed. Payouts are ready.`, async (stage) => {
@@ -26,7 +28,7 @@ export function RoundHeader({ state, now, canWrite, onChange }: Props) {
 
   return (
     <>
-      <VaultHeader label="Current round" bolts={state.crowd} locked={ready}>
+      <VaultHeader label="Current round" bolts={state.crowd} locked={ready && !empty}>
         <h1 className="max-w-[11ch] text-[clamp(2.4rem,6vw,5rem)] leading-[0.98]">Move without being watched</h1>
         <p className="mt-5 max-w-[38ch] text-lg leading-relaxed text-paper/90">{crowdLine(state)}</p>
       </VaultHeader>
@@ -35,10 +37,12 @@ export function RoundHeader({ state, now, canWrite, onChange }: Props) {
           <div className="grid gap-x-12 gap-y-7 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.2fr]">
             <div>
               <p className="text-paper/80">Round {String(state.round + 1n)}</p>
-              <p className="text-3xl font-semibold">{ready ? 'Ready to close' : `Closes in ${clock(left)}`}</p>
+              <p className="text-3xl font-semibold">{!ready ? `Closes in ${clock(left)}` : empty ? 'Open for the first move' : 'Ready to close'}</p>
               {ready && (
                 <>
-                  <p className="text-[0.95rem] text-paper/80">Anyone can close it. It needs no council and no server.</p>
+                  <p className="text-[0.95rem] text-paper/80">{empty
+                      ? 'The clock starts again with the first move. Closing it now only matters to a lock that waits for the next round.'
+                      : 'Its time is up, so nobody can join it. Anyone can close it, without the council and without a server.'}</p>
                   <Button look="light" className="mt-4" onClick={canWrite ? close : goToConnect} disabled={action.busy}>
                     {canWrite ? 'Close the round' : 'Connect to close it'}
                   </Button>

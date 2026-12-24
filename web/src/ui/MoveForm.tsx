@@ -20,7 +20,8 @@ const COPY = {
 } as const
 const DIRECTIONS = (['deposit', 'withdraw'] as const).map((value) => ({ value, label: COPY[value].tab }))
 
-export function MoveForm({ onMoved }: { onMoved: () => Promise<void> }) {
+/** `over` means the time of this round is up. The contract takes no more moves until somebody closes it. */
+export function MoveForm({ over, onMoved }: { over: boolean; onMoved: () => Promise<void> }) {
   const [direction, setDirection] = useState<Direction>('deposit')
   const [text, setText] = useState('')
   const [problem, setProblem] = useState<string>()
@@ -50,7 +51,8 @@ export function MoveForm({ onMoved }: { onMoved: () => Promise<void> }) {
         Make a move
       </h2>
       <form onSubmit={submit} noValidate className="mt-5 max-w-md">
-        <fieldset disabled={action.busy}>
+        {over && <p className="mb-5 rounded-2xl bg-sage p-4 font-medium">The time of this round is up. Close it above, then make your move in the next one.</p>}
+        <fieldset disabled={action.busy || over} className={cn(over && 'opacity-60')}>
           <Choice name="direction" legend="Direction" options={DIRECTIONS} value={direction} onChange={setDirection} />
           <label htmlFor="amount" className="mt-5 block font-semibold">
             Amount in USDC

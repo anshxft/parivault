@@ -2,9 +2,10 @@ import { useReadContracts } from 'wagmi'
 import type { Address, Hex } from 'viem'
 import { CHAIN_ID, FUND, IS_DEPLOYED } from '../config'
 import { fundAbi } from './abi'
+import type { Tranche } from './lockState'
 
 const REFRESH_MS = 12_000
-const SHOWN = 5
+export const SHOWN = 5
 const fund = { address: FUND, abi: fundAbi, chainId: CHAIN_ID } as const
 
 export type PastRound = {
@@ -18,11 +19,10 @@ export type PastRound = {
   solvent: Hex
   cashAfter: Hex
 }
-export type Tranche = { id: bigint; unlocksAt: number; returned: boolean }
 export type Ledger = { manager: Address; rounds: PastRound[]; tranches: Tranche[] }
 
-/** The latest closed rounds and locked tranches, newest first. `round` is the one still open. */
-export function useLedger(round: bigint) {
+/** Five closed rounds and the latest locks, newest first. `round` is the one still open, `skip` leaves out newer rounds. */
+export function useLedger(round: bigint, skip = 0n) {
   const base = useReadContracts({
     allowFailure: false,
     contracts: [
@@ -32,7 +32,7 @@ export function useLedger(round: bigint) {
     ],
     query: { enabled: IS_DEPLOYED, refetchInterval: REFRESH_MS },
   })
-  const roundIds = latest(round)
+  const roundIds = latest(round > skip ? round - skip : 0n)
   const trancheIds = latest(base.data?.[2] ?? 0n)
   const rounds = useReadContracts({
     allowFailure: false,
@@ -60,6 +60,7 @@ export function useLedger(round: bigint) {
     })),
     tranches: (tranches.data ?? []).map((tranche, i) => ({
       id: trancheIds[i]!,
+      announcedIn: tranche.announcedIn,
       unlocksAt: Number(tranche.unlocksAt),
       returned: tranche.returned,
     })),

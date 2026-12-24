@@ -5,3 +5,4 @@ interface ImportMetaEnv {
   readonly VITE_RPC_URL?: string
   readonly VITE_TEST_ACCOUNTS?: string
 }
+declare const __COMMIT__: string

@@ -1,9 +1,10 @@
 import { useCallback, useState } from 'react'
+import type { Hex } from 'viem'
 import { explain } from './errors'
 
 export type Step = 'encrypt' | 'confirm' | 'chain'
 /** Says what is happening now. The step moves the progress line; without one it stays where it is. */
-export type Stage = (text: string, step?: Step) => void
+export type Stage = (text: string, step?: Step, tx?: Hex) => void
 export type ActionState = {
   stage: string | undefined
   step: Step | undefined
@@ -11,11 +12,13 @@ export type ActionState = {
   path: Step[]
   error: string | undefined
   done: string | undefined
+  /** The latest transaction this action sent. */
+  tx: Hex | undefined
 }
 
 const PLAIN: Step[] = ['confirm', 'chain']
 const PRIVATE: Step[] = ['encrypt', ...PLAIN]
-const IDLE: ActionState = { stage: undefined, step: undefined, path: PLAIN, error: undefined, done: undefined }
+const IDLE: ActionState = { stage: undefined, step: undefined, path: PLAIN, error: undefined, done: undefined, tx: undefined }
 
 /** Runs one user action at a time and keeps the line of text that says where it is. */
 export function useAction() {
@@ -23,8 +26,8 @@ export function useAction() {
   const run = useCallback(async (done: string, work: (stage: Stage) => Promise<void>) => {
     setState({ ...IDLE, stage: 'Starting' })
     try {
-      await work((stage, step) =>
-        setState((now) => ({ ...IDLE, stage, step: step ?? now.step, path: step === 'encrypt' ? PRIVATE : now.path })),
+      await work((stage, step, tx) =>
+        setState((now) => ({ ...IDLE, stage, tx, step: step ?? now.step, path: step === 'encrypt' ? PRIVATE : now.path })),
       )
       setState({ ...IDLE, done })
     } catch (error) {

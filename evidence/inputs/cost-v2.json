@@ -1,0 +1,29 @@
+{
+  "commit": "e1ca0a64b82d2d681d669d23bf3edf09ac630e01",
+  "cost": {
+    "move without settlement": {
+      "total": 2903160,
+      "depth": 1029032
+    },
+    "start a lock": {
+      "total": 543000,
+      "depth": 381000
+    },
+    "move": {
+      "total": 8595320,
+      "depth": 2965096
+    },
+    "seal": {
+      "total": 18087448,
+      "depth": 4708064
+    },
+    "settle": {
+      "total": 4703160,
+      "depth": 2209064
+    },
+    "move with settlement": {
+      "total": 7606320,
+      "depth": 2832096
+    }
+  }
+}

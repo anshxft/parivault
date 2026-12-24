@@ -47,6 +47,9 @@ export function useFundWrites() {
   const unlock = (id: bigint, stage: Stage) =>
     send({ ...fund, functionName: 'returnTranche', args: [id] }, 'Confirm in your wallet', stage)
 
+  const startLock = (id: bigint, stage: Stage) =>
+    send({ ...fund, functionName: 'startTranche', args: [id] }, 'Confirm in your wallet', stage)
+
   const publish = (round: bigint, stage: Stage) =>
     send({ ...fund, functionName: 'disclose', args: [round] }, 'Confirm in your wallet', stage)
 
@@ -82,5 +85,5 @@ export function useFundWrites() {
       stage,
     )
 
-  return { move, closeRound, collect, unlock, publish, mint, makePrivate, allowFund }
+  return { move, closeRound, collect, startLock, unlock, publish, mint, makePrivate, allowFund }
 }

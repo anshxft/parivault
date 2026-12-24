@@ -2,21 +2,27 @@ import { useDecryptPublicValues } from '@zama-fhe/react-sdk'
 import { formatUsdc } from '../fund/amount'
 import { useAction } from '../fund/useAction'
 import { useFundWrites } from '../fund/useFundWrites'
-import type { Ledger, PastRound, Tranche } from '../fund/useLedger'
+import { lockState, type Tranche } from '../fund/lockState'
+import type { Ledger, PastRound } from '../fund/useLedger'
 import { clock } from '../lib/clock'
 import { ActionNote } from './ActionNote'
 import { Button } from './Button'
 
-type Props = { ledger: Ledger; minCrowd: number; now: number | undefined; canWrite: boolean; onChange: () => Promise<void> }
+type Props = { ledger: Ledger; round: bigint; minCrowd: number; now: number | undefined; canWrite: boolean; onChange: () => Promise<void> }
 
-/** Closed rounds and locked money. Anyone may publish a total or return money once its time has come. */
-export function History({ ledger, minCrowd, now, canWrite, onChange }: Props) {
+/** Closed rounds and locks. Anyone may publish a total, start an announced lock or return its money once the time has come. */
+export function History({ ledger, round: open, minCrowd, now, canWrite, onChange }: Props) {
   const action = useAction()
-  const { publish, unlock } = useFundWrites()
+  const { publish, startLock, unlock } = useFundWrites()
 
   const publishTotals = (id: bigint) =>
     action.run(`Round ${id + 1n} totals are public.`, async (stage) => {
       await publish(id, stage)
+      await onChange()
+    })
+  const start = (id: bigint) =>
+    action.run(`Lock ${id + 1n} has started.`, async (stage) => {
+      await startLock(id, stage)
       await onChange()
     })
   const returnMoney = (id: bigint) =>
@@ -50,14 +56,15 @@ export function History({ ledger, minCrowd, now, canWrite, onChange }: Props) {
         <div>
           <h2 className="text-2xl">Locked money</h2>
           <p className="mt-2 max-w-[52ch] text-ink/80">
-            Money the council put into slow assets. It never leaves the contract, and anyone can return it when its time is up.
+            The council announces a lock one round ahead, so everyone can leave before it starts. A quarter of what the fund owes
+            always stays in cash. The money never leaves the contract, and anyone can return it when its time is up.
           </p>
-          {ledger.tranches.length === 0 && <p className="mt-5 font-medium">Nothing is locked.</p>}
+          {ledger.tranches.length === 0 && <p className="mt-5 font-medium">No lock has been announced.</p>}
           <ul className="mt-3 divide-y divide-ink/15">
             {ledger.tranches.map((tranche) => (
               <li key={String(tranche.id)} className="flex min-h-15 flex-wrap items-center justify-between gap-x-6 gap-y-1 py-2">
                 <span className="font-semibold">Lock {String(tranche.id + 1n)}</span>
-                <TrancheState tranche={tranche} now={now} canWrite={canWrite} busy={action.busy} onReturn={returnMoney} />
+                <TrancheState tranche={tranche} round={open} now={now} canWrite={canWrite} busy={action.busy} onStart={start} onReturn={returnMoney} />
               </li>
             ))}
           </ul>
@@ -108,16 +115,28 @@ function RoundTotals({ round, minCrowd, now, canWrite, busy, onPublish }: Totals
   )
 }
 
-type TrancheProps = { tranche: Tranche; now: number | undefined; canWrite: boolean; busy: boolean; onReturn: (id: bigint) => void }
+type TrancheProps = {
+  tranche: Tranche
+  round: bigint
+  now: number | undefined
+  canWrite: boolean
+  busy: boolean
+  onStart: (id: bigint) => void
+  onReturn: (id: bigint) => void
+}
 
-function TrancheState({ tranche, now, canWrite, busy, onReturn }: TrancheProps) {
-  if (tranche.returned) return <span className="text-ink/80">Back in cash</span>
+function TrancheState({ tranche, round, now, canWrite, busy, onStart, onReturn }: TrancheProps) {
   if (now === undefined) return null
-  if (now < tranche.unlocksAt) return <span>Unlocks in {clock(tranche.unlocksAt - now)}</span>
-  if (!canWrite) return <span>Anyone can return it now</span>
+  const state = lockState(tranche, round, now)
+  if (state === 'returned') return <span className="text-ink/80">Back in cash</span>
+  if (state === 'lapsed') return <span className="text-ink/80">Nobody started it in time, so it lapsed</span>
+  if (state === 'announced') return <span>Can start once round {String(tranche.announcedIn + 1n)} closes</span>
+  if (state === 'locked') return <span>Unlocks in {clock(tranche.unlocksAt - now)}</span>
+  const starts = state === 'can start'
+  if (!canWrite) return <span>Anyone can {starts ? 'start' : 'return'} it now</span>
   return (
-    <Button look="quiet" disabled={busy} onClick={() => onReturn(tranche.id)}>
-      Return to cash
+    <Button look="quiet" disabled={busy} onClick={() => (starts ? onStart : onReturn)(tranche.id)}>
+      {starts ? 'Start the lock' : 'Return to cash'}
     </Button>
   )
 }

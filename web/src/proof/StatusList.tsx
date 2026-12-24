@@ -1,0 +1,98 @@
+import type { ReactNode } from 'react'
+import { useBlock } from 'wagmi'
+import { CheckCircleIcon } from '@phosphor-icons/react/dist/csr/CheckCircle'
+import { ClockIcon } from '@phosphor-icons/react/dist/csr/Clock'
+import { CircleNotchIcon } from '@phosphor-icons/react/dist/csr/CircleNotch'
+import { QuestionIcon } from '@phosphor-icons/react/dist/csr/Question'
+import { WarningIcon } from '@phosphor-icons/react/dist/csr/Warning'
+import { CHAIN_ID, EXPLORER, FUND, IS_DEPLOYED, REPO } from '../config'
+import { useChainNow } from '../fund/useFund'
+import type { Ledger } from '../fund/useLedger'
+import { cn } from '../lib/utils'
+import { blockState, keeperStatus, STATE_NAMES, type State } from './status'
+import { useAnswer, useSourceMatch } from './useAnswers'
+import { useKeeperRun } from './useEvidence'
+
+const ICONS = { loading: CircleNotchIcon, pending: ClockIcon, verified: CheckCircleIcon, unavailable: QuestionIcon, stale: WarningIcon, failed: WarningIcon }
+const LINK = 'font-medium break-all underline underline-offset-4'
+
+/** What the chain, Sourcify, Zama and GitHub say right now. A check that has no answer says so. */
+export function StatusList({ ledger, minCrowd }: { ledger: Ledger | undefined; minCrowd: number }) {
+  if (!IS_DEPLOYED) return <p className="mt-10 text-lg font-medium">No fund address is set for this build.</p>
+  const last = ledger?.rounds[0]
+  return (
+    <dl className="mt-10 border-t-2 border-ink">
+      <Network />
+      <Source />
+      {last ? <LastRound round={last} minCrowd={minCrowd} /> : <Row name="Holds what it owes" state={ledger ? 'pending' : 'loading'}>{ledger ? 'No round has closed yet, so there is nothing to check.' : 'Reading the fund'}</Row>}
+      <Keeper />
+      <Row name="This page">
+        Built from <a className={LINK} href={`${REPO}/tree/${__COMMIT__}`}>{__COMMIT__ === 'main' ? 'the main branch' : `commit ${__COMMIT__.slice(0, 7)}`}</a>
+      </Row>
+    </dl>
+  )
+}
+
+function Row({ name, state, children }: { name: string; state?: State; children: ReactNode }) {
+  const Icon = state && ICONS[state]
+  return (
+    <div className="grid gap-x-10 gap-y-1 border-b border-ink/20 py-4 md:grid-cols-[14rem_1fr_9rem]">
+      <dt className="font-semibold">{name}</dt>
+      <dd role={state ? 'status' : undefined} className="min-w-0">{children}</dd>
+      {state && Icon && (
+        <dd className={cn('flex items-center gap-2 font-semibold md:justify-self-end', state === 'verified' && 'text-emerald', (state === 'failed' || state === 'stale') && 'text-alert')}>
+          <Icon aria-hidden="true" weight="bold" className={cn('size-5', state === 'loading' && 'animate-spin motion-reduce:animate-none')} />
+          {STATE_NAMES[state]}
+        </dd>
+      )}
+    </div>
+  )
+}
+
+function Network() {
+  const { data: block, isError } = useBlock({ chainId: CHAIN_ID, query: { refetchInterval: 6_000 } })
+  const now = useChainNow()
+  const age = block && now !== undefined ? now - Number(block.timestamp) : 0
+  // The clock runs on from the last answer, so when answers stop coming the block grows old here too.
+  const state: State = block ? blockState(age) : isError ? 'unavailable' : 'loading'
+  return (
+    <Row name="Network" state={state}>
+      BNB testnet, chain {CHAIN_ID}
+      {block ? `, block ${block.number.toLocaleString('en-US')}` : isError ? '. The endpoint does not answer.' : ''}
+    </Row>
+  )
+}
+
+function Source() {
+  const { data, isError, isFetching } = useSourceMatch()
+  const state: State = data === undefined ? (isError && !isFetching ? 'unavailable' : 'loading') : data ? 'verified' : 'failed'
+  return (
+    <Row name="Contract code" state={state}>
+      <a className={LINK} href={`${EXPLORER}/address/${FUND}`}>{FUND}</a>
+      <span className="block text-ink/80">
+        {state === 'verified' ? 'Sourcify built the public source and got this code.' : state === 'failed' ? 'Sourcify has no matching source for it.' : state === 'unavailable' ? 'Sourcify does not answer.' : 'Asking Sourcify'}
+      </span>
+    </Row>
+  )
+}
+
+function LastRound({ round, minCrowd }: { round: Ledger['rounds'][number]; minCrowd: number }) {
+  const { data, isError, isFetching } = useAnswer(round, minCrowd)
+  const state: State = data ? (data.solvent ? 'verified' : 'failed') : isError && !isFetching ? 'unavailable' : 'loading'
+  return (
+    <Row name="Holds what it owes" state={state}>
+      Round {String(round.id + 1n)}: {data ? (data.solvent ? 'yes' : 'no') : state === 'unavailable' ? 'Zama does not answer' : 'asking Zama to open the answer'}
+    </Row>
+  )
+}
+
+function Keeper() {
+  const { data, isError } = useKeeperRun()
+  const now = useChainNow()
+  const { state, text, url } = data && now !== undefined ? keeperStatus(data, now) : { state: isError ? 'unavailable' : 'loading', text: isError ? 'GitHub does not answer.' : 'Asking GitHub', url: undefined } as const
+  return (
+    <Row name="Keeper" state={state}>
+      {text} {url && <a className={LINK} href={url}>Read its log</a>}
+    </Row>
+  )
+}

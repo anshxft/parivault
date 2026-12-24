@@ -11,7 +11,7 @@ export function useCouncilWrites(address: Address) {
   const { mutateAsync: encrypt } = useEncrypt()
   const council = { address, abi: councilAbi } as const
 
-  /** The fund locks at most the cash that was there when the last round closed. */
+  /** The fund locks at most the cash of the last close, less its reserve. */
   const suggestLock = async (amount: bigint, stage: Stage) => {
     if (!userAddress) throw new PlainError('Connect a wallet first.')
     stage('Encrypting the amount in your browser', 'encrypt')
@@ -24,7 +24,7 @@ export function useCouncilWrites(address: Address) {
     await send({ ...council, functionName: 'proposeLock', args }, 'Confirm the suggestion in your wallet', stage)
   }
   const agreeToLock = (id: bigint, stage: Stage) =>
-    send({ ...council, functionName: 'approveLock', args: [id] }, 'Confirm the lock in your wallet', stage)
+    send({ ...council, functionName: 'approveLock', args: [id] }, 'Confirm that you agree in your wallet', stage)
   const shareTotals = (round: bigint, stage: Stage) =>
     send({ ...council, functionName: 'shareTotals', args: [round] }, 'Confirm in your wallet', stage)
 

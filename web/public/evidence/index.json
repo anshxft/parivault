@@ -1,0 +1,59 @@
+{
+  "generatedAt": "2026-12-24T10:42:29.789Z",
+  "contractSource": "cafbff92cb4d228d6f08300474a6d6d90226d83f23821294a9991d888a33a984",
+  "files": [
+    {
+      "file": "deployment.json",
+      "title": "The live contracts",
+      "kind": "on-chain",
+      "what": "Addresses, code and whether Sourcify matches the source.",
+      "status": "ready",
+      "sha256": "c61f2bf54386af7cfb791e46e77d057b0c50fa4b0275ae1355dedfaf2587a7c1"
+    },
+    {
+      "file": "testnet-run.json",
+      "title": "A shortage on BNB testnet",
+      "kind": "on-chain",
+      "what": "Every transaction of one full story, and what each side could read.",
+      "status": "pending"
+    },
+    {
+      "file": "benchmarks.json",
+      "title": "What the encryption costs",
+      "kind": "local test",
+      "what": "Encrypted work for each call, before and after the last change, next to the limits of the network.",
+      "status": "ready",
+      "sha256": "966db1a3d0adbedcf903951d0fda5a96a36571c576a43f2d6ba0ffaa0f6e19e2"
+    },
+    {
+      "file": "scenarios.json",
+      "title": "Ten stories",
+      "kind": "local test",
+      "what": "What each round paid, from a normal day to locks that never return.",
+      "status": "ready",
+      "sha256": "5410ba976ec511d1a6c47acef3d1fcf7b2c3ad7f4f173b9c697c5760e6fb5c60"
+    },
+    {
+      "file": "tests.json",
+      "title": "Test results",
+      "kind": "local test",
+      "what": "Every contract test by name, and the counts for the website and the keeper.",
+      "status": "ready",
+      "sha256": "d1987c1959de52cfca051b8c8061f3bc690f340cc0cb1bb0b674fc24d602a665"
+    },
+    {
+      "file": "mutations.json",
+      "title": "Safeguards taken out on purpose",
+      "kind": "local test",
+      "what": "One safeguard removed at a time, and which test noticed.",
+      "status": "pending"
+    },
+    {
+      "file": "browsers.json",
+      "title": "Browser checks",
+      "kind": "local test",
+      "what": "The site in Chromium, Firefox, WebKit and phone sizes.",
+      "status": "pending"
+    }
+  ]
+}

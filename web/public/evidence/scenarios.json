@@ -1,0 +1,381 @@
+{
+  "unit": "One millionth of a USDC. Ratios are in 1/4096ths.",
+  "scenarios": [
+    {
+      "id": "A",
+      "name": "Normal liquidity",
+      "people": 6,
+      "contractAgrees": true,
+      "rounds": [
+        {
+          "requested": 0,
+          "paid": 0,
+          "fill": 4096,
+          "pay": 4096,
+          "cashAfter": 6000000000,
+          "locked": 0
+        },
+        {
+          "requested": 1500000000,
+          "paid": 1500000000,
+          "fill": 4096,
+          "pay": 4096,
+          "cashAfter": 2500000000,
+          "locked": 2000000000
+        },
+        {
+          "requested": 0,
+          "paid": 0,
+          "fill": 4096,
+          "pay": 4096,
+          "cashAfter": 2500000000,
+          "locked": 2000000000
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "name": "Moderate shortage",
+      "people": 6,
+      "contractAgrees": true,
+      "rounds": [
+        {
+          "requested": 0,
+          "paid": 0,
+          "fill": 4096,
+          "pay": 4096,
+          "cashAfter": 6000000000,
+          "locked": 0
+        },
+        {
+          "requested": 4000000000,
+          "paid": 2370117187,
+          "fill": 2457,
+          "pay": 2427,
+          "cashAfter": 29882813,
+          "locked": 3600000000
+        },
+        {
+          "requested": 0,
+          "paid": 0,
+          "fill": 4096,
+          "pay": 4096,
+          "cashAfter": 29882813,
+          "locked": 3600000000
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "name": "Severe shortage",
+      "people": 6,
+      "contractAgrees": true,
+      "rounds": [
+        {
+          "requested": 0,
+          "paid": 0,
+          "fill": 4096,
+          "pay": 4096,
+          "cashAfter": 6000000000,
+          "locked": 0
+        },
+        {
+          "requested": 1400000000,
+          "paid": 1400000000,
+          "fill": 4096,
+          "pay": 4096,
+          "cashAfter": 100000000,
+          "locked": 4500000000
+        },
+        {
+          "requested": 3600000000,
+          "paid": 94042968,
+          "fill": 113,
+          "pay": 107,
+          "cashAfter": 5957032,
+          "locked": 4500000000
+        },
+        {
+          "requested": 0,
+          "paid": 0,
+          "fill": 4096,
+          "pay": 4096,
+          "cashAfter": 5957032,
+          "locked": 4500000000
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "name": "Large investor leaves",
+      "people": 6,
+      "contractAgrees": true,
+      "rounds": [
+        {
+          "requested": 0,
+          "paid": 0,
+          "fill": 4096,
+          "pay": 4096,
+          "cashAfter": 17000000000,
+          "locked": 0
+        },
+        {
+          "requested": 12500000000,
+          "paid": 7910156250,
+          "fill": 2621,
+          "pay": 2592,
+          "cashAfter": 89843750,
+          "locked": 9000000000
+        },
+        {
+          "requested": 0,
+          "paid": 0,
+          "fill": 4096,
+          "pay": 4096,
+          "cashAfter": 89843750,
+          "locked": 9000000000
+        }
+      ]
+    },
+    {
+      "id": "E",
+      "name": "Too few leave to show a total",
+      "people": 6,
+      "contractAgrees": true,
+      "rounds": [
+        {
+          "requested": 0,
+          "paid": 0,
+          "fill": 4096,
+          "pay": 4096,
+          "cashAfter": 6000000000,
+          "locked": 0
+        },
+        {
+          "requested": 2000000000,
+          "paid": 1488281250,
+          "fill": 3072,
+          "pay": 3048,
+          "cashAfter": 11718750,
+          "locked": 4500000000
+        },
+        {
+          "requested": 0,
+          "paid": 0,
+          "fill": 4096,
+          "pay": 4096,
+          "cashAfter": 11718750,
+          "locked": 4500000000
+        }
+      ]
+    },
+    {
+      "id": "F",
+      "name": "Only blank moves",
+      "people": 6,
+      "contractAgrees": true,
+      "rounds": [
+        {
+          "requested": 0,
+          "paid": 0,
+          "fill": 4096,
+          "pay": 4096,
+          "cashAfter": 6000000000,
+          "locked": 0
+        },
+        {
+          "requested": 0,
+          "paid": 0,
+          "fill": 4096,
+          "pay": 4096,
+          "cashAfter": 3000000000,
+          "locked": 3000000000
+        },
+        {
+          "requested": 0,
+          "paid": 0,
+          "fill": 4096,
+          "pay": 4096,
+          "cashAfter": 3000000000,
+          "locked": 3000000000
+        }
+      ]
+    },
+    {
+      "id": "G",
+      "name": "Shortage, then full recovery",
+      "people": 6,
+      "contractAgrees": true,
+      "rounds": [
+        {
+          "requested": 0,
+          "paid": 0,
+          "fill": 4096,
+          "pay": 4096,
+          "cashAfter": 6000000000,
+          "locked": 0
+        },
+        {
+          "requested": 4000000000,
+          "paid": 1470703125,
+          "fill": 1536,
+          "pay": 1506,
+          "cashAfter": 29296875,
+          "locked": 4500000000
+        },
+        {
+          "requested": 0,
+          "paid": 0,
+          "fill": 4096,
+          "pay": 4096,
+          "cashAfter": 29296875,
+          "locked": 4500000000
+        },
+        {
+          "requested": 4529285426,
+          "paid": 4529285426,
+          "fill": 4096,
+          "pay": 4096,
+          "cashAfter": 11449,
+          "locked": 0
+        }
+      ]
+    },
+    {
+      "id": "H",
+      "name": "Nobody withdraws",
+      "people": 6,
+      "contractAgrees": true,
+      "rounds": [
+        {
+          "requested": 0,
+          "paid": 0,
+          "fill": 4096,
+          "pay": 4096,
+          "cashAfter": 4500000000,
+          "locked": 0
+        },
+        {
+          "requested": 0,
+          "paid": 0,
+          "fill": 4096,
+          "pay": 4096,
+          "cashAfter": 3500000000,
+          "locked": 1000000000
+        },
+        {
+          "requested": 0,
+          "paid": 0,
+          "fill": 4096,
+          "pay": 4096,
+          "cashAfter": 3500000000,
+          "locked": 1000000000
+        }
+      ]
+    },
+    {
+      "id": "I",
+      "name": "Shortage after shortage",
+      "people": 6,
+      "contractAgrees": true,
+      "rounds": [
+        {
+          "requested": 0,
+          "paid": 0,
+          "fill": 4096,
+          "pay": 4096,
+          "cashAfter": 6000000000,
+          "locked": 0
+        },
+        {
+          "requested": 4000000000,
+          "paid": 1968750000,
+          "fill": 2048,
+          "pay": 2016,
+          "cashAfter": 31250000,
+          "locked": 4000000000
+        },
+        {
+          "requested": 2500000000,
+          "paid": 29296875,
+          "fill": 51,
+          "pay": 48,
+          "cashAfter": 1953125,
+          "locked": 4000000000
+        },
+        {
+          "requested": 993774414,
+          "paid": 993774414,
+          "fill": 4096,
+          "pay": 4096,
+          "cashAfter": 3008178711,
+          "locked": 0
+        },
+        {
+          "requested": 1989317034,
+          "paid": 992715824,
+          "fill": 2075,
+          "pay": 2044,
+          "cashAfter": 15462887,
+          "locked": 2000000000
+        },
+        {
+          "requested": 0,
+          "paid": 0,
+          "fill": 4096,
+          "pay": 4096,
+          "cashAfter": 15462887,
+          "locked": 2000000000
+        }
+      ]
+    },
+    {
+      "id": "J",
+      "name": "Collected three rounds late",
+      "people": 6,
+      "contractAgrees": true,
+      "rounds": [
+        {
+          "requested": 0,
+          "paid": 0,
+          "fill": 4096,
+          "pay": 4096,
+          "cashAfter": 6000000000,
+          "locked": 0
+        },
+        {
+          "requested": 4000000000,
+          "paid": 2976562500,
+          "fill": 3072,
+          "pay": 3048,
+          "cashAfter": 23437500,
+          "locked": 3000000000
+        },
+        {
+          "requested": 200000000,
+          "paid": 22363281,
+          "fill": 480,
+          "pay": 458,
+          "cashAfter": 1074219,
+          "locked": 3000000000
+        },
+        {
+          "requested": 0,
+          "paid": 0,
+          "fill": 4096,
+          "pay": 4096,
+          "cashAfter": 1074219,
+          "locked": 3000000000
+        },
+        {
+          "requested": 250000000,
+          "paid": 250000000,
+          "fill": 4096,
+          "pay": 4096,
+          "cashAfter": 2751074219,
+          "locked": 0
+        }
+      ]
+    }
+  ]
+}

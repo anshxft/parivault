@@ -1,0 +1,380 @@
+{
+  "contracts": {
+    "passed": 85,
+    "failed": 0,
+    "suites": {
+      "CommitmentsTest": [
+        {
+          "name": "test_aTrancheStartsOnce",
+          "ok": true
+        },
+        {
+          "name": "test_anAnnouncementLapses",
+          "ok": true
+        },
+        {
+          "name": "test_locksLeaveTheReserve",
+          "ok": true
+        },
+        {
+          "name": "test_nobodyJoinsARoundAfterItsTimeIsUp",
+          "ok": true
+        },
+        {
+          "name": "test_nothingIsLockedBelowTheReserveAndNobodyLearnsIt",
+          "ok": true
+        },
+        {
+          "name": "test_requestsAlreadyMadeAreSafeFromANewLock",
+          "ok": true
+        },
+        {
+          "name": "test_startingALockWithAReserveIsCheap",
+          "ok": true
+        },
+        {
+          "name": "test_theClockOfAnEmptyRoundStartsWithTheFirstMove",
+          "ok": true
+        }
+      ],
+      "CouncilTest": [
+        {
+          "name": "test_aProposalWorksOnceAndNotForever",
+          "ok": true
+        },
+        {
+          "name": "test_councilNeedsItsOwnFund",
+          "ok": true
+        },
+        {
+          "name": "test_councilNeedsThreeDifferentPeople",
+          "ok": true
+        },
+        {
+          "name": "test_managerCannotPassInSomeoneElsesNumber",
+          "ok": true
+        },
+        {
+          "name": "test_membersCannotGoAroundTheCouncil",
+          "ok": true
+        },
+        {
+          "name": "test_membersCannotReadSmallCrowdsLiveCashOrLockedAmounts",
+          "ok": true
+        },
+        {
+          "name": "test_membersReadTotalsOnlyOnceShared",
+          "ok": true
+        },
+        {
+          "name": "test_oneMemberCannotLockAlone",
+          "ok": true
+        },
+        {
+          "name": "test_onlyMembersReadAProposal",
+          "ok": true
+        },
+        {
+          "name": "test_outsidersCannotProposeOrApprove",
+          "ok": true
+        },
+        {
+          "name": "test_twoMembersLockMoney",
+          "ok": true
+        }
+      ],
+      "DemoVectorsTest": [
+        {
+          "name": "test_demoMatchesTheContract",
+          "ok": true
+        }
+      ],
+      "EncryptedRatioTest": [
+        {
+          "name": "testFuzz_matchesPlainDivision",
+          "ok": true
+        },
+        {
+          "name": "test_edges",
+          "ok": true
+        }
+      ],
+      "InvariantsTest": [
+        {
+          "name": "invariant_theBooksBalance",
+          "ok": true
+        },
+        {
+          "name": "test_askingOrderDoesNotMatter",
+          "ok": true
+        },
+        {
+          "name": "test_collectingOrderDoesNotMatter",
+          "ok": true
+        }
+      ],
+      "LeaksTest": [
+        {
+          "name": "test_blankMovesDoNotExposeALoneDepositToTheManager",
+          "ok": true
+        },
+        {
+          "name": "test_blankMovesDoNotExposeALoneLeaver",
+          "ok": true
+        },
+        {
+          "name": "test_depositLimitDoesNotRevealOtherDeposits",
+          "ok": true
+        },
+        {
+          "name": "test_knownLimit_quietRoundRevealsALoneDepositToALargeHolder",
+          "ok": true
+        }
+      ],
+      "ModelTest": [
+        {
+          "name": "testFuzz_fundMatchesThePlainRules",
+          "ok": true
+        }
+      ],
+      "ParivaultTest": [
+        {
+          "name": "testFuzz_fundNeverOwesMoreThanItHolds",
+          "ok": true
+        },
+        {
+          "name": "test_calmEpochPaysInFull",
+          "ok": true
+        },
+        {
+          "name": "test_cannotRedeemMoreThanPosition",
+          "ok": true
+        },
+        {
+          "name": "test_depositAboveCapacityMovesNothing",
+          "ok": true
+        },
+        {
+          "name": "test_depositLimitIsExact",
+          "ok": true
+        },
+        {
+          "name": "test_depositRedeemAndDecoyLookIdentical",
+          "ok": true
+        },
+        {
+          "name": "test_depositsStopWhenMovesHaveReservedAllRoom",
+          "ok": true
+        },
+        {
+          "name": "test_hcuStaysInsideProtocolLimits",
+          "ok": true
+        },
+        {
+          "name": "test_onlyManagerLocks",
+          "ok": true
+        },
+        {
+          "name": "test_reservedRoomAccountsForMoneyAlreadyInTheFund",
+          "ok": true
+        },
+        {
+          "name": "test_runPaysEveryoneTheSameRatio",
+          "ok": true
+        },
+        {
+          "name": "test_sealWaitsForEpochEnd",
+          "ok": true
+        },
+        {
+          "name": "test_settleOnlyOnce",
+          "ok": true
+        },
+        {
+          "name": "test_unfilledPartIsRedeemableAfterTrancheReturns",
+          "ok": true
+        },
+        {
+          "name": "test_unfundedDepositCreditsNothing",
+          "ok": true
+        }
+      ],
+      "PrivacyTest": [
+        {
+          "name": "test_disclosureOpensOnlyAfterDelay",
+          "ok": true
+        },
+        {
+          "name": "test_holderReadsOwnPositionAndOthersCannot",
+          "ok": true
+        },
+        {
+          "name": "test_lockAfterASmallCrowdStaysHidden",
+          "ok": true
+        },
+        {
+          "name": "test_managerCannotIsolateADepositByLocking",
+          "ok": true
+        },
+        {
+          "name": "test_managerCannotReadLiveLiquidity",
+          "ok": true
+        },
+        {
+          "name": "test_managerReadsTotalsOnlyWithACrowd",
+          "ok": true
+        },
+        {
+          "name": "test_nobodyReadsTheRatio",
+          "ok": true
+        },
+        {
+          "name": "test_onlyTheHolderReadsTheRequestAndThePayout",
+          "ok": true
+        },
+        {
+          "name": "test_smallCrowdIsNeverDisclosed",
+          "ok": true
+        }
+      ],
+      "RunIncentivesTest": [
+        {
+          "name": "testFuzz_everyoneCanAlwaysLeave",
+          "ok": true
+        },
+        {
+          "name": "test_calmExitCostsNothing",
+          "ok": true
+        },
+        {
+          "name": "test_debtCoversCreditsCollectedAfterManySeals",
+          "ok": true
+        },
+        {
+          "name": "test_depositDuringAShortageSharesTheNextCredit",
+          "ok": true
+        },
+        {
+          "name": "test_lateDepositGetsNoPastCredit",
+          "ok": true
+        },
+        {
+          "name": "test_noExitCostAtTheExtremes",
+          "ok": true
+        },
+        {
+          "name": "test_proberWhoRunsEndsBehind_halfLiquid",
+          "ok": true
+        },
+        {
+          "name": "test_proberWhoRunsEndsBehind_tenPercentLiquid",
+          "ok": true
+        },
+        {
+          "name": "test_settleKeepsPendingCredit",
+          "ok": true
+        }
+      ],
+      "ScenariosTest": [
+        {
+          "name": "test_A_normalLiquidity",
+          "ok": true
+        },
+        {
+          "name": "test_B_moderateShortage",
+          "ok": true
+        },
+        {
+          "name": "test_C_severeShortage",
+          "ok": true
+        },
+        {
+          "name": "test_D_largeInvestorLeaves",
+          "ok": true
+        },
+        {
+          "name": "test_E_tooFewToShowATotal",
+          "ok": true
+        },
+        {
+          "name": "test_F_onlyBlankMoves",
+          "ok": true
+        },
+        {
+          "name": "test_G_shortageThenFullRecovery",
+          "ok": true
+        },
+        {
+          "name": "test_H_nobodyWithdraws",
+          "ok": true
+        },
+        {
+          "name": "test_I_shortageAfterShortage",
+          "ok": true
+        },
+        {
+          "name": "test_J_collectedThreeRoundsLate",
+          "ok": true
+        }
+      ],
+      "YieldTest": [
+        {
+          "name": "test_anUnderfundedReservePaysNothingAndStaysSolvent",
+          "ok": true
+        },
+        {
+          "name": "test_depositJustBeforeTheLockEndsEarnsNothingForThePast",
+          "ok": true
+        },
+        {
+          "name": "test_earningStopsWhenTheLockEnds",
+          "ok": true
+        },
+        {
+          "name": "test_everyoneCanLeaveWithTheirInterest",
+          "ok": true
+        },
+        {
+          "name": "test_fundingIsLimitedAndNeedsRealTokens",
+          "ok": true
+        },
+        {
+          "name": "test_interestTellsNothingAboutLocksOrOtherHolders",
+          "ok": true
+        },
+        {
+          "name": "test_manyLocksEarnNoMoreThanOne",
+          "ok": true
+        },
+        {
+          "name": "test_nothingIsEarnedWithoutALock",
+          "ok": true
+        },
+        {
+          "name": "test_positionsEarnWhileMoneyIsLocked",
+          "ok": true
+        },
+        {
+          "name": "test_timeBeforeALateStartEarnsNothing",
+          "ok": true
+        },
+        {
+          "name": "test_timeBetweenLocksEarnsNothing",
+          "ok": true
+        },
+        {
+          "name": "test_yieldReserveDoesNotHideAShortfall",
+          "ok": true
+        }
+      ]
+    }
+  },
+  "web": {
+    "passed": 22,
+    "failed": 0
+  },
+  "keeper": {
+    "passed": 33,
+    "failed": 0
+  }
+}

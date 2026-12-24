@@ -1,10 +1,11 @@
+import { EXPLORER } from '../addresses'
 import type { ActionState, Step } from '../fund/useAction'
 import { cn } from '../lib/utils'
 
 const LABELS: Record<Step, string> = { encrypt: 'Encrypt', confirm: 'Confirm', chain: 'On chain' }
 
 /** Where an action is: the steps it goes through while it runs, then what came of it. */
-export function ActionNote({ stage, step, path, error, done, className }: ActionState & { className?: string }) {
+export function ActionNote({ stage, step, path, error, done, tx, className }: ActionState & { className?: string }) {
   const at = step ? path.indexOf(step) : -1
   return (
     <div className={className}>
@@ -20,6 +21,12 @@ export function ActionNote({ stage, step, path, error, done, className }: Action
       )}
       <p role="status" className={cn('min-h-6 text-[0.95rem]', error && 'font-medium text-alert in-[.on-dark]:text-paper', done && 'font-medium')}>
         {error ?? done ?? (stage && `${stage}…`)}
+        {tx && (
+          <>
+            {' '}
+            <a href={`${EXPLORER}/tx/${tx}`} className="font-semibold underline underline-offset-4">See the transaction</a>
+          </>
+        )}
       </p>
       {stage && step === 'encrypt' && (
         <p className="text-[0.95rem] opacity-80">

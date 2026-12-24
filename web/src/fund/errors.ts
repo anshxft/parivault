@@ -4,6 +4,9 @@ import { PlainError } from './useSend'
 
 const REVERTS: Record<string, string> = {
   EpochStillOpen: 'This round is still open. Try again when the timer reaches zero.',
+  EpochOver: 'The time of this round is up, so nobody can join it any more. Close it, then move in the next one.',
+  WrongEpoch: 'A lock can only start in the round after it was announced.',
+  NotStarted: 'This lock never started, so there is nothing to return.',
   TooEarly: 'It is too early for that. Try again when the timer reaches zero.',
   AlreadyDone: 'Someone already did this. Reload to see the result.',
   CrowdTooSmall: 'Too few wallets moved in that round, so its totals stay hidden.',

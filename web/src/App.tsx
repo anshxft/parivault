@@ -50,7 +50,7 @@ export function App() {
         ) : (
           <Welcome connected={address !== undefined} />
         )}
-        {state && ledger && <History ledger={ledger} minCrowd={state.minCrowd} now={now} canWrite={canWrite} onChange={refreshAll} />}
+        {state && ledger && <History ledger={ledger} round={state.round} minCrowd={state.minCrowd} now={now} canWrite={canWrite} onChange={refreshAll} />}
       </main>
       <SiteFooter />
     </div>
@@ -93,6 +93,7 @@ function Desk({ account, state, ledger, now, refreshFund }: DeskProps) {
   const refresh = async () => {
     await Promise.all([refreshFund(), ready.refresh(), holder.refresh()])
   }
+  const closesIn = now === undefined ? 0 : state.startedAt + state.roundLength - now
   if (!ready.loaded) {
     return <p className="text-lg">{ready.error ? explain(ready.error) : 'Reading your wallet…'}</p>
   }
@@ -100,9 +101,9 @@ function Desk({ account, state, ledger, now, refreshFund }: DeskProps) {
     <>
       <div className="grid gap-x-16 gap-y-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <div className="rounded-[1.75rem] bg-white p-6 sm:p-9">
-          {ready.complete ? <MoveForm onMoved={refresh} /> : <WalletSteps ready={ready} />}
+          {ready.complete ? <MoveForm over={closesIn <= 0 && now !== undefined && state.crowd > 0} onMoved={refresh} /> : <WalletSteps ready={ready} />}
         </div>
-        <Holdings holder={holder} walletHandle={ready.walletHandle} closesIn={now === undefined ? 0 : state.startedAt + state.roundLength - now} onChange={refresh} />
+        <Holdings holder={holder} walletHandle={ready.walletHandle} closesIn={closesIn} onChange={refresh} />
       </div>
       {ledger && (
         <CouncilDesk council={ledger.manager} account={account} lastRound={ledger.rounds[0]} minCrowd={state.minCrowd} now={now} onChange={refresh} />

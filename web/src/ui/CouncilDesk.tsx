@@ -36,7 +36,8 @@ export function CouncilDesk({ council: address, account, lastRound, minCrowd, no
         Council desk
       </h2>
       <p className="mt-2 max-w-[60ch] text-ink/80">
-        You are one of three. Locking money takes two: one of you suggests an amount and another agrees.
+        You are one of three. Locking money takes two: one of you suggests an amount and another agrees. That
+        announces the lock, and it can start when the open round has closed.
       </p>
       {!lastRound ? (
         <p className="mt-3 max-w-[60ch]">Close the first round to begin. You can only lock cash that was there at a close.</p>
@@ -88,7 +89,7 @@ function SuggestLock({ council, onChange }: { council: Address; onChange: () => 
           className="mt-1.5 w-full rounded-2xl border border-ink/35 bg-white px-4 py-3 text-2xl font-semibold placeholder:font-normal placeholder:text-ink/45"
         />
         <p id="lock-note" className={cn('mt-1.5 text-[0.95rem]', problem ? 'font-medium text-alert' : 'text-ink/80')}>
-          {problem ?? 'Asking for more than the cash at the last close locks all of it. You are not told how much that was.'}
+          {problem ?? 'A quarter of what the fund owes always stays in cash. If you ask for more than the rest, only the rest is locked, and you are not told how much that was.'}
         </p>
         <Button type="submit" className="mt-4">
           Suggest this lock
@@ -108,12 +109,12 @@ function Proposals({ council, account, proposals, now, onChange }: ProposalsProp
   if (proposals.length === 0) return null
 
   const agree = (id: bigint) =>
-    action.run('Agreed. The money is locked.', async (stage) => {
+    action.run('Agreed. The lock is announced, and anyone can start it in the next round.', async (stage) => {
       await agreeToLock(id, stage)
       await onChange()
     })
   const state = (p: Proposal) => {
-    if (p.done) return 'Locked'
+    if (p.done) return 'Announced'
     if (now === undefined) return ''
     if (now >= p.expiresAt) return 'Ran out'
     if (isAddressEqual(p.proposer, account)) return `Waiting for another member, ${clock(p.expiresAt - now)} left`
@@ -130,7 +131,7 @@ function Proposals({ council, account, proposals, now, onChange }: ProposalsProp
               <span className="flex min-w-28 text-xl font-semibold">{amount === 'Hidden' ? <Hidden /> : amount}</span>
               {state(p) ?? (
                 <Button disabled={action.busy || !amounts.unlocked} onClick={() => void agree(p.id)}>
-                  Agree and lock
+                  Agree to this lock
                 </Button>
               )}
             </li>

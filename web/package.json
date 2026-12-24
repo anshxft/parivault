@@ -9,7 +9,8 @@
     "dev:fork": "vite --mode fork",
     "build": "node scripts/licences.mjs && tsc -b && vite build",
     "lint": "oxlint",
-    "test": "node --test test/round.test.ts test/sim.test.ts test/challenge.test.ts test/rules.test.ts",
+    "test": "node --test test/round.test.ts test/sim.test.ts test/challenge.test.ts test/rules.test.ts test/lock.test.ts test/status.test.ts",
+    "e2e": "playwright test",
     "vectors": "node scripts/vectors.mjs",
     "preview": "vite preview",
     "abi": "node scripts/abi.mjs"
@@ -34,6 +35,7 @@
     "wagmi": "^3.7.12"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@types/node": "^24.13.3",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",

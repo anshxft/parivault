@@ -44,7 +44,7 @@ export function useSend() {
         stage(prompt, 'confirm')
         return write()
       })
-      stage('Waiting for BNB testnet to confirm', 'chain')
+      stage('Sent. Waiting for BNB testnet to confirm', 'chain', hash)
       const receipt = await client.waitForTransactionReceipt({ hash })
       if (receipt.status !== 'success') throw new PlainError('The transaction failed on chain. Nothing moved.')
     },

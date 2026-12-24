@@ -1,0 +1,44 @@
+// Checks the evidence without running anything again. With --live it also asks BNB testnet for every receipt.
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
+import { PUBLIC_RPC } from '../keeper/src/options.ts'
+import { EVIDENCE, GUARD, KINDS, readJson, readText, SERVED, sha256, sourceHash } from './lib.mjs'
+
+const problems = []
+const expect = (ok, problem) => ok || problems.push(problem)
+const index = readJson(join(EVIDENCE, 'index.json'))
+const load = (name) => (index.files.find(({ file }) => file === name)?.status === 'ready' ? readJson(join(EVIDENCE, name)) : undefined)
+
+expect(index.contractSource === sourceHash(), 'The contracts changed after the evidence was made. Run evidence/generate.mjs again.')
+for (const { file, kind, status, sha256: hash } of index.files) {
+  const path = join(EVIDENCE, file)
+  expect(KINDS.includes(kind), `${file}: "${kind}" is not a kind of evidence.`)
+  expect((status === 'ready') === existsSync(path), `${file}: the index says ${status}, the folder says otherwise.`)
+  if (status !== 'ready' || !existsSync(path)) continue
+  expect(sha256(readText(path)) === hash, `${file}: changed by hand after it was written.`)
+  expect(existsSync(join(SERVED, file)) && readText(join(SERVED, file)) === readText(path), `${file}: the copy on the site is different.`)
+}
+
+const { contracts, web, keeper } = load('tests.json')
+for (const [name, { passed, failed }] of Object.entries({ contracts, web, keeper })) expect(passed > 0 && failed === 0, `${name}: ${failed} tests failed.`)
+for (const [call, { total, depth }] of Object.entries(load('benchmarks.json').after.cost)) expect(total <= GUARD.total && depth <= GUARD.depth, `${call} costs more than we allow.`)
+for (const { id, contractAgrees } of load('scenarios.json').scenarios) expect(contractAgrees, `Story ${id} was not confirmed on the contract.`)
+for (const { name, caughtBy } of load('mutations.json')?.mutations ?? []) expect(caughtBy.length > 0, `No test noticed: ${name}`)
+for (const { browser, failed } of load('browsers.json')?.browsers ?? []) expect(failed === 0, `${browser}: ${failed} checks failed.`)
+
+const story = load('testnet-run.json')
+if (story) {
+  expect(story.chainId === 97, 'testnet-run.json is not from BNB testnet.')
+  expect(story.transactions.every(({ hash, succeeded }) => /^0x[0-9a-f]{64}$/.test(hash) && succeeded), 'testnet-run.json has a transaction that failed or has no hash.')
+  if (process.argv.includes('--live')) await Promise.all(story.transactions.map(checkReceipt))
+}
+
+for (const problem of problems) console.error(problem)
+console.log(problems.length ? `${problems.length} problems.` : `The evidence is consistent. Still pending: ${index.files.filter(({ status }) => status !== 'ready').map(({ file }) => file).join(', ') || 'nothing'}.`)
+process.exitCode = problems.length ? 1 : 0
+
+async function checkReceipt({ hash, block }) {
+  const response = await fetch(PUBLIC_RPC, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_getTransactionReceipt', params: [hash] }) })
+  const { result } = await response.json()
+  expect(result && Number(result.status) === 1 && Number(result.blockNumber) === block, `${hash} is not on BNB testnet as described.`)
+}
