@@ -24,7 +24,7 @@ export function ActionNote({ stage, step, path, error, done, tx, className }: Ac
         {tx && (
           <>
             {' '}
-            <a href={`${EXPLORER}/tx/${tx}`} className="font-semibold underline underline-offset-4">See the transaction</a>
+            <a target="_blank" rel="noopener noreferrer" href={`${EXPLORER}/tx/${tx}`} className="font-semibold underline underline-offset-4">View latest transaction on BscScan</a>
           </>
         )}
       </p>

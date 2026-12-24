@@ -39,7 +39,8 @@ export function useSourceMatch() {
       if (response.status === 404) return false
       if (!response.ok) throw new Error(`Sourcify answered with ${response.status}.`)
       const body = (await response.json()) as { runtimeMatch?: string | null; creationMatch?: string | null }
-      return Boolean(body.runtimeMatch && body.creationMatch)
+      const matched = (value: unknown) => value === 'match' || value === 'exact_match'
+      return matched(body.runtimeMatch) && matched(body.creationMatch)
     },
   })
 }

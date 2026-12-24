@@ -18,7 +18,7 @@ export function RoundStatus() {
     <a href="#fund" className="inline-flex min-h-11 items-center gap-2.5 font-semibold underline-offset-4 hover:underline">
       {IS_DEPLOYED && <span aria-hidden="true" className={cn('size-2.5 shrink-0 rounded-full', round === undefined ? 'bg-ink/20' : 'bg-emerald')} />}
       <span className="grid">
-        <span className="col-start-1 row-start-1">{round === undefined ? 'Open the live fund' : openRound(round)}</span>
+        <span className="col-start-1 row-start-1">{round === undefined ? 'Open BNB testnet fund' : openRound(round)}</span>
         {/* Holds the room for the longer line, so that the page does not move when the answer arrives. */}
         {IS_DEPLOYED && <span aria-hidden="true" className="invisible col-start-1 row-start-1">{openRound(0n)}</span>}
       </span>
@@ -26,7 +26,7 @@ export function RoundStatus() {
   )
 }
 
-const openRound = (round: bigint) => `Round ${round + 1n} is open on BNB testnet`
+const openRound = (round: bigint) => `BNB testnet · Round ${round + 1n}`
 
 async function readRound(signal: AbortSignal): Promise<bigint> {
   const call = { jsonrpc: '2.0', id: 1, method: 'eth_call', params: [{ to: FUND, data: CURRENT_EPOCH }, 'latest'] }

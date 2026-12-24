@@ -14,7 +14,7 @@ export default function ProofPage() {
       <VaultHeader label="Check the fund" bolts={crowd} locked>
         <h1 className="max-w-[11ch] text-[clamp(2.4rem,6vw,5rem)] leading-[0.98]">Check the fund yourself</h1>
         <p className="mt-5 max-w-[38ch] text-lg leading-relaxed text-paper/90">
-          You need no wallet here. The answers come straight from BNB testnet, Zama, Sourcify and GitHub while you watch.
+          Check live responses from BNB testnet, Zama, Sourcify and GitHub without a wallet. Compare them with the saved evidence below.
         </p>
       </VaultHeader>
       <main tabIndex={-1} className="mx-auto max-w-7xl px-5 py-16 sm:px-8 md:py-24">

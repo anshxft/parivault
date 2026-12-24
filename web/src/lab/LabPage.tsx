@@ -10,6 +10,7 @@ import { SightTable, type SightRow } from '../ui/SightTable'
 import { SiteFooter } from '../ui/SiteFooter'
 import { SiteNav } from '../ui/SiteNav'
 import { PeopleField } from './PeopleField'
+import { PositionTrace } from './PositionTrace'
 import { Player } from './Player'
 import { usePlayer } from './usePlayer'
 import { Setup } from './Setup'
@@ -35,8 +36,8 @@ export default function LabPage() {
       <SiteNav />
       <PageTop title="Run on the fund as often as you like">
         <p className="mt-5 max-w-[56ch] text-lg leading-relaxed text-paper/90">
-          The same people, the same cash and the same fear, on three funds. Everyone here is invented, and the sums are the
-          contract's own.
+          Simulate the same withdrawals in three funds. Track one investor as cash runs low and locked assets mature.
+          All amounts are simulated. Nothing is encrypted or sent to the testnet.
         </p>
         <Setup setup={setup} onChange={setSetup} />
       </PageTop>
@@ -61,7 +62,8 @@ function Story({ result, setup }: { result: Result; setup: Settings }) {
   return (
     <>
       <Player result={result} player={player} />
-      <div className="mt-12 max-w-md">
+      {view === 'got' && <PositionTrace result={result} step={step} />}
+      <div className="mt-8 max-w-md">
         <Choice name="view" legend="What the dots show" options={VIEWS} value={view} onChange={setView} />
       </div>
       <div className="mt-8 grid gap-x-12 gap-y-14 md:grid-cols-3">
@@ -139,8 +141,8 @@ function Findings({ result, setup }: { result: Result; setup: Settings }) {
     <section aria-labelledby="findings" className="mt-24">
       <h2 id="findings" className="title max-w-[18ch]">What each part is good for</h2>
       <p className="mt-5 max-w-[62ch] text-lg leading-relaxed">
-        Rounds make a run fair, and any public fund could use them. What a public fund cannot do is stop people from
-        watching each other leave. That part takes encryption.
+        Proportional settlement gives everyone the same share of their request within a round. FHE lets Parivault
+        calculate that share while keeping individual requests encrypted. Wallet addresses and timing remain public.
       </p>
       <div className="mt-8">
         <SightTable labelledBy="findings" viewers={FUNDS.map(({ name }) => name)} rows={rows} />
@@ -152,7 +154,7 @@ function Findings({ result, setup }: { result: Result; setup: Settings }) {
           <ul className="mt-4 grid max-w-[56ch] list-disc gap-3 pl-5 leading-relaxed marker:text-emerald">
             <li>The people do the same in all three funds. Whether fear spreads less when nobody can watch is a hope, not something this shows.</li>
             <li>Shares are equal within a round. If locked money never comes back, people who ask in a later round find less, here as anywhere.</li>
-            <li>Leaving in a short round costs up to 6% of the payout. It goes to those who stay.</li>
+            <li>In a short round, up to about 6.1% of the gross payout is set aside for later credits.</li>
             <li>There is no interest, no fees for transactions, and everyone collects as soon as they can.</li>
           </ul>
         </div>

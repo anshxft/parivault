@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { formatUsdc } from '../fund/amount'
-import { fairRound, keptFromPayout } from './round'
+import { cappedRatio, fairRound, keptFromPayout, ONE } from './round'
 import { HELD } from './scenario'
 
 const WIDTH = 640
@@ -14,14 +14,16 @@ const y = (cost: number) => HEIGHT - BOTTOM - (cost / MOST) * (HEIGHT - BOTTOM -
 
 const LEAVERS = 4
 const PEOPLE = 6
-const curve = Array.from({ length: 99 }, (_, i) => i + 1)
-  .map((percent) => `${x(percent).toFixed(1)},${y(keptFromPayout(percent / 100) * 100).toFixed(1)}`)
+// Match the downward rounding of the cash/request ratio used by fairRound.
+const costAt = (percent: number) => keptFromPayout(Number(cappedRatio(BigInt(percent), 100n)) / Number(ONE)) * 100
+const curve = Array.from({ length: 100 }, (_, i) => i + 1)
+  .map((percent) => `${x(percent).toFixed(1)},${y(costAt(percent)).toFixed(1)}`)
   .join(' ')
 
 /** The exit cost at every size of shortage, from the same arithmetic as the contract. */
 export function ExitCost() {
   const [percent, setPercent] = useState(25)
-  const cost = keptFromPayout(percent / 100) * 100
+  const cost = costAt(percent)
   const requests = Array.from({ length: PEOPLE }, (_, i) => (i < LEAVERS ? HELD : 0n))
   const cash = (HELD * BigInt(LEAVERS) * BigInt(percent)) / 100n
   const people = fairRound(cash, requests.map(() => HELD), requests)
@@ -32,12 +34,12 @@ export function ExitCost() {
         The less cash there is, the more leaving costs
       </h2>
       <p className="mt-2 max-w-[62ch] text-ink/85">
-        A part of each payout stays with the people who stay. It is nothing when there is cash for everyone. When less than
+        The exit cost is at most about 6.1% of the gross payout. It is nothing when there is cash for everyone. When less than
         a third can be paid it climbs four times as fast. The small steps are the contract's rounding.
       </p>
       <div className="mt-8 grid items-end gap-x-16 gap-y-8 md:grid-cols-[1.4fr_1fr]">
         <div>
-          <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="w-full" role="img" aria-label="The part kept from a payout falls from almost 6% with very little cash to 2% when a third can be paid, then to zero when everyone can be paid.">
+          <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="w-full" role="img" aria-label="The part kept from a payout falls from a maximum of about 6.1% with very little cash to 2% when a third can be paid, then to zero when everyone can be paid.">
             {[0, 2, 4, 6].map((tick) => (
               <g key={tick}>
                 <line x1={LEFT} x2={WIDTH - 14} y1={y(tick)} y2={y(tick)} className="stroke-ink/15" />
@@ -70,7 +72,7 @@ export function ExitCost() {
           </label>
         </div>
         <dl className="space-y-6">
-          <Figure label="Kept from each payout" value={`${cost.toFixed(2)}%`} />
+          <Figure label="Exit cost as a share of the gross payout" value={`${cost.toFixed(2)}%`} />
           <Figure label={`Paid on a request for ${whole(HELD)}`} value={formatUsdc(people[0]!.paid)} />
           <Figure
             label={`Earned by each of the ${PEOPLE - LEAVERS} who stay, if ${LEAVERS} of ${PEOPLE} leave with ${whole(HELD)} each`}

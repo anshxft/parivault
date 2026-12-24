@@ -9,7 +9,7 @@ export function storyOf(result: Result): StoryStep[] {
   return [
     { stage: 'opens', round: 0, closed: 0, asked: 0 },
     ...result.rounds.flatMap(({ unlocked }, r): StoryStep[] => [
-      ...(unlocked ? [{ stage: 'unlocks', round: r, closed: r, asked: r } as const] : []),
+      ...(unlocked && result.start.locked > 0 ? [{ stage: 'unlocks', round: r, closed: r, asked: r } as const] : []),
       { stage: 'asks', round: r, closed: r, asked: r + 1 },
       { stage: 'closes', round: r, closed: r + 1, asked: r + 1 },
     ]),
@@ -23,7 +23,7 @@ export function tell(result: Result, { stage, round }: StoryStep): string {
   const now = result.rounds[round]!
   if (stage === 'opens') {
     const { cash, locked } = result.start
-    return `The fund holds ${percent(cash / (cash + locked))} of its money in cash. The rest is locked.`
+    return `The fund holds ${percent(cash / (cash + locked))} of its money in cash.${locked > 0 ? ' The rest is locked.' : ''}`
   }
   if (stage === 'unlocks') return `Before round ${round + 1} the locked money comes back.`
   if (stage === 'asks') return `Round ${round + 1}. By now ${people(now.asking)} ${now.asking === 1 ? 'has' : 'have'} asked for their money.`

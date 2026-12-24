@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import type { Hex } from 'viem'
 import { explain } from './errors'
 
@@ -23,15 +23,21 @@ const IDLE: ActionState = { stage: undefined, step: undefined, path: PLAIN, erro
 /** Runs one user action at a time and keeps the line of text that says where it is. */
 export function useAction() {
   const [state, setState] = useState<ActionState>(IDLE)
+  const running = useRef(false)
   const run = useCallback(async (done: string, work: (stage: Stage) => Promise<void>) => {
+    if (running.current) return
+    running.current = true
     setState({ ...IDLE, stage: 'Starting' })
     try {
       await work((stage, step, tx) =>
-        setState((now) => ({ ...IDLE, stage, tx, step: step ?? now.step, path: step === 'encrypt' ? PRIVATE : now.path })),
+        setState((now) => ({ ...IDLE, stage, tx: tx ?? now.tx, step: step ?? now.step, path: step === 'encrypt' ? PRIVATE : now.path })),
       )
-      setState({ ...IDLE, done })
+      setState(({ tx }) => ({ ...IDLE, done, tx }))
     } catch (error) {
-      setState({ ...IDLE, error: explain(error) })
+      const message = explain(error)
+      setState(({ tx }) => ({ ...IDLE, error: message, tx }))
+    } finally {
+      running.current = false
     }
   }, [])
   return { ...state, busy: state.stage !== undefined, run }

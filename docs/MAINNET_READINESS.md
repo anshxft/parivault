@@ -14,6 +14,12 @@
 | Zama | We trust its coprocessor, key network and relayer | The same, with a plan for the day it stops |
 | Law | Not looked at | A fund with investors is regulated almost everywhere |
 
+## What a public rehearsal could establish
+
+A complete V3 rehearsal should link the deployment, shortage, settlement and recovery transactions to their blocks and
+show how participants checked their own outcomes without publishing private balances. Even a successful rehearsal leaves
+asset valuation, operator independence and service failures open. A solvent round can still be short of liquid cash.
+
 ## The interest reserve
 
 **This part of the design does not carry over to real money.** Before it pays interest, the fund checks that enough was put in for the

@@ -42,7 +42,7 @@ export function RoundProof({ round, minCrowd }: { round: PastRound; minCrowd: nu
       </div>
       <div className="border-t border-ink/15 pt-6 md:border-t-0 md:border-l md:pt-0 md:pl-12">
         <h4 className="font-semibold">Money leaving in this round</h4>
-        <TotalsShown round={round} minCrowd={minCrowd} totals={data?.totals} waiting={!data} />
+        <TotalsShown round={round} minCrowd={minCrowd} totals={data?.totals} waiting={!data && (!isError || isFetching)} />
       </div>
     </li>
   )
@@ -58,15 +58,15 @@ function TotalsShown({ round, minCrowd, totals, waiting }: TotalsProps) {
       </p>
     )
   }
-  if (!round.disclosed) return <p className="mt-2 leading-relaxed text-ink/85">Not published yet. Anyone can publish it once the delay has passed.</p>
+  if (!round.disclosed) return <p className="mt-2 leading-relaxed text-ink/85">Not published yet. Anyone can publish from {date.format(round.opensAt * 1000)} (local time).</p>
   if (!totals) return <p className="mt-2 text-ink/85">{waiting ? 'Waiting for Zama.' : 'Not readable yet.'}</p>
   if (totals.requested === 0n) {
     return <p className="mt-2 leading-relaxed text-ink/85">Reads zero, because fewer than {minCrowd} wallets withdrew.</p>
   }
   return (
-    <dl className="mt-4 grid grid-cols-2 gap-6">
+    <dl className="mt-4 grid grid-cols-1 gap-6 xl:grid-cols-2">
       <Total label="Asked for" amount={totals.requested} />
-      <Total label="Paid" amount={totals.paid} />
+      <Total label="Net allocation" amount={totals.paid} />
     </dl>
   )
 }
@@ -75,7 +75,7 @@ function Total({ label, amount }: { label: string; amount: bigint }) {
   return (
     <div>
       <dt className="text-ink/85">{label}</dt>
-      <dd className="display mt-1 text-3xl">
+      <dd className="display mt-1 text-2xl tabular-nums [overflow-wrap:anywhere]">
         {formatUsdc(amount)} <span className="text-base tracking-normal">USDC</span>
       </dd>
     </div>

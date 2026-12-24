@@ -13,7 +13,7 @@ const AHEAD = 3 // frames kept decoded on both sides, so drawing never waits
 
 const name = (frame: number) => String(frame).padStart(4, '0')
 
-export type Film = { show: (frame: number) => void; redraw: () => void; load: () => void; close: () => void }
+export type Film = { show: (frame: number) => void; redraw: () => void; setNear: (near: boolean) => void; close: () => void }
 
 /** Draws the nearest frame that has arrived. Holds the compressed pictures only: 144 decoded ones would fill a phone. */
 export function openFilm(canvas: HTMLCanvasElement, { folder, step }: Cut, onFirst: () => void): Film {
@@ -25,7 +25,8 @@ export function openFilm(canvas: HTMLCanvasElement, { folder, step }: Cut, onFir
   let wanted = 0
   let drawn: HTMLImageElement | undefined
   let shown = false
-  let started = false
+  let near = false
+  const pending = new Set<HTMLImageElement>()
   let closed = false
 
   const nearest = () => {
@@ -46,9 +47,11 @@ export function openFilm(canvas: HTMLCanvasElement, { folder, step }: Cut, onFir
     canvas.getContext('2d')?.drawImage(picture, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height)
   }
   const next = async (): Promise<void> => {
+    if (closed || !near) return
     const i = queue.shift()
-    if (i === undefined || closed) return
+    if (i === undefined) return
     const picture = new Image()
+    pending.add(picture)
     picture.src = `${folder}/${name(i * step + 1)}.webp`
     try {
       await picture.decode()
@@ -57,12 +60,17 @@ export function openFilm(canvas: HTMLCanvasElement, { folder, step }: Cut, onFir
       draw()
     } catch {
       // One missing frame only means its neighbour is shown instead.
+    } finally {
+      pending.delete(picture)
     }
-    return next()
+    void next()
   }
   return {
     show(frame) {
-      wanted = Math.min(count - 1, Math.max(0, Math.round((frame - 1) / step)))
+      const index = Math.min(count - 1, Math.max(0, Math.round((frame - 1) / step)))
+      // ScrollTrigger may tick many times within the same rendered frame.
+      if (wanted === index) return
+      wanted = index
       for (let away = 1; away <= AHEAD; away++) {
         for (const i of [wanted - away, wanted + away]) frames[i]?.decode().catch(() => undefined)
       }
@@ -73,13 +81,18 @@ export function openFilm(canvas: HTMLCanvasElement, { folder, step }: Cut, onFir
       drawn = undefined
       draw()
     },
-    load() {
-      if (started) return
-      started = true
-      for (let i = 0; i < AT_ONCE; i++) void next()
+    setNear(value) {
+      if (closed || near === value) return
+      near = value
+      // Keep completed frames for reverse scrolling. Finish only in-flight requests when far away.
+      if (!near) return
+      for (let i = pending.size; i < AT_ONCE; i++) void next()
     },
     close() {
       closed = true
+      for (const picture of pending) picture.removeAttribute('src')
+      pending.clear()
+      drawn = undefined
       frames.length = 0
     },
   }

@@ -9,8 +9,8 @@ the live chain about the real fund. Attacks and leaks are in the [threat model](
 | Whether a move was a deposit, a withdrawal or blank | Yours | No | No | No |
 | Your deposit, request, position and payout | Yes | No | No | No |
 | The share paid in a round | From your own payout, if you withdrew | The same | No | No |
-| Round totals, when three or more withdrew | After the delay | After the delay | At the close | After the delay |
-| Round totals, when fewer withdrew | Reads zero | Reads zero | Reads zero | Reads zero |
+| Total requested and paid, at least three withdrawing wallets | After disclosure | After disclosure | After close and access grant | After disclosure |
+| Closing liquidity, at least three depositing wallets | After disclosure | After disclosure | After close and access grant | After disclosure |
 | The cash there is now | No | No | No | No |
 | The amount the council suggested to lock | No | No | Yes | No |
 | The amount that was really locked | No | No | No | No |
@@ -22,7 +22,13 @@ Every encrypted number has a list of addresses that may decrypt it, kept by Zama
 list of your own numbers and nobody else. Zama's key network checks that list, so neither our website nor our keeper can open an
 amount for somebody who is not on it.
 
-Two kinds of numbers are opened to everyone: the solvency answer at each close, and round totals after the delay.
+At close, the solvency flag becomes publicly decryptable. The fund masks each aggregate independently before authorizing
+access. Below the relevant threshold, it substitutes zero. A zero therefore cannot establish that nobody withdrew or deposited.
+If the round had fewer than three moves, public disclosure reverts altogether. Otherwise anyone can call `disclose` after the
+delay. See [the disclosure checks and _showTotals](../contracts/src/Parivault.sol).
+
+The role switcher illustrates permissions with an invented round. The live probe checks selected addresses against the access list
+for one encrypted handle. It never asks to decrypt that balance. A failed request gives no information about permission.
 
 ## Things we do so that numbers do not leak sideways
 

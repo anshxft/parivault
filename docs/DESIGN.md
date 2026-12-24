@@ -8,7 +8,7 @@ What it does not protect against is in the [threat model](THREAT_MODEL.md).
 
 A run feeds on two facts: people can see others leaving, and whoever leaves first is paid first. A fund could fix the second
 one on a public chain by paying everyone in a round the same share. The first would remain. Each request would still be
-visible as it arrives, and a large one would still start the run.
+visible as it arrives, and a large one could encourage others to leave.
 
 Hiding the requests is not enough either, because the contract must add them up and divide by the total to pay anyone. With
 Zama's FHEVM it does that arithmetic on encrypted numbers, so no server and no manager ever holds the plain ones.
@@ -37,7 +37,8 @@ flowchart TD
   part --> stay["Exit cost goes to<br/>people who stay"]
   full --> collect["Collect, any time later"]
   part --> collect
-  collect --> publish["Totals opened after the delay,<br/>zero if fewer than 3 withdrew"]
+  closeTotals["Eligible totals after the delay"]
+  check --> closeTotals
   ratio --> next["Next round opens"]
 ```
 
@@ -95,7 +96,7 @@ approve a number they cannot read. Members are fixed. Losing one key leaves two,
 and nothing else: old locks return, rounds close and people are paid.
 
 **Totals need a real crowd.** A total over one person is that person's amount. The contract counts, in encrypted form, how many
-wallets really withdrew or deposited, and replaces the total with zero below three.
+wallets really withdrew or deposited. It masks requested and paid totals below three withdrawers and closing liquidity below three depositors. See [Confidentiality](CONFIDENTIALITY.md).
 
 **An answer may not depend on the open round.** A depositor learns whether their deposit was accepted. That test uses only the
 public move count and the total from the last close. Our first version used the live total, and it leaked.

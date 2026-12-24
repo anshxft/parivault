@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { cn } from '../lib/utils'
 import { PillLink } from './PillLink'
 import { Mark } from './Mark'
@@ -20,7 +20,9 @@ const BAR_MIDDLE = 44
 export function SiteNav({ action }: { action?: ReactNode }) {
   const [open, setOpen] = useState(false)
   const { compact, dark } = useBar()
-  useLockedPage(open, () => setOpen(false))
+  const close = useCallback(() => setOpen(false), [])
+  useLockedPage(open, close)
+  const current = window.location.hash
   const onDark = dark || open
 
   return (
@@ -28,15 +30,16 @@ export function SiteNav({ action }: { action?: ReactNode }) {
       <button
         type="button"
         onClick={() => document.querySelector('main')?.focus()}
+        inert={open}
         className="pointer-events-auto absolute top-20 left-5 min-h-11 -translate-y-40 rounded-full bg-ink px-5 font-semibold text-paper focus-visible:translate-y-0"
       >
         Skip to the page
       </button>
-      <div id="site-menu" inert={!open} data-open={open} className="site-menu on-dark fixed inset-0 bg-night px-6 pt-32 text-paper md:hidden">
+      <div id="site-menu" data-lenis-prevent inert={!open} data-open={open} className="site-menu on-dark fixed inset-0 overflow-y-auto overscroll-contain bg-night px-6 pt-24 pb-10 text-paper md:hidden">
         <ul>
           {LINKS.map(({ href, label }) => (
             <li key={href} className="border-b border-paper/15">
-              <a href={href} onClick={() => setOpen(false)} className="display flex min-h-18 items-center text-4xl">
+              <a href={href} aria-current={current === href ? 'page' : undefined} onClick={() => setOpen(false)} className="display flex min-h-18 items-center text-4xl">
                 {label}
               </a>
             </li>
@@ -46,18 +49,19 @@ export function SiteNav({ action }: { action?: ReactNode }) {
       <nav
         aria-label="Main"
         className={cn(
-          'site-bar pointer-events-auto relative mx-auto flex h-14 items-center justify-between gap-3 rounded-full border pr-1.5 pl-4 sm:pl-5',
-          compact ? 'max-w-3xl' : 'max-w-[90rem]',
+          'site-bar pointer-events-auto relative mx-auto flex h-14 items-center justify-between gap-2 rounded-full border pr-1.5 pl-4 sm:pl-5',
+          compact ? 'max-w-[54rem]' : 'max-w-[90rem]',
           onDark ? 'border-paper/25 bg-night/75 text-paper' : 'border-ink/20 bg-page/80 text-ink',
         )}
       >
-        <a href="#" className="flex min-h-11 items-center gap-2 text-lg font-semibold tracking-tight">
-          <Mark className="w-6" /> Parivault
+        <a href="#" onClick={close} className="flex min-h-11 items-center gap-2 text-lg font-semibold tracking-tight">
+          <span className="max-[390px]:sr-only">Parivault</span>
+          <Mark className="order-first w-6" />
         </a>
         <ul className="hidden items-center gap-4 text-[0.95rem] font-medium whitespace-nowrap md:flex lg:gap-6">
           {LINKS.map(({ href, label }) => (
             <li key={href}>
-              <a href={href} className="nav-link flex min-h-11 items-center">
+              <a href={href} aria-current={current === href ? 'page' : undefined} className="nav-link flex min-h-11 items-center">
                 {label}
               </a>
             </li>
@@ -65,7 +69,7 @@ export function SiteNav({ action }: { action?: ReactNode }) {
         </ul>
         <div className="flex items-center gap-1">
           {action ?? (
-            <PillLink href="#fund" look={onDark ? 'light' : 'dark'} className="text-[0.95rem] max-sm:[&_.pill-arrow]:hidden">
+            <PillLink href="#fund" look={onDark ? 'light' : 'dark'} className="text-[0.95rem] max-lg:[&_.pill-arrow]:hidden">
               Open the fund
             </PillLink>
           )}
@@ -75,7 +79,7 @@ export function SiteNav({ action }: { action?: ReactNode }) {
             aria-controls="site-menu"
             aria-label={open ? 'Close menu' : 'Open menu'}
             onClick={() => setOpen(!open)}
-            className="menu-button grid size-11 cursor-pointer place-items-center md:hidden"
+            className="menu-button grid size-11 shrink-0 cursor-pointer place-items-center md:hidden"
           >
             <span className="col-start-1 row-start-1 h-0.5 w-5 rounded-full bg-current" />
             <span className="col-start-1 row-start-1 h-0.5 w-5 rounded-full bg-current" />
@@ -113,14 +117,34 @@ function useLockedPage(open: boolean, close: () => void) {
   useEffect(() => {
     if (!open) return
     const wide = window.matchMedia('(min-width: 768px)')
-    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && close()
+    const menu = document.getElementById('site-menu')!
+    const toggle = document.querySelector<HTMLButtonElement>('button[aria-controls="site-menu"]')!
+    const first = menu.querySelector('a')!
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        close()
+        toggle.focus()
+      }
+      if (event.key !== 'Tab') return
+      if (!event.shiftKey && document.activeElement === toggle) {
+        event.preventDefault()
+        first.focus()
+      } else if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        toggle.focus()
+      }
+    }
+    first.focus({ preventScroll: true })
+    const previous = document.documentElement.style.overflow
+    window.addEventListener('hashchange', close)
     document.documentElement.style.overflow = 'hidden'
     window.addEventListener('keydown', onKey)
     wide.addEventListener('change', close)
     return () => {
-      document.documentElement.style.overflow = ''
+      document.documentElement.style.overflow = previous
+      window.removeEventListener('hashchange', close)
       window.removeEventListener('keydown', onKey)
       wide.removeEventListener('change', close)
     }
-  })
+  }, [open, close])
 }

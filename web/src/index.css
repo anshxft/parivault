@@ -36,6 +36,9 @@
     letter-spacing: -0.035em;
     text-wrap: balance;
   }
+  :focus-visible {
+    scroll-margin-block: 6rem 2rem;
+  }
   main:focus {
     outline: none;
   }
@@ -86,6 +89,18 @@
   .nav-link {
     background: linear-gradient(currentColor, currentColor) 0 70% / 0 1.5px no-repeat;
     transition: background-size 250ms var(--ease-out);
+  }
+  .nav-link[aria-current],
+  .nav-link:focus-visible {
+    background-size: 100% 1.5px;
+  }
+  .site-menu a[aria-current]::after {
+    content: '';
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    margin-left: auto;
+    background: currentColor;
   }
   .menu-button span {
     transition: transform 250ms var(--ease-out);
@@ -236,6 +251,9 @@
     animation: none;
   }
   .site-bar,
+  .nav-link,
+  .pill-link,
+  .menu-button span,
   .site-menu,
   .site-menu li,
   .pill-arrow svg,

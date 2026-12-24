@@ -72,6 +72,8 @@ export function useHolder(account: Hex | undefined, round: bigint | undefined) {
   const holder = query.data?.[0]
   const hasRequest = holder !== undefined && holder.requested !== zeroHash
   return {
+    loaded: holder !== undefined,
+    error: query.error,
     position: handleOrUndefined(holder?.position),
     requested: handleOrUndefined(holder?.requested),
     lastPayout: handleOrUndefined(holder?.lastFill),

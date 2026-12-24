@@ -18,7 +18,7 @@ export function VaultStory() {
   const track = useRef<HTMLElement>(null)
   useScrollScene(track, MOVING, tellStory)
   return (
-    <section ref={track} data-dark aria-label="Why a run starts, and how it stops" className="on-dark relative text-paper motion-safe:h-[600svh]">
+    <section ref={track} data-dark aria-label="How encrypted requests change a run" className="on-dark relative text-paper motion-safe:h-[600svh]">
       <div data-frame className="overflow-clip bg-night motion-safe:sticky motion-safe:top-0 motion-safe:h-svh">
         <div className="absolute inset-x-0 top-0 h-svh">
           <VaultFilm track={track} />
@@ -49,14 +49,14 @@ export function VaultStory() {
         <Beat
           name="hide"
           first="Encrypt the amounts,"
-          second="and there is nothing to follow"
-          foot="The door is shut on every amount. Outsiders can count the wallets that moved, and nothing more."
+          second="keep demand private"
+          foot="Wallet addresses and timing stay public. The transaction does not label a move as a deposit or a withdrawal."
         />
         <Beat
           name="share"
           first="If cash runs short,"
           second="everyone gets the same share"
-          foot="The contract works out one share for the whole round without decrypting a single request. The rest stays yours, inside the fund."
+          foot="The contract calculates one percentage on encrypted requests. It deducts the exit cost from each allocation. Unfilled amounts stay invested."
         />
       </div>
     </section>
