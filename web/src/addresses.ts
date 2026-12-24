@@ -10,3 +10,5 @@ export const PRIVATE_USDC: Address = '0xbD875FBC6048461f703691793049Da082CeF9e78
 export const PUBLIC_USDC: Address = '0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC'
 export const USDC_DECIMALS = 6
 export const EXPLORER = 'https://testnet.bscscan.com'
+export const REPO = 'https://github.com/anshxft/parivault'
+export const DOCS = `${REPO}#readme`

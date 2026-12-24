@@ -5,9 +5,9 @@ import { Mark } from './Mark'
 
 const LINKS = [
   { href: '#how', label: 'How it works' },
-  { href: '#security', label: 'Security' },
-  { href: '#questions', label: 'Questions' },
-  { href: '#demo', label: 'Demo' },
+  { href: '#challenge', label: 'Challenge' },
+  { href: '#lab', label: 'Lab' },
+  { href: '#privacy', label: 'Privacy' },
   { href: '#proof', label: 'Proof' },
 ]
 const COMPACT_AFTER = 80

@@ -61,7 +61,9 @@ contract PlainFund {
     constructor(uint256 count, uint256 wallet, uint256 minCrowd_, uint256 yearlyBps_) {
         minCrowd = minCrowd_;
         yearlyBps = yearlyBps_;
-        for (uint256 i = 0; i < count; i++) people.push(Person(wallet, 0, 0, 0, 0, false));
+        for (uint256 i = 0; i < count; i++) {
+            people.push(Person(wallet, 0, 0, 0, 0, false));
+        }
     }
 
     function person(uint256 i) external view returns (Person memory) {
@@ -153,7 +155,9 @@ contract PlainFund {
         owedAtSeal = owed;
 
         bool showOut = leavers >= minCrowd;
-        rounds.push(Round(showOut ? requested : 0, showOut ? paid : 0, fill, pay, joiners >= minCrowd ? liquid : 0, crowd));
+        rounds.push(
+            Round(showOut ? requested : 0, showOut ? paid : 0, fill, pay, joiners >= minCrowd ? liquid : 0, crowd)
+        );
         round++;
         (requested, moves, crowd, leavers, joiners) = (0, 0, 0, 0, 0);
     }
@@ -222,6 +226,7 @@ contract ModelTest is Base {
 
     PlainFund plain;
     address[] who;
+
     struct Plan {
         uint64 amount;
         uint256 round;

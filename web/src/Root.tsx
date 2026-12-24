@@ -5,6 +5,9 @@ import { Mark } from './ui/Mark'
 const PAGES = {
   '': { title: 'Parivault', Page: lazy(() => import('./landing/LandingPage')) },
   '#demo': { title: 'Parivault, try a run without a wallet', Page: lazy(() => import('./demo/DemoPage')) },
+  '#challenge': { title: 'Parivault, the bank run challenge', Page: lazy(() => import('./challenge/ChallengePage')) },
+  '#lab': { title: 'Parivault, the bank run lab', Page: lazy(() => import('./lab/LabPage')) },
+  '#privacy': { title: 'Parivault, who can see what', Page: lazy(() => import('./privacy/PrivacyPage')) },
   '#proof': { title: 'Parivault, check the fund yourself', Page: lazy(() => import('./proof/ProofPage')) },
   '#fund': { title: 'Parivault, the live fund', Page: lazy(() => import('./Live')) },
 }

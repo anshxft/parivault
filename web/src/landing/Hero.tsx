@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { DOCS } from '../addresses'
 import { cn } from '../lib/utils'
 import { CENTER, COLUMNS, mosaic } from '../mosaic/pattern'
 import { Tile } from '../mosaic/Tile'
@@ -8,6 +9,11 @@ import { RoundStatus } from './RoundStatus'
 
 const SECRETS = ['withdrawal', 'deposit', 'balance']
 const SECRET_MS = 2600
+const MORE = [
+  { href: '#demo', label: 'Try the demo' },
+  { href: '#proof', label: 'Check it on the chain' },
+  { href: DOCS, label: 'Read the documents' },
+]
 const TILES = mosaic()
 const TURN_MS = 600
 const OPENING_TURNS = 7
@@ -36,9 +42,16 @@ export function Hero() {
             Parivault is a fund with encrypted amounts. If cash runs short, everyone who leaves is paid the same share.
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1">
-            <PillLink href="#demo">Try a run</PillLink>
+            <PillLink href="#challenge">Take the bank run challenge</PillLink>
             <RoundStatus />
           </div>
+          <ul className="mt-2 flex flex-wrap gap-x-5 font-medium">
+            {MORE.map(({ href, label }) => (
+              <li key={href}>
+                <a href={href} className="inline-flex min-h-11 items-center underline underline-offset-4">{label}</a>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
       <Mosaic />

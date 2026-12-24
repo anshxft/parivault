@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { IS_DEPLOYED } from '../addresses'
+import { DOCS, IS_DEPLOYED } from '../addresses'
 import { PillLink } from './PillLink'
 
 const LINK = 'inline-flex min-h-10 items-center underline-offset-4 hover:underline'
@@ -32,9 +32,15 @@ export function SiteFooter({ before, onDemo = false }: { before?: ReactNode; onD
           <div className="mt-2 rounded-[1.75rem] bg-page px-6 text-ink py-5 sm:px-8">
             <ul className="flex flex-wrap gap-x-6 font-medium">
               <li><a className={LINK} href="#fund">Live fund</a></li>
+              <li><a className={LINK} href="#demo">Demo</a></li>
+              <li><a className={LINK} href="#challenge">Bank run challenge</a></li>
+              <li><a className={LINK} href="#lab">Bank run lab</a></li>
+              <li><a className={LINK} href="#privacy">Who sees what</a></li>
               <li><a className={LINK} href="#how">How it works</a></li>
+              <li><a className={LINK} href="#questions">Questions</a></li>
               <li><a className={LINK} href="#security">What we broke and fixed</a></li>
               {IS_DEPLOYED && <li><a className={LINK} href="#proof">Check it yourself</a></li>}
+              <li><a className={LINK} href={DOCS}>Documents</a></li>
               <li><a className={LINK} href="https://docs.zama.org/protocol">Zama's encryption</a></li>
               <li><a className={LINK} href="/licences.txt">Licences</a></li>
             </ul>

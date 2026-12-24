@@ -57,6 +57,25 @@ contract PrivacyTest is Base {
         fund.disclose(0);
     }
 
+    function test_onlyTheHolderReadsTheRequestAndThePayout() public {
+        _threeRedeem();
+        euint64 paid = fund.holderOf(alice.addr).lastFill;
+        assertEq(euint64.unwrap(paid), 0);
+        fund.settle(alice.addr);
+        paid = fund.holderOf(alice.addr).lastFill;
+        assertEq(this.decryptAs(paid, alice.key), 10 * USD);
+        _move(alice.addr, 0, 7 * USD);
+        euint64 requested = fund.holderOf(alice.addr).requested;
+        assertEq(this.decryptAs(requested, alice.key), 7 * USD);
+        uint256[2] memory others = [bob.key, manager.key];
+        for (uint256 i = 0; i < 2; i++) {
+            _assertHidden(paid, others[i]);
+            _assertHidden(requested, others[i]);
+        }
+        _assertHiddenOpen(paid);
+        _assertHiddenOpen(requested);
+    }
+
     function test_nobodyReadsTheRatio() public {
         _threeRedeem();
         _assertHidden(fund.epochOf(0).fillRatio, manager.key);

@@ -46,7 +46,9 @@ contract InvariantsTest is Base {
 
     function doRun(uint256 from) public {
         if (_over()) return;
-        for (uint256 i = 0; i < 3; i++) _move(who[(from % PEOPLE + i) % PEOPLE], 0, type(uint64).max);
+        for (uint256 i = 0; i < 3; i++) {
+            _move(who[(from % PEOPLE + i) % PEOPLE], 0, type(uint64).max);
+        }
     }
 
     function doSeal() public {
@@ -134,15 +136,23 @@ contract InvariantsTest is Base {
         uint256 id = _announce(45_000 * USD);
         _seal();
         fund.startTranche(id);
-        for (uint256 i = 0; i < PEOPLE; i++) _move(who[i], 0, type(uint64).max);
+        for (uint256 i = 0; i < PEOPLE; i++) {
+            _move(who[i], 0, type(uint64).max);
+        }
         _seal();
         uint256 start = vm.snapshotState();
-        for (uint256 i = 0; i < PEOPLE; i++) fund.settle(who[i]);
+        for (uint256 i = 0; i < PEOPLE; i++) {
+            fund.settle(who[i]);
+        }
         uint64[] memory first = _everything();
         vm.revertToState(start);
-        for (uint256 i = PEOPLE; i > 0; i--) fund.settle(who[i - 1]);
+        for (uint256 i = PEOPLE; i > 0; i--) {
+            fund.settle(who[i - 1]);
+        }
         uint64[] memory second = _everything();
-        for (uint256 i = 0; i < first.length; i++) assertEq(first[i], second[i]);
+        for (uint256 i = 0; i < first.length; i++) {
+            assertEq(first[i], second[i]);
+        }
     }
 
     /// Nor must the order in which they ask.
@@ -151,16 +161,26 @@ contract InvariantsTest is Base {
         _seal();
         fund.startTranche(id);
         uint256 start = vm.snapshotState();
-        for (uint256 i = 0; i < PEOPLE; i++) _move(who[i], 0, type(uint64).max);
+        for (uint256 i = 0; i < PEOPLE; i++) {
+            _move(who[i], 0, type(uint64).max);
+        }
         _seal();
-        for (uint256 i = 0; i < PEOPLE; i++) fund.settle(who[i]);
+        for (uint256 i = 0; i < PEOPLE; i++) {
+            fund.settle(who[i]);
+        }
         uint64[] memory first = _everything();
         vm.revertToState(start);
-        for (uint256 i = PEOPLE; i > 0; i--) _move(who[i - 1], 0, type(uint64).max);
+        for (uint256 i = PEOPLE; i > 0; i--) {
+            _move(who[i - 1], 0, type(uint64).max);
+        }
         _seal();
-        for (uint256 i = 0; i < PEOPLE; i++) fund.settle(who[i]);
+        for (uint256 i = 0; i < PEOPLE; i++) {
+            fund.settle(who[i]);
+        }
         uint64[] memory second = _everything();
-        for (uint256 i = 0; i < first.length; i++) assertEq(first[i], second[i]);
+        for (uint256 i = 0; i < first.length; i++) {
+            assertEq(first[i], second[i]);
+        }
     }
 
     function _everything() private returns (uint64[] memory all) {

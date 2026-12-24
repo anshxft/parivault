@@ -31,28 +31,63 @@ contract ScenariosTest is Base {
         }
     }
 
-    function test_A_normalLiquidity() public { _play(0); }
-    function test_B_moderateShortage() public { _play(1); }
-    function test_C_severeShortage() public { _play(2); }
-    function test_D_largeInvestorLeaves() public { _play(3); }
-    function test_E_tooFewToShowATotal() public { _play(4); }
-    function test_F_onlyBlankMoves() public { _play(5); }
-    function test_G_shortageThenFullRecovery() public { _play(6); }
-    function test_H_nobodyWithdraws() public { _play(7); }
-    function test_I_shortageAfterShortage() public { _play(8); }
-    function test_J_collectedThreeRoundsLate() public { _play(9); }
+    function test_A_normalLiquidity() public {
+        _play(0);
+    }
+
+    function test_B_moderateShortage() public {
+        _play(1);
+    }
+
+    function test_C_severeShortage() public {
+        _play(2);
+    }
+
+    function test_D_largeInvestorLeaves() public {
+        _play(3);
+    }
+
+    function test_E_tooFewToShowATotal() public {
+        _play(4);
+    }
+
+    function test_F_onlyBlankMoves() public {
+        _play(5);
+    }
+
+    function test_G_shortageThenFullRecovery() public {
+        _play(6);
+    }
+
+    function test_H_nobodyWithdraws() public {
+        _play(7);
+    }
+
+    function test_I_shortageAfterShortage() public {
+        _play(8);
+    }
+
+    function test_J_collectedThreeRoundsLate() public {
+        _play(9);
+    }
 
     function _play(uint256 story) private {
         string memory at = string.concat(".stories[", vm.toString(story), "]");
         uint256[] memory deposits = json.readUintArray(string.concat(at, ".deposits"));
-        for (uint256 i = 0; i < 6; i++) if (deposits[i] > 0) _move(who[i], uint64(deposits[i]) * USD, 0);
+        for (uint256 i = 0; i < 6; i++) {
+            if (deposits[i] > 0) _move(who[i], uint64(deposits[i]) * USD, 0);
+        }
         uint256 count;
-        for (; json.keyExists(_key(at, count, "")); count++) _step(_key(at, count, ""), uint64(count));
+        for (; json.keyExists(_key(at, count, "")); count++) {
+            _step(_key(at, count, ""), uint64(count));
+        }
         assertGe(count, 3);
     }
 
     function _step(string memory at, uint64 round) private {
-        for (uint256 i = 0; i < pending.length; i++) fund.startTranche(pending[i]);
+        for (uint256 i = 0; i < pending.length; i++) {
+            fund.startTranche(pending[i]);
+        }
         delete pending;
         uint256[] memory list = json.readUintArray(string.concat(at, ".returns"));
         for (uint256 i = 0; i < list.length; i++) {
@@ -60,11 +95,17 @@ contract ScenariosTest is Base {
             fund.returnTranche(tranches[list[i]]);
         }
         list = json.readUintArray(string.concat(at, ".collectFirst"));
-        for (uint256 i = 0; i < list.length; i++) fund.settle(who[list[i]]);
+        for (uint256 i = 0; i < list.length; i++) {
+            fund.settle(who[list[i]]);
+        }
         list = json.readUintArray(string.concat(at, ".asks"));
-        for (uint256 i = 0; i < list.length; i++) if (list[i] > 0) _move(who[i], 0, uint64(list[i]) * USD);
+        for (uint256 i = 0; i < list.length; i++) {
+            if (list[i] > 0) _move(who[i], 0, uint64(list[i]) * USD);
+        }
         list = json.readUintArray(string.concat(at, ".blanks"));
-        for (uint256 i = 0; i < list.length; i++) _move(who[list[i]], 0, 0);
+        for (uint256 i = 0; i < list.length; i++) {
+            _move(who[list[i]], 0, 0);
+        }
         uint64 lock = uint64(json.readUint(string.concat(at, ".lock")));
         if (lock > 0) {
             uint256 id = _announce(lock * USD);
@@ -85,7 +126,9 @@ contract ScenariosTest is Base {
             return;
         }
         uint256[] memory list = json.readUintArray(string.concat(at, ".collect"));
-        for (uint256 i = 0; i < list.length; i++) fund.settle(who[list[i]]);
+        for (uint256 i = 0; i < list.length; i++) {
+            fund.settle(who[list[i]]);
+        }
     }
 
     function _compare(string memory at, uint64 round) private {
@@ -102,7 +145,9 @@ contract ScenariosTest is Base {
         uint256[] memory positions = json.readUintArray(string.concat(at, ".positions"));
         uint256[] memory received = json.readUintArray(string.concat(at, ".received"));
         for (uint256 i = 0; i < 6; i++) {
-            if (euint64.unwrap(fund.holderOf(who[i]).position) != 0) assertEq(_position(who[i]), positions[i], "position");
+            if (euint64.unwrap(fund.holderOf(who[i]).position) != 0) {
+                assertEq(_position(who[i]), positions[i], "position");
+            }
             assertEq(_wallet(who[i]) + _deposited(at, i), START + received[i], "received");
         }
     }
@@ -112,7 +157,9 @@ contract ScenariosTest is Base {
         uint256 end;
         while (full[end] != "]") end++;
         bytes memory story = new bytes(end + 1);
-        for (uint256 k = 0; k <= end; k++) story[k] = full[k];
+        for (uint256 k = 0; k <= end; k++) {
+            story[k] = full[k];
+        }
         return json.readUintArray(string.concat(string(story), ".deposits"))[i] * USD;
     }
 

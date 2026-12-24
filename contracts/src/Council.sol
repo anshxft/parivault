@@ -107,6 +107,8 @@ contract Council is ZamaBscConfig {
     }
 
     function _allowMembers(euint64 value) private {
-        for (uint256 i = 0; i < SIZE; i++) FHE.allow(value, _members[i]);
+        for (uint256 i = 0; i < SIZE; i++) {
+            FHE.allow(value, _members[i]);
+        }
     }
 }

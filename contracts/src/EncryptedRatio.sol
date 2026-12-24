@@ -54,15 +54,18 @@ library EncryptedRatio {
         steps[1] = _shifted(denominator, low + 1);
         steps[2] = FHE.add(steps[0], steps[1]);
         ebool[3] memory fits;
-        for (uint8 i = 0; i < 3; i++) fits[i] = FHE.ge(remainder, steps[i]);
+        for (uint8 i = 0; i < 3; i++) {
+            fits[i] = FHE.ge(remainder, steps[i]);
+        }
 
         ratio = FHE.select(fits[1], FHE.or(ratio, uint16(2) << low), ratio);
         ratio = FHE.select(FHE.select(fits[1], fits[2], fits[0]), FHE.or(ratio, uint16(1) << low), ratio);
         if (low == 0) return (ratio, remainder); // nothing divides what is left after the last bit
-        for (uint8 i = 0; i < 3; i++) steps[i] = FHE.sub(remainder, steps[i]);
-        remainder = FHE.select(
-            fits[1], FHE.select(fits[2], steps[2], steps[1]), FHE.select(fits[0], steps[0], remainder)
-        );
+        for (uint8 i = 0; i < 3; i++) {
+            steps[i] = FHE.sub(remainder, steps[i]);
+        }
+        remainder =
+            FHE.select(fits[1], FHE.select(fits[2], steps[2], steps[1]), FHE.select(fits[0], steps[0], remainder));
         return (ratio, remainder);
     }
 

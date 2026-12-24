@@ -9,7 +9,7 @@
     "dev:fork": "vite --mode fork",
     "build": "node scripts/licences.mjs && tsc -b && vite build",
     "lint": "oxlint",
-    "test": "node --test test/round.test.ts",
+    "test": "node --test test/round.test.ts test/sim.test.ts test/challenge.test.ts test/rules.test.ts",
     "vectors": "node scripts/vectors.mjs",
     "preview": "vite preview",
     "abi": "node scripts/abi.mjs"
