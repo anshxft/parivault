@@ -1,7 +1,7 @@
 import { createServer, type Server } from 'node:http'
 import type { Result } from './send.ts'
 
-export type Look = { at: number; round: number; crowd: number; due: number; failures: number; roundsOfGas?: number }
+export type Look = { at: number; round: number; crowd: number; due: number; failures: number; roundsOfGas?: number; nextJobIn?: number }
 
 /** What the keeper last managed to do. Healthy means a complete look at the fund, without failures, not long ago. */
 export class Health {
@@ -51,6 +51,7 @@ export class Health {
       round: this.last && this.last.round + 1,
       walletsThisRound: this.last?.crowd,
       jobsDue: this.last?.due,
+      nextJobInSeconds: this.last?.nextJobIn === undefined ? undefined : Math.max(0, Math.round(this.last.nextJobIn - quietFor / 1000)),
       roundsOfGasLeft: this.last?.roundsOfGas,
     }
   }
@@ -72,7 +73,8 @@ export class Health {
   }
 }
 
-/** GET /health answers 200 while the keeper is well and 503 when somebody should look at it. GET /metrics has the counters. */
+/** GET /health answers 200 while the keeper is well and 503 when somebody should look at it. GET /metrics has the counters.
+ *  Nothing in the report is private, so any website may read it. */
 export function serveHealth(health: Health, host: string, port: number): Promise<Server> {
   const server = createServer((request, response) => {
     if (request.method === 'GET' && request.url === '/metrics') {
@@ -81,7 +83,7 @@ export function serveHealth(health: Health, host: string, port: number): Promise
     }
     if (request.method !== 'GET' || request.url !== '/health') { response.writeHead(404).end(); return }
     const report = health.report()
-    response.writeHead(report.ok ? 200 : 503, { 'content-type': 'application/json', 'cache-control': 'no-store' })
+    response.writeHead(report.ok ? 200 : 503, { 'content-type': 'application/json', 'cache-control': 'no-store', 'access-control-allow-origin': '*' })
     response.end(JSON.stringify(report))
   })
   return new Promise((resolve, reject) => {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { plan, type Policy, type Snapshot } from '../src/plan.ts'
+import { nextJobIn, plan, type Policy, type Snapshot } from '../src/plan.ts'
 
 const POLICY: Policy = { payHolders: false }
 const HOLDER = '0x0000000000000000000000000000000000000001'
@@ -69,4 +69,13 @@ test('opens totals only after the delay and only for a big enough crowd', () => 
 test('pays holders only when asked to', () => {
   assert.deepEqual(jobs({ crowd: 0, unpaid: [HOLDER] }), [])
   assert.deepEqual(jobs({ crowd: 0, unpaid: [HOLDER] }, { ...POLICY, payHolders: true }), [{ do: 'payHolder', holder: HOLDER }])
+})
+test('knows how long it is until something else becomes due', () => {
+  const next = (changes: Partial<Snapshot>) => nextJobIn(state(changes))
+  assert.equal(next({ closesAt: 1100 }), 100)
+  assert.equal(next({ closesAt: 1100, crowd: 0 }), undefined, 'an empty round is left alone')
+  assert.equal(next({ closesAt: 1100, crowd: 0, locks: [{ id: 0, announcedIn: 2, unlocksAt: 0, returned: false }] }), 100, 'unless a lock waits')
+  assert.equal(next({}), undefined, 'what is due already is not counted')
+  assert.equal(next({ locks: [{ id: 0, announcedIn: 0, unlocksAt: 1030, returned: false }], closesAt: 1100 }), 30)
+  assert.equal(next({ closedRounds: [{ id: 0, closedAt: 950, crowd: 3, disclosed: false }, { id: 1, closedAt: 901, crowd: 2, disclosed: false }] }), 50)
 })

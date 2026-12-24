@@ -1,9 +1,11 @@
-import { createPublicClient, createWalletClient, defineChain, fallback, http, type Account, type Address } from 'viem'
+import { createPublicClient, createWalletClient, defineChain, fallback, http, isAddressEqual, type Account, type Address } from 'viem'
 import { bscTestnet } from 'viem/chains'
 // The website's copy, generated from the compiled contract by `npm run abi`.
-import { fundAbi } from '../../web/src/fund/abi.ts'
-import { describe, type Job, type Snapshot } from './plan.ts'
-import { gasPriceNow, LOCAL_CHAIN, send, type Client, type Result } from './send.ts'
+import { councilAbi, fundAbi } from '../../web/src/fund/abi.ts'
+import { bestEndpoints, tooOld } from './endpoints.ts'
+import { rememberWhenOver } from './history.ts'
+import { describe, NOTICE, type Job, type Snapshot } from './plan.ts'
+import { gasPriceNow, send, type Client, type Result } from './send.ts'
 
 /** The public endpoint refuses wider log queries: some of its servers stop at 10,000 blocks, others at 50,000. */
 const LOG_RANGE = 9_500n
@@ -19,14 +21,17 @@ const CLOSING_GAS = 5_000_000n
  * Each is asked for its chain, so that a wrong one in the list cannot be used by accident later.
  */
 export async function openChain(rpcs: string[]) {
-  const answers = await Promise.allSettled(rpcs.map((url) => createPublicClient({ transport: http(url, { retryCount: 1 }) }).getChainId()))
-  const ids = [...new Set(answers.flatMap((answer) => (answer.status === 'fulfilled' ? [answer.value] : [])))]
-  if (ids.length === 0) throw (answers[0] as PromiseRejectedResult).reason
-  if (ids.length > 1) throw new Error('The endpoints are for different chains.')
-  const id = ids[0]!
-  if (id !== bscTestnet.id && id !== LOCAL_CHAIN) throw new Error(`Chain ${id} is not BNB testnet.`)
-  const known = rpcs.filter((_, i) => answers[i]!.status === 'fulfilled')
-  const transport = fallback(known.map((url) => http(url, { batch: true, retryCount: 3 })))
+  const endpoints = await Promise.all(rpcs.map(async (url) => {
+    const asked = createPublicClient({ transport: http(url, { retryCount: 1 }) })
+    try {
+      const [id, block] = await Promise.all([asked.getChainId(), asked.getBlock()])
+      return { url, id, blockAt: Number(block.timestamp) }
+    } catch {
+      return { url } // It does not answer now. `bestEndpoints` says so if none does.
+    }
+  }))
+  const { id, urls } = bestEndpoints(endpoints, Date.now() / 1000)
+  const transport = fallback(urls.map((url) => http(url, { batch: true, retryCount: 3 })))
   const chain = id === bscTestnet.id ? bscTestnet : defineChain({ ...bscTestnet, id, name: 'Local' })
   const client: Client = createPublicClient({ chain, transport })
   const walletFor = (account: Account) => createWalletClient({ chain, transport, account })
@@ -42,6 +47,15 @@ export async function connect(rpcs: string[], address: Address, account?: Accoun
 
   const seen = new Set<Address>()
   let readFrom: bigint | undefined
+  // Without the memory every look would read the whole history, which only grows.
+  const roundAt = rememberWhenOver(async (id): Promise<Snapshot['closedRounds'][number]> => {
+    const e = await client.readContract({ ...fund, functionName: 'epochOf', args: [BigInt(id)] })
+    return { id, closedAt: Number(e.sealedAt), crowd: e.crowd, disclosed: e.disclosed }
+  }, (round, { minCrowd }: { minCrowd: number }) => round.disclosed || round.crowd < minCrowd)
+  const lockAt = rememberWhenOver(async (id): Promise<Snapshot['locks'][number]> => {
+    const t = await client.readContract({ ...fund, functionName: 'trancheOf', args: [BigInt(id)] })
+    return { id, announcedIn: Number(t.announcedIn), unlocksAt: Number(t.unlocksAt), returned: t.returned }
+  }, (lock, { round }: { round: number }) => lock.returned || (lock.unlocksAt === 0 && lock.announcedIn + NOTICE < round))
 
   async function snapshot(withHolders: boolean, fromBlock: bigint): Promise<Snapshot> {
     const [block, epoch, startedAt, length, crowd, minCrowd, delay, lockCount] = await Promise.all([
@@ -54,9 +68,10 @@ export async function connect(rpcs: string[], address: Address, account?: Accoun
       read<bigint>('disclosureDelay'),
       read<bigint>('trancheCount'),
     ])
-    const [epochs, locks, unpaid] = await Promise.all([
-      Promise.all(upTo(epoch).map((id) => client.readContract({ ...fund, functionName: 'epochOf', args: [id] }))),
-      Promise.all(upTo(lockCount).map((id) => client.readContract({ ...fund, functionName: 'trancheOf', args: [id] }))),
+    if (tooOld(client.chain.id, Number(block.timestamp), Date.now() / 1000)) throw new Error('The endpoint is stuck on an old block.')
+    const [closedRounds, locks, unpaid] = await Promise.all([
+      Promise.all(upTo(epoch).map((id) => roundAt(id, { minCrowd }))),
+      Promise.all(upTo(lockCount).map((id) => lockAt(id, { round: Number(epoch) }))),
       withHolders ? waitingHolders(epoch, fromBlock, block.number) : [],
     ])
     return {
@@ -67,8 +82,8 @@ export async function connect(rpcs: string[], address: Address, account?: Accoun
       crowd,
       minCrowd,
       disclosureDelay: Number(delay),
-      closedRounds: epochs.map((e, id) => ({ id, closedAt: Number(e.sealedAt), crowd: e.crowd, disclosed: e.disclosed })),
-      locks: locks.map((t, id) => ({ id, announcedIn: Number(t.announcedIn), unlocksAt: Number(t.unlocksAt), returned: t.returned })),
+      closedRounds,
+      locks,
       unpaid,
     }
   }
@@ -105,10 +120,20 @@ export async function connect(rpcs: string[], address: Address, account?: Accoun
     return Number(balance / (CLOSING_GAS * price))
   }
 
-  return { snapshot, run, roundsOfGas }
+  /** The keeper needs no rights. A council key on a server that is always on would be a risk for nothing. */
+  async function isOnCouncil(): Promise<boolean> {
+    if (!wallet) return false
+    const me = wallet.account.address
+    const manager = await client.readContract({ ...fund, functionName: 'manager' })
+    if (isAddressEqual(manager, me)) return true
+    if (!await client.getCode({ address: manager })) return false
+    return client.readContract({ address: manager, abi: councilAbi, functionName: 'isMember', args: [me] })
+  }
+
+  return { snapshot, run, roundsOfGas, isOnCouncil }
 }
 
-export type Fund = Awaited<ReturnType<typeof connect>>
+export type Fund = Pick<Awaited<ReturnType<typeof connect>>, 'snapshot' | 'run' | 'roundsOfGas'>
 
 function callFor(job: Job) {
   switch (job.do) {
@@ -120,4 +145,4 @@ function callFor(job: Job) {
   }
 }
 
-const upTo = (count: bigint) => Array.from({ length: Number(count) }, (_, i) => BigInt(i))
+const upTo = (count: bigint) => Array.from({ length: Number(count) }, (_, i) => i)

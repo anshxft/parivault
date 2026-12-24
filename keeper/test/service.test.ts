@@ -4,7 +4,7 @@ import type { Fund } from '../src/fund.ts'
 import { Health } from '../src/health.ts'
 import type { Job, Snapshot } from '../src/plan.ts'
 import { NotEnoughGas, type Result } from '../src/send.ts'
-import { retryAfter, tendOnce, watch } from '../src/service.ts'
+import { retryAfter, tendFor, tendOnce, watch } from '../src/service.ts'
 
 const DUTY = { send: true, payHolders: false, fromBlock: 0n }
 const QUIET: Snapshot = { now: 1000, round: 2, closesAt: 2000, roundLength: 300, crowd: 0, minCrowd: 3, disclosureDelay: 100, closedRounds: [], locks: [], unpaid: [] }
@@ -79,4 +79,40 @@ test('an empty wallet is a problem worth waking somebody for', async () => {
   const health = new Health(1e9)
   health.looked(await tendOnce(fake([QUIET], undefined, 0).fund, DUTY, 1))
   assert.match(health.report().problem!, /gas/)
+})
+test('a scheduled run stays for a round that ends soon, and not for one that ends late', async () => {
+  const soon = { ...OVER, closesAt: 1240 }
+  const short = recordPauses()
+  const { fund, jobs } = fake([soon, OVER, QUIET])
+  await tendFor(fund, DUTY, 1, 480_000, short.pause)
+  assert.deepEqual(short.pauses, [243_000])
+  assert.deepEqual(jobs, [{ do: 'closeRound', round: 2 }])
+  const long = recordPauses()
+  await tendFor(fake([{ ...soon, closesAt: 9000 }]).fund, DUTY, 1, 480_000, long.pause)
+  assert.deepEqual(long.pauses, [])
+  await tendFor(fake([soon]).fund, { ...DUTY, send: false }, 1, 480_000, long.pause)
+  assert.deepEqual(long.pauses, [], 'one that only looks has nothing to wait for')
+})
+test('a scheduled run ends in time even if there is always something next', async () => {
+  let spent = 0
+  const pause = async (ms: number) => { spent += ms }
+  await tendFor(fake([{ ...OVER, closesAt: 1100 }]).fund, DUTY, 1, 480_000, pause)
+  assert.ok(spent > 0 && spent <= 480_000)
+})
+test('after three failures in a row it connects again and carries on', async () => {
+  const stop = new AbortController()
+  const health = new Health(1e9)
+  const renewed = fake([QUIET])
+  let renewals = 0
+  let pauses = 0
+  await watch(fake([new Error('stuck')]).fund, DUTY, health, stop.signal, async () => { if (++pauses === 4) stop.abort() }, async () => { renewals++; return renewed.fund })
+  assert.equal(renewals, 1)
+  assert.match(health.metrics(), /result="complete"\} 1\n/)
+})
+test('a connection that cannot be renewed is a failure like any other', async () => {
+  const stop = new AbortController()
+  const health = new Health(1e9)
+  let pauses = 0
+  await watch(fake([new Error('down')]).fund, DUTY, health, stop.signal, async () => { if (++pauses === 5) stop.abort() }, async () => { throw new Error('still down') })
+  assert.match(health.metrics(), /result="missed"\} 5\n/)
 })

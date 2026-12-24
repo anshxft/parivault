@@ -2,7 +2,7 @@ import { privateKeyToAccount } from 'viem/accounts'
 import { connect } from './fund.ts'
 import { Health, serveHealth } from './health.ts'
 import { HELP, readOptions } from './options.ts'
-import { tendOnce, watch } from './service.ts'
+import { tendFor, watch } from './service.ts'
 import { logAsJson, reason, say, unlock } from './terminal.ts'
 
 /** Long enough for three missed looks. A single slow answer from the endpoint is not a reason to wake anybody. */
@@ -15,10 +15,12 @@ async function main() {
   if (options.jsonLog) logAsJson()
   const account = options.send ? privateKeyToAccount(await unlock(options.account!, options.passwordFile)) : undefined
   if (account) say(`Wallet ${account.address}`)
-  const fund = await connect(options.rpcs, options.fund, account)
+  const open = () => connect(options.rpcs, options.fund, account)
+  const fund = await open()
+  if (await fund.isOnCouncil()) say('This wallet is on the council. The keeper needs no rights: give it a wallet of its own.', {}, 'error')
 
   if (!options.watch) {
-    if ((await tendOnce(fund, options, TRIES)).failures > 0) process.exitCode = 1
+    if ((await tendFor(fund, options, TRIES, options.waitMinutes * 60_000)).failures > 0) process.exitCode = 1
     return
   }
   const stop = new AbortController()
@@ -28,7 +30,7 @@ async function main() {
   const health = new Health(STALE_AFTER_MS)
   const server = options.health && await serveHealth(health, options.health.host, options.health.port)
   if (options.health) say(`Health check on http://${options.health.host}:${options.health.port}/health, counters on /metrics`)
-  await watch(fund, options, health, stop.signal)
+  await watch(fund, options, health, stop.signal, undefined, open)
   server?.closeAllConnections()
   server?.close()
   say('Stopped.')

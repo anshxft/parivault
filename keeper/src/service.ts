@@ -1,7 +1,7 @@
 import { setTimeout as sleep } from 'node:timers/promises'
 import type { Fund } from './fund.ts'
 import type { Health, Look } from './health.ts'
-import { describe, plan, type Policy } from './plan.ts'
+import { describe, nextJobIn, plan, type Policy } from './plan.ts'
 import { NotEnoughGas } from './send.ts'
 import { reason, say } from './terminal.ts'
 
@@ -9,6 +9,10 @@ const LOOK_AGAIN_MS = 60_000
 const FIRST_RETRY_MS = 5_000
 const LONGEST_RETRY_MS = 5 * 60_000
 const LOW_ON_GAS = 3
+/** Failures in a row before the endpoints are chosen again. */
+const RENEW_AFTER = 3
+/** Endpoints run a little behind each other, so a job is tried just after its time. */
+const AFTER_ITS_TIME_SECONDS = 3
 
 export type Duty = Policy & { send: boolean; fromBlock: bigint }
 type Pause = (ms: number, stop: AbortSignal) => Promise<void>
@@ -42,7 +46,7 @@ export async function tend(fund: Fund, duty: Duty, stop?: AbortSignal, health?: 
   }
   const roundsOfGas = duty.send ? await fund.roundsOfGas() : undefined
   if (roundsOfGas !== undefined && roundsOfGas < LOW_ON_GAS) say(`The wallet can pay for ${roundsOfGas} more rounds. Send it some test BNB.`, { roundsOfGas }, 'error')
-  return { round: state.round, crowd: state.crowd, due: duty.send ? 0 : jobs.length, failures, roundsOfGas }
+  return { round: state.round, crowd: state.crowd, due: duty.send ? 0 : jobs.length, failures, roundsOfGas, nextJobIn: nextJobIn(state) }
 }
 
 /** Twice as long after each failure in a row, up to five minutes. */
@@ -61,11 +65,34 @@ export async function tendOnce(fund: Fund, duty: Duty, tries: number, pause: Pau
   }
 }
 
-/** Goes on until told to stop: a hosted keeper that quits is only noticed when a round stays open. /health says what is wrong. */
-export async function watch(fund: Fund, duty: Duty, health: Health, stop: AbortSignal, pause: Pause = nap): Promise<void> {
+/**
+ * The same, but it stays up to `stayMs` for a job whose time is about to come. A scheduler that comes by every ten minutes,
+ * and often late, would otherwise leave a round open that ended a minute after it left.
+ */
+export async function tendFor(fund: Fund, duty: Duty, tries: number, stayMs: number, pause: Pause = nap): Promise<{ failures: number }> {
+  let left = stayMs
+  let failures = 0
+  while (true) {
+    const look = await tendOnce(fund, duty, tries, pause)
+    failures += look.failures
+    if (!duty.send || look.nextJobIn === undefined) return { failures }
+    const ms = (look.nextJobIn + AFTER_ITS_TIME_SECONDS) * 1000
+    if (ms > left) return { failures }
+    say(`The next job is due in ${look.nextJobIn} seconds. Staying for it.`)
+    await pause(ms, new AbortController().signal)
+    left -= ms
+  }
+}
+
+/**
+ * Goes on until told to stop: a hosted keeper that quits is only noticed when a round stays open. /health says what is wrong.
+ * `renew` connects again, so that an endpoint that is back, or another that is not stuck, gets its turn.
+ */
+export async function watch(fund: Fund, duty: Duty, health: Health, stop: AbortSignal, pause: Pause = nap, renew?: () => Promise<Fund>): Promise<void> {
   let failed = 0
   while (!stop.aborted) {
     try {
+      if (renew && failed > 0 && failed % RENEW_AFTER === 0) fund = await renew()
       const look = await tend(fund, duty, stop, health)
       if (stop.aborted) return
       health.looked(look)

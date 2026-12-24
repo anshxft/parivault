@@ -47,17 +47,11 @@ export function plan(state: Snapshot, policy: Policy): Job[] {
     .filter((lock) => lock.unlocksAt > 0 && !lock.returned && now >= lock.unlocksAt)
     .map((lock): Job => ({ do: 'returnLock', id: lock.id }))
 
-  const inTime = ({ announcedIn }: { announcedIn: number }) => {
-    const closed = state.closedRounds.find((r) => r.id === announcedIn)
-    return closed === undefined || now < closed.closedAt + LAPSES_AFTER * state.roundLength
-  }
-  const announced = state.locks.filter((lock) => lock.unlocksAt === 0 && inTime(lock))
+  const announced = stillGood(state)
   // Also before closing: a lock can start only two rounds after its announcement.
   const starts = announced.filter((lock) => lock.announcedIn + NOTICE === state.round).map((lock): Job => ({ do: 'startLock', id: lock.id }))
 
-  const lockWaits = announced.some((lock) => lock.announcedIn + NOTICE > state.round)
-  const closing = now >= state.closesAt && (state.crowd > 0 || lockWaits)
-  const close: Job[] = closing ? [{ do: 'closeRound', round: state.round }] : []
+  const close: Job[] = wantsClosing(state) && now >= state.closesAt ? [{ do: 'closeRound', round: state.round }] : []
 
   const payouts = policy.payHolders ? state.unpaid.map((holder): Job => ({ do: 'payHolder', holder })) : []
 
@@ -66,6 +60,28 @@ export function plan(state: Snapshot, policy: Policy): Job[] {
     .map((r): Job => ({ do: 'openTotals', round: r.id }))
 
   return [...locks, ...starts, ...close, ...payouts, ...totals]
+}
+
+/** Announced locks that have not started and have not lapsed. */
+function stillGood({ locks, closedRounds, now, roundLength }: Snapshot) {
+  return locks.filter(({ unlocksAt, announcedIn }) => {
+    if (unlocksAt !== 0) return false
+    const closed = closedRounds.find((r) => r.id === announcedIn)
+    return closed === undefined || now < closed.closedAt + LAPSES_AFTER * roundLength
+  })
+}
+
+/** Somebody moved in the open round, or a lock waits for it to end. */
+const wantsClosing = (state: Snapshot) => state.crowd > 0 || stillGood(state).some((lock) => lock.announcedIn + NOTICE > state.round)
+
+/** Seconds until the clock alone makes something else due. Undefined when nothing is on its way. */
+export function nextJobIn(state: Snapshot): number | undefined {
+  const times = [
+    ...(wantsClosing(state) ? [state.closesAt] : []),
+    ...state.locks.filter((lock) => lock.unlocksAt > 0 && !lock.returned).map((lock) => lock.unlocksAt),
+    ...state.closedRounds.filter((r) => !r.disclosed && r.crowd >= state.minCrowd).map((r) => r.closedAt + state.disclosureDelay),
+  ].filter((time) => time > state.now)
+  return times.length > 0 ? Math.min(...times) - state.now : undefined
 }
 
 export function describe(job: Job): string {

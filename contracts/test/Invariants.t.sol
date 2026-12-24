@@ -137,6 +137,29 @@ contract InvariantsTest is Base {
         assertLe(inCash + setAside, held, "cash and locks exceed the tokens");
     }
 
+    /// However the calls above went, once the locks are back everybody gets out in one round, in full and without waiting.
+    function afterInvariant() public {
+        vm.warp(block.timestamp + 10 * TERM);
+        for (uint256 id = 0; id < fund.trancheCount(); id++) {
+            Parivault.Tranche memory t = fund.trancheOf(id);
+            if (t.unlocksAt != 0 && !t.returned) fund.returnTranche(id);
+        }
+        if (_over()) fund.seal();
+        for (uint256 i = 0; i < PEOPLE; i++) {
+            _move(who[i], 0, type(uint64).max);
+        }
+        _seal();
+        uint256 last = fund.currentEpoch() - 1;
+        assertEq(plaintextOf(fund.epochOf(uint64(last)).fillRatio), 4096, "somebody has to wait");
+        for (uint256 i = 0; i < PEOPLE; i++) {
+            uint64 request = plaintextOf(fund.holderOf(who[i]).requested);
+            uint64 before = _wallet(who[i]);
+            fund.settle(who[i]);
+            assertEq(_wallet(who[i]) - before, request, "not paid in full");
+        }
+        invariant_theBooksBalance();
+    }
+
     /// The order in which people collect must not change what anybody gets.
     function test_collectingOrderDoesNotMatter() public {
         _lock(45_000 * USD);

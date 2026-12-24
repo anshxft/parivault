@@ -1,4 +1,4 @@
-# The keeper as a service that starts again by itself. See "Hosting the keeper" in the README.
+# The keeper as a service that starts again by itself. See docs/KEEPER.md.
 services:
   keeper:
     build:

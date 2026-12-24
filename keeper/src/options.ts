@@ -13,6 +13,7 @@ Without --send it only prints what is due.
   --send              Send the transactions. Asks for the wallet password once.
   --account <name>    Wallet made with "cast wallet import" (needed with --send)
   --pay-holders       Also pay every wallet that is waiting. Costs one transaction each.
+  --wait <minutes>    Without --watch: stay this long at most if the next job is due before that
   --watch             Keep running and look again every minute
   --health <port>     With --watch: answer GET /health on this port, or on host:port (default host 127.0.0.1)
   --log json          One JSON object per line instead of plain text
@@ -27,6 +28,7 @@ export type Options = {
   account?: string
   payHolders: boolean
   watch: boolean
+  waitMinutes: number
   health?: { host: string; port: number }
   jsonLog: boolean
   passwordFile?: string
@@ -43,6 +45,7 @@ export function readOptions(args: string[]): Options | 'help' {
       account: { type: 'string' },
       'pay-holders': { type: 'boolean', default: false },
       watch: { type: 'boolean', default: false },
+      wait: { type: 'string', default: '0' },
       health: { type: 'string' },
       log: { type: 'string', default: 'text' },
       'password-file': { type: 'string' },
@@ -57,6 +60,8 @@ export function readOptions(args: string[]): Options | 'help' {
   if (values.send && !values.account) throw new Error('--send needs --account <name>.')
   // The name becomes part of a file path.
   if (values.account && !/^[\w-]+$/.test(values.account)) throw new Error('--account may use letters, digits, - and _ only.')
+  const waitMinutes = wholeNumber('--wait', values.wait)
+  if (waitMinutes > 0 && values.watch) throw new Error('--wait is for a single run. --watch stays anyway.')
   if (values.health && !values.watch) throw new Error('--health needs --watch.')
   if (values.log !== 'text' && values.log !== 'json') throw new Error('--log is text or json.')
   return {
@@ -64,6 +69,7 @@ export function readOptions(args: string[]): Options | 'help' {
     account: values.account,
     payHolders: values['pay-holders'],
     watch: values.watch,
+    waitMinutes,
     health: values.health ? listenOn(values.health) : undefined,
     jsonLog: values.log === 'json',
     passwordFile: values['password-file'],

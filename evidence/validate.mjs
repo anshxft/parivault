@@ -1,10 +1,14 @@
 // Checks the evidence without running anything again. With --live it also asks BNB testnet for every receipt.
 import { existsSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { PUBLIC_RPC } from '../keeper/src/options.ts'
+import { openChain } from '../keeper/src/fund.ts'
+import { BACKUP_RPC, LIVE_FUND, PUBLIC_RPC } from '../keeper/src/options.ts'
+import { problemsInside, problemsOnChain } from '../keeper/src/verify-story.ts'
 import { EVIDENCE, GUARD, KINDS, readJson, readText, ROOT, SERVED, sha256, sourceHash } from './lib.mjs'
 
+const live = process.argv.includes('--live')
 const problems = []
+const notes = []
 const expect = (ok, problem) => ok || problems.push(problem)
 const index = readJson(join(EVIDENCE, 'index.json'))
 const load = (name) => (index.files.find(({ file }) => file === name)?.status === 'ready' ? readJson(join(EVIDENCE, name)) : undefined)
@@ -16,7 +20,8 @@ for (const { file, kind, status, sha256: hash } of index.files) {
   expect((status === 'ready') === existsSync(path), `${file}: the index says ${status}, the folder says otherwise.`)
   if (status !== 'ready' || !existsSync(path)) continue
   expect(sha256(readText(path)) === hash, `${file}: changed by hand after it was written.`)
-  expect(existsSync(join(SERVED, file)) && readText(join(SERVED, file)) === readText(path), `${file}: the copy on the site is different.`)
+  const served = existsSync(join(SERVED, file)) && readText(join(SERVED, file)) === readText(path)
+  if (!served) (live ? problems : notes).push(`${file}: the copy on the site is different. Run evidence/publish.mjs.`)
 }
 
 const { contracts, web, keeper } = load('tests.json')
@@ -27,13 +32,15 @@ for (const { name, caughtBy } of load('mutations.json')?.mutations ?? []) expect
 for (const { browser, failed } of load('browsers.json')?.browsers ?? []) expect(failed === 0, `${browser}: ${failed} checks failed.`)
 
 // Right after a change to the contract this is expected. Before the site goes live it must be true.
-if (process.argv.includes('--live')) expect(load('deployment.json').repositoryMatchesLive, 'The live fund does not run the contract in this repository. Deploy it first.')
+if (live) expect(load('deployment.json').repositoryMatchesLive, 'The live fund does not run the contract in this repository. Deploy it first.')
 
 const story = load('testnet-run.json')
 if (story) {
   expect(story.chainId === 97, 'testnet-run.json is not from BNB testnet.')
   expect(story.transactions.every(({ hash, succeeded }) => /^0x[0-9a-f]{64}$/.test(hash) && succeeded), 'testnet-run.json has a transaction that failed or has no hash.')
-  if (process.argv.includes('--live')) await Promise.all(story.transactions.map(checkReceipt))
+  expect(story.fund.toLowerCase() === LIVE_FUND.toLowerCase(), 'testnet-run.json is about another fund.')
+  problems.push(...problemsInside(story))
+  if (live) problems.push(...await problemsOnChain((await openChain([PUBLIC_RPC, BACKUP_RPC])).client, story))
 }
 
 // The documents name tests and link to each other. Both go stale silently.
@@ -44,16 +51,11 @@ for (const path of [join(ROOT, 'README.md'), ...filesIn('docs', '.md')]) {
   for (const [, target] of text.matchAll(/\]\((?!https?:|#)([^)#]+)[^)]*\)/g)) expect(existsSync(join(dirname(path), target)), `${path} links to ${target}, which does not exist.`)
 }
 
+for (const note of notes) console.log(note)
 for (const problem of problems) console.error(problem)
 console.log(problems.length ? `${problems.length} problems.` : `The evidence is consistent. Still pending: ${index.files.filter(({ status }) => status !== 'ready').map(({ file }) => file).join(', ') || 'nothing'}.`)
 process.exitCode = problems.length ? 1 : 0
 
 function filesIn(folder, ending) {
   return readdirSync(join(ROOT, folder)).filter((name) => name.endsWith(ending)).map((name) => join(ROOT, folder, name))
-}
-
-async function checkReceipt({ hash, block }) {
-  const response = await fetch(PUBLIC_RPC, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_getTransactionReceipt', params: [hash] }) })
-  const { result } = await response.json()
-  expect(result && Number(result.status) === 1 && Number(result.blockNumber) === block, `${hash} is not on BNB testnet as described.`)
 }

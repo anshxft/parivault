@@ -45,7 +45,9 @@ test('answers over http', async () => {
   const server = await serveHealth(health, '127.0.0.1', 0)
   try {
     const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
-    assert.equal((await fetch(`${url}/health`)).status, 200)
+    const well = await fetch(`${url}/health`)
+    assert.equal(well.status, 200)
+    assert.equal(well.headers.get('access-control-allow-origin'), '*', 'a website may show it')
     health.looked({ ...look, failures: 1 })
     const answer = await fetch(`${url}/health`)
     assert.equal(answer.status, 503)

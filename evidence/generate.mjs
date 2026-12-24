@@ -1,10 +1,11 @@
 // Runs the tests, asks the chain and Sourcify, and writes what came back. Usage: node evidence/generate.mjs
 // mutations.json and testnet-run.json come from longer runs of their own: see evidence/README.md.
+// The site keeps its old copy until evidence/publish.mjs replaces it.
 import { execFile } from 'node:child_process'
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { BACKUP_RPC, LIVE_BLOCK, LIVE_FUND, PUBLIC_RPC } from '../keeper/src/options.ts'
-import { EVIDENCE, GUARD, LIMITS, readJson, readText, ROOT, SERVED, sha256, sourceHash } from './lib.mjs'
+import { EVIDENCE, GUARD, LIMITS, readJson, readText, ROOT, sha256, sourceHash } from './lib.mjs'
 
 const CHAIN_ID = 97
 const write = (name, value) => writeFileSync(join(EVIDENCE, name), `${JSON.stringify(value, null, 2)}\n`)
@@ -128,7 +129,7 @@ function copyBrowserResults() {
 function writeIndex() {
   const files = [
     { file: 'deployment.json', title: 'The live contracts', kind: 'on-chain', what: 'Addresses, code and whether Sourcify matches the source.' },
-    { file: 'testnet-run.json', title: 'A shortage on BNB testnet', kind: 'on-chain', what: 'Every transaction of one full story, and what each side could read.' },
+    { file: 'testnet-run.json', title: 'Three rounds on BNB testnet', kind: 'on-chain', what: 'A normal round, a shortage and a recovery: every transaction, what each round paid, and whether the books add up.' },
     { file: 'benchmarks.json', title: 'What the encryption costs', kind: 'local test', what: 'Encrypted work for each call, before and after the last change, next to the limits of the network.' },
     { file: 'scenarios.json', title: 'Ten stories', kind: 'local test', what: 'What each round paid, from a normal day to locks that never return.' },
     { file: 'tests.json', title: 'Test results', kind: 'local test', what: 'Every contract test by name, and the counts for the website and the keeper.' },
@@ -144,9 +145,6 @@ function writeIndex() {
     }),
   }
   write('index.json', index)
-  mkdirSync(SERVED, { recursive: true })
-  for (const name of readdirSync(SERVED)) rmSync(join(SERVED, name))
-  for (const name of ['index.json', ...index.files.filter(({ status }) => status === 'ready').map(({ file }) => file)]) cpSync(join(EVIDENCE, name), join(SERVED, name))
 }
 
 /** Test runners exit with an error when a test fails. The output says which, so that is not an error here. */

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { cost, EVERYONE, GAS, Interrupted, JOIN_USDC, neededNow, remaining, type Person, type State, type Step } from '../src/shortage-plan.ts'
+import { cost, EVERYONE, GAS, Interrupted, JOIN_USDC, neededNow, payoutsIn, remaining, type Person, type State, type Step } from '../src/shortage-plan.ts'
 
-const newcomer = (): Person => ({ movedIn: -1, waiting: false, publicUsdc: 0n, approved: false, hasPrivate: false, allowsFund: false })
+const newcomer = (): Person => ({ movedIn: -1, waiting: false, publicUsdc: 0n, approved: false, hasPrivate: false, allowsFund: false, payout: '0x0' })
 const start = (recovery = false): State => ({
   now: 1000, round: 1, closesAt: 900, people: { manager: newcomer(), second: newcomer(), third: newcomer() },
   firstRound: 1, proposed: false, totalsOpen: false, recovery,
@@ -18,13 +18,13 @@ function after(state: State, { name, by }: Step): State {
     case 'approve': return change({ approved: true })
     case 'convert': return change({ hasPrivate: true, publicUsdc: 0n, approved: false })
     case 'allow': return change({ allowsFund: true })
-    case 'join': case 'leave': case 'leaveRest': case 'blank': return change({ movedIn: state.round, waiting: true })
+    case 'join': case 'takeSome': case 'leave': case 'leaveRest': case 'blank': return change({ movedIn: state.round, waiting: true })
     case 'propose': return { ...state, proposed: true }
     case 'announce': return { ...state, proposed: false, lock: { announcedIn: state.round, unlocksAt: 0, returned: false } }
     case 'closeQuiet': case 'closeNotice': case 'closeRecovery': return closed
     case 'closeRun': return { ...closed, totalsOpenAt: state.now + 1800 }
     case 'startLock': return { ...state, lock: { ...state.lock!, unlocksAt: state.now + 3600 } }
-    case 'collect': case 'collectRest': return change({ waiting: false })
+    case 'collect': case 'collectSome': case 'collectRest': return change({ waiting: false, payout: `0x${name}` })
     case 'openTotals': return { ...state, totalsOpen: true }
     case 'returnLock': return { ...state, lock: { ...state.lock!, returned: true } }
   }
@@ -32,14 +32,16 @@ function after(state: State, { name, by }: Step): State {
 function play(from: State) {
   let state = from
   const story: string[] = []
+  const payouts: string[] = []
   for (let steps = remaining(state); steps.length > 0; steps = remaining(state)) {
     const step = steps[0]!
     state = { ...state, now: Math.max(state.now, step.notBefore ?? 0) }
     story.push(`${step.by} ${step.name}`)
     state = after(state, step)
+    if (step.name.startsWith('collect')) payouts.push(JSON.stringify(payoutsIn(state)))
     assert.equal(remaining(state).length, steps.length - 1, `${step.name} was not counted as done`)
   }
-  return { story, state }
+  return { story, state, payouts }
 }
 
 test('goes from nothing to the end, one step at a time, in the right order', () => {
@@ -49,7 +51,8 @@ test('goes from nothing to the end, one step at a time, in the right order', () 
   assert.ok(Math.max(...all('join')) < at('second announce'))
   assert.ok(at('second announce') < at('manager closeQuiet'))
   assert.ok(at('manager closeQuiet') < at('manager closeNotice') && at('manager closeNotice') < at('manager startLock'))
-  assert.ok(at('manager startLock') < Math.min(...all('leave')))
+  assert.ok(at('manager closeQuiet') < at('second takeSome') && at('second takeSome') < at('manager closeNotice'), 'the normal round')
+  assert.ok(at('manager startLock') < at('second collectSome') && at('second collectSome') < Math.min(...all('leave')))
   assert.ok(Math.max(...all('leave')) < at('manager closeRun'))
   assert.equal(story.at(-1), 'manager returnLock')
 })
@@ -57,6 +60,17 @@ test('the recovery follows once the lock is back, and can be added to a finished
   const tail = ['manager returnLock', 'manager leaveRest', 'second blank', 'manager closeRecovery', 'manager collectRest']
   assert.deepEqual(play(start(true)).story.slice(-5), tail)
   assert.deepEqual(play({ ...play(start()).state, recovery: true }).story, tail.slice(1))
+})
+test('each payout is noted under its round, before a later one replaces it', () => {
+  const { payouts } = play(start(true))
+  assert.deepEqual(JSON.parse(payouts[0]!), { normal: { second: '0xcollectSome' } })
+  assert.deepEqual(JSON.parse(payouts[3]!), { shortage: { manager: '0xcollect', second: '0xcollect', third: '0xcollect' } })
+  assert.equal((JSON.parse(payouts.at(-1)!) as { recovery: { manager: string } }).recovery.manager, '0xcollectRest')
+})
+test('goes on without the normal round when somebody closed it early', () => {
+  const lock = { announcedIn: 1, unlocksAt: 0, returned: false }
+  const names = remaining({ ...start(), round: 3, people: everyone({ movedIn: 1 }), lock }).map((step) => step.name)
+  assert.deepEqual(names.slice(0, 2), ['startLock', 'leave'])
 })
 test('waits for the clock before closing', () => {
   const state: State = { ...start(), people: everyone({ movedIn: 1, waiting: true }), closesAt: 5000, lock: { announcedIn: 1, unlocksAt: 0, returned: false } }
@@ -70,7 +84,7 @@ test('a wallet that missed the first round joins the next, and the lock waits fo
 test('a lock that lapsed before it started is suggested again', () => {
   const state: State = { ...start(), round: 3, people: everyone({ movedIn: 1, waiting: true }) }
   const names = remaining(state).map((step) => step.name)
-  assert.deepEqual(names.slice(0, 5), ['propose', 'announce', 'closeQuiet', 'closeNotice', 'startLock'])
+  assert.deepEqual(names.slice(0, 5), ['propose', 'announce', 'closeQuiet', 'takeSome', 'closeNotice'])
   assert.equal(play(state).story.at(-1), 'manager returnLock')
 })
 test('stops when the round with the run closed without all three', () => {

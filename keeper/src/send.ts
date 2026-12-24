@@ -1,8 +1,9 @@
 import { setTimeout as sleep } from 'node:timers/promises'
 import {
   BaseError, ContractFunctionRevertedError, formatEther, parseGwei, toFunctionSelector,
-  type Abi, type Account, type Address, type Chain, type PublicClient, type Transport, type WalletClient,
+  type Abi, type Account, type Address, type Chain, type Hash, type PublicClient, type Transport, type WalletClient,
 } from 'viem'
+import { LOCAL_CHAIN } from './endpoints.ts'
 
 /** The endpoint sometimes suggests almost zero, and the network then ignores the transaction. */
 const LOWEST_GAS_PRICE = parseGwei('0.1')
@@ -13,6 +14,14 @@ export type Call = { address: Address; abi: Abi | readonly unknown[]; functionNa
 export type Result = { status: 'sent'; hash: string; gasUsed: bigint } | { status: 'skipped' | 'failed'; reason: string }
 
 export class NotEnoughGas extends Error {}
+/** Sent, but nobody has seen it in a block yet. It can still get through, so its hash is worth keeping. */
+export class Unconfirmed extends Error {
+  readonly hash: Hash
+  constructor(hash: Hash, options?: ErrorOptions) {
+    super(`Transaction ${hash} was sent and is not in a block yet.`, options)
+    this.hash = hash
+  }
+}
 /** Nothing is wrong with the call. The same one can work a little later. */
 export class TryLater extends Error {}
 
@@ -20,7 +29,6 @@ export class TryLater extends Error {}
 const BLOCK_IS_FULL = toFunctionSelector('HCUBlockLimitExceeded()')
 /** The transaction's own block and one on top. A local test chain makes no block of its own accord. */
 const confirmationsOn = (chain: Chain) => (chain.id === LOCAL_CHAIN ? 1 : 2)
-export const LOCAL_CHAIN = 31337
 const CHECKS_FOR_PENDING = 20
 /** The network takes a replacement only if it pays clearly more. */
 const REPLACE_TIMES = 2n
@@ -59,6 +67,7 @@ export async function send(
   }
   const hash = await wallet.writeContract({ ...request, gas, gasPrice, nonce: stuck } as never)
   const receipt = await client.waitForTransactionReceipt({ hash, timeout: 120_000, confirmations: confirmationsOn(client.chain) })
+    .catch((cause) => { throw new Unconfirmed(hash, { cause }) })
   if (receipt.status !== 'success') return { status: 'failed', reason: `Transaction ${hash} was reverted.` }
   return { status: 'sent', hash, gasUsed: receipt.gasUsed }
 }

@@ -17,7 +17,7 @@ concurrency:
 jobs:
   look:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: keeper
@@ -43,4 +43,4 @@ jobs:
           printf '%s' "$KEEPER_KEYSTORE" > ~/.foundry/keystores/keeper
           printf '%s' "$KEEPER_PASSWORD" > "$RUNNER_TEMP/password"
           unset KEEPER_KEYSTORE KEEPER_PASSWORD
-          node src/keeper.ts --send --account keeper --password-file "$RUNNER_TEMP/password" | tee -a "$GITHUB_STEP_SUMMARY"
+          node src/keeper.ts --send --wait 8 --account keeper --password-file "$RUNNER_TEMP/password" | tee -a "$GITHUB_STEP_SUMMARY"

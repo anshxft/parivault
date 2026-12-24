@@ -3,64 +3,128 @@ import { setTimeout as sleep } from 'node:timers/promises'
 import { bscTestnet as zama } from '@zama-fhe/sdk/node'
 import { formatUnits, parseAbi, type Address, type Hash, type Hex } from 'viem'
 import { fundAbi } from '../../web/src/fund/abi.ts'
+import { NOTICE } from './plan.ts'
 import { openPrivacy } from './private.ts'
+import { mostInterest, reconcile } from './reconcile.ts'
 import type { Client, Wallet } from './send.ts'
-import { EVERYONE, tell, type Actor, type StepName } from './shortage-plan.ts'
+import { EVERYONE, JOIN_USDC, tell, type Actor, type Part, type Payouts, type StepName } from './shortage-plan.ts'
 import { reason, say } from './terminal.ts'
 
 const READ_TIME_LIMIT = 90_000
 const aclAbi = parseAbi(['function persistAllowed(bytes32 handle, address account) view returns (bool)'])
 export type Sent = { step: StepName; by: Actor; hash: string }
 type Privacy = ReturnType<typeof openPrivacy>
-type Story = { client: Client; wallets: Record<Actor, Wallet>; rpc: string; fund: Address; council: Address; runRound: number; transactions: Sent[] }
+export type Story = { client: Client; wallets: Record<Actor, Wallet>; rpc: string; fund: Address; council: Address }
+export type Done = { runRound: number; transactions: Sent[]; payouts: Payouts }
+type Amounts = Partial<Record<Actor, bigint>>
 
-/** The links first, then the answers: the public totals, each wallet's own payout, and what a stranger gets to see. */
-export async function report(story: Story, file?: string) {
-  const { client, wallets, fund, transactions } = story
-  const contract = { address: fund, abi: fundAbi } as const
-  say('The run is over.')
-  for (const { step, by, hash } of transactions) console.log(`  ${tell({ name: step, by })}\n    https://testnet.bscscan.com/tx/${hash}`)
+const TITLES: Record<Part, string> = { normal: 'A normal round', shortage: 'The round with the run', recovery: 'The recovery' }
 
-  const run = await client.readContract({ ...contract, functionName: 'epochOf', args: [BigInt(story.runRound)] })
-  const totals = await tryToRead(story, wallets.manager, (privacy) => privacy.readPublic([run.requested, run.paid, run.solvent]))
-  if (totals) {
-    console.log(`  Asked for:            ${usdc(totals[run.requested])} USDC`)
-    console.log(`  Paid:                 ${usdc(totals[run.paid])} USDC`)
-    console.log(`  Fund held enough:     ${totals[run.solvent] ? 'yes' : 'NO'}`)
-  }
-  const fills = {} as Record<Actor, Hex>
-  const own: Partial<Record<Actor, unknown>> = {}
-  for (const who of EVERYONE) {
-    fills[who] = (await client.readContract({ ...contract, functionName: 'holderOf', args: [wallets[who].account.address] })).lastFill
-    const paid = await tryToRead(story, wallets[who], (privacy) => privacy.readOwn(fund, fills[who]))
-    if (paid === undefined) continue
-    own[who] = paid
-    console.log(`  ${who.padEnd(8)} was paid:   ${usdc(paid)} USDC (its latest payout)`)
-  }
+/** The links first, then what each round paid, whether the books add up, and what a stranger gets to see. */
+export async function report(story: Story, done: Done, file?: string) {
+  const { client, wallets, fund } = story
+  say('The story is over.')
+  for (const { step, by, hash } of done.transactions) console.log(`  ${tell({ name: step, by })}\n    https://testnet.bscscan.com/tx/${hash}`)
+
+  const rounds = await readRounds(story, done)
+  const shortage = rounds.find(({ name }) => name === 'shortage')!
+  const books = await readBooks(story, done.runRound, rounds)
   // Only worth asking once the same service has shown the amount to its owner. Otherwise "no" could just mean "down".
-  const stranger = own.second === undefined ? undefined : await askAsStranger(story, fills.second)
+  const handle = done.payouts.shortage?.second
+  const stranger = handle && shortage.payouts.second !== undefined ? await askAsStranger(story, handle) : undefined
   if (stranger) console.log(`  Wallet 3 asks to read wallet 2's payout: ${stranger.denied ? 'refused' : 'ALLOWED'}. ${stranger.answer}`)
 
-  const complete = totals !== undefined && EVERYONE.every((who) => own[who] !== undefined)
+  const complete = books !== undefined && shortage.totals !== undefined && rounds.every(({ fundHeldEnough }) => fundHeldEnough !== undefined)
   if (!complete) say('Not every amount could be read. Run the same command again to read them.')
   if (!file) return
-  const receipts = await Promise.all(transactions.map(async ({ step, by, hash }) => {
+  const receipts = await Promise.all(done.transactions.map(async ({ step, by, hash }) => {
     const receipt = await client.getTransactionReceipt({ hash: hash as Hash })
-    return { step, by, what: tell({ name: step, by }), hash, block: Number(receipt.blockNumber), gasUsed: Number(receipt.gasUsed), succeeded: receipt.status === 'success' }
+    return { step, by, what: tell({ name: step, by }), hash, from: receipt.from, to: receipt.to, block: Number(receipt.blockNumber), gasUsed: Number(receipt.gasUsed), succeeded: receipt.status === 'success' }
   }))
-  const text = (value: unknown) => (typeof value === 'bigint' ? String(value) : value)
+  const latest = Object.fromEntries(EVERYONE.flatMap((who) => {
+    const paid = rounds.findLast(({ payouts }) => payouts[who] !== undefined)?.payouts[who]
+    return paid === undefined ? [] : [[who, paid]]
+  }))
+  const text = (_key: string, value: unknown) => (typeof value === 'bigint' ? String(value) : value)
   writeFileSync(file, `${JSON.stringify({
-    what: 'A shortage played by three test wallets of one person',
+    what: 'A normal round, a shortage and a recovery, played by three test wallets of one person',
+    unit: 'One millionth of a USDC.',
     chainId: client.chain.id,
-    fund, council: story.council, round: story.runRound + 1,
+    fund, council: story.council, round: shortage.round,
     wallets: Object.fromEntries(EVERYONE.map((who) => [who, wallets[who].account.address])),
     complete,
-    totals: totals && { requested: text(totals[run.requested]), paid: text(totals[run.paid]), fundHeldEnough: totals[run.solvent] },
-    latestPayouts: Object.fromEntries(Object.entries(own).map(([who, value]) => [who, text(value)])),
+    totals: shortage.totals && { ...shortage.totals, fundHeldEnough: shortage.fundHeldEnough },
+    latestPayouts: latest,
+    rounds, books,
     readBySomeoneElse: stranger,
-    transactions: receipts,
-  }, null, 2)}\n`)
+    transactions: receipts.sort((a, b) => a.block - b.block),
+  }, text, 2)}\n`)
   say(`Wrote ${file}`)
+}
+
+/** Each round of the story: the fund's own answer whether it held enough, the totals if they are open, and who was paid what. */
+async function readRounds(story: Story, { runRound, payouts }: Done) {
+  const { client, wallets, fund } = story
+  const contract = { address: fund, abi: fundAbi } as const
+  const recovery = payouts.recovery?.manager && Number((await client.readContract({ ...contract, functionName: 'holderOf', args: [wallets.manager.account.address] })).requestEpoch)
+  const ids: [Part, number | undefined][] = [['normal', runRound - NOTICE + 1], ['shortage', runRound], ['recovery', typeof recovery === 'number' ? recovery : undefined]]
+  const rounds = []
+  for (const [name, id] of ids) {
+    if (id === undefined) continue
+    const e = await client.readContract({ ...contract, functionName: 'epochOf', args: [BigInt(id)] })
+    const open = await tryToRead(story, wallets.manager, (privacy) => privacy.readPublic(e.disclosed ? [e.solvent, e.requested, e.paid] : [e.solvent]))
+    const paid: Amounts = {}
+    for (const who of EVERYONE) {
+      const handle = payouts[name]?.[who]
+      const amount = handle && await tryToRead(story, wallets[who], (privacy) => privacy.readOwn(fund, handle))
+      if (typeof amount === 'bigint') paid[who] = amount
+    }
+    const totals = open && e.disclosed ? { requested: BigInt(open[e.requested] as bigint), paid: BigInt(open[e.paid] as bigint) } : undefined
+    const round = {
+      name, round: id + 1, walletsThatMoved: e.crowd, closedAt: new Date(Number(e.sealedAt) * 1000).toISOString(),
+      fundHeldEnough: open && Boolean(open[e.solvent]), totals,
+      ...(e.disclosed ? {} : { whyNoTotals: 'Totals open only when at least three wallets moved, and read zero unless three of them withdrew.' }),
+      payouts: paid,
+    }
+    console.log(`  ${TITLES[name]}, round ${round.round}`)
+    if (totals) console.log(`    Asked for ${usdc(totals.requested)} USDC, paid ${usdc(totals.paid)}`)
+    console.log(`    Fund held enough: ${round.fundHeldEnough === undefined ? 'unreadable' : round.fundHeldEnough ? 'yes' : 'NO'}`)
+    for (const who of EVERYONE) if (paid[who] !== undefined) console.log(`    ${tell({ name: 'collect', by: who }).split(' ').slice(0, 2).join(' ')} was paid ${usdc(paid[who])} USDC`)
+    rounds.push(round)
+  }
+  return rounds
+}
+
+/** Everything put in, against everything paid out and still there. Undefined unless every payout and position could be read. */
+async function readBooks(story: Story, runRound: number, rounds: Awaited<ReturnType<typeof readRounds>>) {
+  const { client, wallets, fund } = story
+  const contract = { address: fund, abi: fundAbi } as const
+  const expected: [Part, readonly Actor[]][] = [['normal', ['second']], ['shortage', EVERYONE], ['recovery', ['manager']]]
+  const paid = expected.flatMap(([name, people]) => {
+    const round = rounds.find((r) => r.name === name)
+    return round ? people.map((who) => round.payouts[who]) : []
+  })
+  const positions: Amounts = {}
+  for (const who of EVERYONE) {
+    const { position } = await client.readContract({ ...contract, functionName: 'holderOf', args: [wallets[who].account.address] })
+    const amount = await tryToRead(story, wallets[who], (privacy) => privacy.readOwn(fund, position))
+    if (typeof amount === 'bigint') positions[who] = amount
+  }
+  if (paid.some((amount) => amount === undefined) || EVERYONE.some((who) => positions[who] === undefined)) return undefined
+  const sum = (amounts: (bigint | undefined)[]) => amounts.reduce<bigint>((total, amount) => total + (amount ?? 0n), 0n)
+  const [until, rate, first] = await Promise.all([
+    client.readContract({ ...contract, functionName: 'earningUntil' }),
+    client.readContract({ ...contract, functionName: 'yieldRate' }),
+    client.readContract({ ...contract, functionName: 'epochOf', args: [BigInt(Math.max(0, runRound - NOTICE))] }),
+  ])
+  const seconds = until > first.startedAt ? until - first.startedAt : 0n
+  const books = {
+    putIn: sum(Object.values(JOIN_USDC)), received: sum(paid), stillInFund: sum(Object.values(positions)),
+    interestAtMost: mostInterest(sum(Object.values(JOIN_USDC)), rate, seconds),
+  }
+  const verdict = reconcile(books)
+  console.log(`  Put in ${usdc(books.putIn)}, paid out ${usdc(books.received)}, still in the fund ${usdc(books.stillInFund)}. The books ${verdict.balanced ? 'balance' : 'DO NOT BALANCE'}.`)
+  return { ...books, ...verdict, positions }
 }
 
 /** Zama's access list on the chain decides. What the service says to a wallet that is not on it is written down as it comes. */

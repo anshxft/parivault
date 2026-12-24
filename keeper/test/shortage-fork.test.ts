@@ -18,6 +18,7 @@ import { openChain } from '../src/fund.ts'
 import { openKeystore } from '../src/keystore.ts'
 import { PUBLIC_RPC } from '../src/options.ts'
 import { send, type Call } from '../src/send.ts'
+import { problemsOnChain, type StoryFile } from '../src/verify-story.ts'
 import { threeAccounts } from '../src/wallets.ts'
 
 // BNB testnet charges 0.1 gwei. Without this the copy would ask ten times as much.
@@ -95,7 +96,7 @@ test('three wallets run on a fund that has locked half its money', { timeout: 90
   const story = outputs.join('\n')
   if (process.env.SHOW) console.log(story)
   // Zama's service cannot decrypt what exists only in this copy, so the story ends here. Real testnet goes on to the amounts.
-  assert.match(story, /The run is over/)
+  assert.match(story, /The story is over/)
   assert.match(story, /Run the same command again to read them/)
   assert.match(poor.err, /to go on safely/)
   const times = (pattern: RegExp) => [...story.matchAll(pattern)].length
@@ -104,14 +105,20 @@ test('three wallets run on a fund that has locked half its money', { timeout: 90
   assert.equal(times(/starts the lock: done/g), 1)
   assert.equal(times(/sends a blank move: done/g), 1)
   assert.equal(times(/collects the rest: done/g), 1)
+  assert.equal(times(/asks for 100 USDC on a normal day: done/g), 1)
+  assert.equal(times(/collects its 100 USDC in full: done/g), 1)
   const e = await copy.readContract({ address: fund, abi: fundAbi, functionName: 'epochOf', args: [2n] })
   assert.equal(e.crowd, 3)
   assert.equal(e.disclosed, true)
   assert.equal((await copy.readContract({ address: fund, abi: fundAbi, functionName: 'trancheOf', args: [0n] })).returned, true)
   assert.ok((await copy.readContract({ address: fund, abi: fundAbi, functionName: 'yieldCommitted' })) > 0n)
-  const written = JSON.parse(readFileSync(evidence, 'utf8')) as { complete: boolean; transactions: { step: string; gasUsed: number; succeeded: boolean }[] }
+  const written = JSON.parse(readFileSync(evidence, 'utf8')) as { complete: boolean; transactions: { succeeded: boolean }[] } & StoryFile
   assert.equal(written.complete, false, 'nothing could be read here, and the file must say so')
+  assert.deepEqual(written.rounds.map(({ name, round }) => [name, round]), [['normal', 2], ['shortage', 3], ['recovery', 4]])
+  assert.equal(written.books, undefined)
   assert.ok(written.transactions.every((t) => t.succeeded))
+  // The same check that `evidence/validate.mjs --live` makes on the public chain.
+  assert.deepEqual(await problemsOnChain(client, written), [])
   if (process.env.SHOW) console.table(written.transactions)
 })
 
