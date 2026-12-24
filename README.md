@@ -40,12 +40,12 @@ At every close the contract also tests whether it holds what it owes, and anyone
 | | Your amounts | Which way you moved | Round totals |
 |---|---|---|---|
 | You | Yes | Yes | After they are published |
-| The council | No | No | When the round closes |
+| The council | No | No | Once the round is closed and a member opens them |
 | Everyone else | No | No | After a delay, and the council cannot stop it |
 
 Totals show zero when fewer than three wallets withdrew, because a total could then be one person's amount. Your wallet
 address and the time of your move are public. The [threat model](docs/THREAT_MODEL.md) lists the limits that remain and
-four problems we found in our own fund and fixed, two of them leaks.
+five problems we found in our own fund and fixed, two of them leaks.
 
 ```mermaid
 flowchart LR
