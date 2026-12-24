@@ -45,12 +45,21 @@ contract PlainFund {
     uint256 leavers;
     uint256 joiners;
     uint256 immutable minCrowd;
+    uint256 immutable yearlyBps;
+    uint256 public funded;
+    uint256 public committed;
+    uint256 public interestPaid;
+    uint256 allMoves;
+    uint256 earnsUntil;
+    uint256 lastLook;
+    uint256 carry;
     Person[] people;
     Round[] rounds;
     uint256[] public locks;
 
-    constructor(uint256 count, uint256 wallet, uint256 minCrowd_) {
+    constructor(uint256 count, uint256 wallet, uint256 minCrowd_, uint256 yearlyBps_) {
         minCrowd = minCrowd_;
+        yearlyBps = yearlyBps_;
         for (uint256 i = 0; i < count; i++) people.push(Person(wallet, 0, 0, 0, 0, false));
     }
 
@@ -64,11 +73,13 @@ contract PlainFund {
 
     function move(uint256 i, uint256 deposit, uint256 withdraw) external {
         Person storage p = people[i];
+        interest();
         _credit(p);
         if (p.waiting && p.askedIn < round) _collect(p);
         bool first = !p.waiting;
 
         moves++;
+        allMoves++;
         bool fits = deposit <= MAX_DEPOSIT && owedAtSeal + moves * MAX_DEPOSIT <= CAPACITY;
         uint256 received = fits && deposit <= p.wallet ? deposit : 0;
         uint256 leaving = _min(withdraw, p.position + received);
@@ -93,7 +104,33 @@ contract PlainFund {
         _collect(people[i]);
     }
 
+    function putInYield(uint256 amount) external {
+        funded += amount;
+    }
+
+    /// 100% a year is 10,000 points, and the index counts in 1/262,144ths. Whatever is left over waits.
+    function interest() public {
+        uint256 stop = _min(block.timestamp, earnsUntil);
+        uint256 time = stop > lastLook ? stop - lastLook : 0;
+        lastLook = block.timestamp;
+        uint256 points = time * yearlyBps * INDEX + carry;
+        carry = points % (10_000 * 365 days);
+        uint256 growth = _min(points / (10_000 * 365 days), 4096);
+        if (growth == 0) return;
+        uint256 most = _min(allMoves * MAX_DEPOSIT, 2 * CAPACITY) + committed;
+        uint256 cost = (most * growth) / INDEX + 1;
+        if (committed + cost > funded) return;
+        committed += cost;
+        uint256 paid = (active * growth + INDEX - 1) / INDEX;
+        index += growth;
+        owed += paid;
+        liquid += paid;
+        interestPaid += paid;
+    }
+
     function close() external {
+        uint256 cash = liquid;
+        interest();
         // Exit costs from earlier rounds reach whoever is still in.
         uint256 rate = _ratio(surplus * 64, active);
         uint256 credited = (active * rate + INDEX - 1) / INDEX;
@@ -101,8 +138,10 @@ contract PlainFund {
         surplus -= credited;
         owed += credited;
 
-        uint256 fill = _ratio(liquid, requested);
-        uint256 pay = fill - (fill * (ONE - fill)) / (ONE * 32);
+        uint256 fill = _ratio(cash, requested);
+        // Under a third (1,365 of 4,096) the cost climbs four times as fast.
+        uint256 shortage = fill < 1365 ? 2 * ONE - 4 * fill : ONE - fill;
+        uint256 pay = fill - (fill * shortage) / (ONE * 32);
         uint256 paid = (requested * pay) / ONE;
         uint256 cost = (requested * (fill - pay)) / ONE;
         liquid -= paid;
@@ -117,7 +156,9 @@ contract PlainFund {
         (requested, moves, crowd, leavers, joiners) = (0, 0, 0, 0, 0);
     }
 
-    function lock(uint256 amount) external {
+    function lock(uint256 amount, uint256 until) external {
+        interest();
+        earnsUntil = until;
         amount = _min(amount, lockable);
         lockable -= amount;
         liquid -= amount;
@@ -175,7 +216,7 @@ contract ModelTest is Base {
     function setUp() public override {
         super.setUp();
         disableHCULimits();
-        plain = new PlainFund(PEOPLE, START, CROWD);
+        plain = new PlainFund(PEOPLE, START, CROWD, YIELD_BPS);
         for (uint256 i = 0; i < PEOPLE; i++) {
             who.push(makeAddr(string.concat("person", vm.toString(i))));
             token.mint(who[i], START);
@@ -186,6 +227,10 @@ contract ModelTest is Base {
 
     /// forge-config: default.fuzz.runs = 24
     function testFuzz_fundMatchesThePlainRules(uint256 seed) public {
+        // From nothing to more than enough, so that interest also runs out part of the way.
+        uint64 yield = uint64(_pick(seed, 0, 97) % 3) * 100_000 * USD;
+        _fundYield(yield);
+        plain.putInYield(yield);
         for (uint256 r = 0; r < ROUNDS; r++) {
             uint256 turns = 2 + _pick(seed, r, 90) % 6;
             for (uint256 t = 0; t < turns; t++) {
@@ -236,8 +281,9 @@ contract ModelTest is Base {
 
     function _lockSome(uint64 amount) private {
         uint256 id = _lock(amount);
-        plain.lock(amount);
-        unlocksAt.push(fund.trancheOf(id).unlocksAt);
+        unlocksAt.push(uint64(block.timestamp) + TERM);
+        plain.lock(amount, unlocksAt[id]);
+        assertEq(fund.trancheOf(id).unlocksAt, unlocksAt[id], "unlocks at");
         unlocked.push(false);
         assertEq(plaintextOf(fund.trancheOf(id).amount), plain.locks(id), "lock");
     }
@@ -269,7 +315,9 @@ contract ModelTest is Base {
         assertEq(_stored(ACTIVE_SLOT), plain.active(), "active");
         assertEq(_stored(SURPLUS_SLOT), plain.surplus(), "surplus");
         assertEq(_stored(OWED_SLOT), plain.owed(), "owed");
-        uint256 held = PEOPLE * uint256(START);
+        assertEq(fund.yieldCommitted(), plain.committed(), "committed");
+        assertLe(plain.interestPaid(), plain.committed(), "paid more interest than was set aside");
+        uint256 held = PEOPLE * uint256(START) + plain.funded();
         for (uint256 i = 0; i < PEOPLE; i++) {
             PlainFund.Person memory p = plain.person(i);
             held -= p.wallet;
@@ -279,7 +327,7 @@ contract ModelTest is Base {
             if (p.waiting) assertEq(plaintextOf(fund.holderOf(who[i]).requested), p.requested, "request");
         }
         assertEq(_wallet(address(fund)), held, "held");
-        assertGe(held, plain.owed() + plain.surplus(), "owes more than it holds");
+        assertGe(held, plain.owed() + plain.surplus() + plain.funded() - plain.committed(), "owes more than it holds");
     }
 
     function _stored(uint256 slot) private returns (uint256) {

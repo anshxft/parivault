@@ -1,21 +1,22 @@
 import { useAccount, useDisconnect } from 'wagmi'
-import { isAddressEqual, type Address } from 'viem'
+import type { Address } from 'viem'
 import { CHAIN_ID, IS_DEPLOYED } from './config'
 import { explain } from './fund/errors'
 import { useChainNow, useFund, useHolder, type FundState } from './fund/useFund'
 import { useLedger, type Ledger } from './fund/useLedger'
 import { useReadiness } from './fund/useReadiness'
 import { useWarmEncryption } from './fund/useWarmEncryption'
+import { CouncilDesk } from './ui/CouncilDesk'
 import { History } from './ui/History'
 import { Holdings } from './ui/Holdings'
-import { ManagerDesk } from './ui/ManagerDesk'
 import { MoveForm } from './ui/MoveForm'
 import { RoundHeader } from './ui/RoundHeader'
 import { VaultHeader } from './ui/VaultHeader'
 import { SiteFooter } from './ui/SiteFooter'
 import { SiteNav } from './ui/SiteNav'
 import { WalletSteps } from './ui/WalletSteps'
-import { CONNECT_ID, Welcome } from './ui/Welcome'
+import { Welcome } from './ui/Welcome'
+import { goToConnect } from './lib/connect'
 
 export function App() {
   const { address, chainId } = useAccount()
@@ -45,7 +46,7 @@ export function App() {
       )}
       <main tabIndex={-1} className="mx-auto max-w-7xl px-5 py-16 sm:px-8 md:py-24">
         {canWrite ? (
-          state && <Desk key={address} account={address} state={state} ledger={ledger} refreshFund={refreshAll} />
+          state && <Desk key={address} account={address} state={state} ledger={ledger} now={now} refreshFund={refreshAll} />
         ) : (
           <Welcome connected={address !== undefined} />
         )}
@@ -56,12 +57,11 @@ export function App() {
   )
 }
 
-/** The page may offer several wallets, so the bar leads to the choice instead of picking one. */
 function GoToConnect() {
   return (
     <button
       type="button"
-      onClick={() => document.getElementById(CONNECT_ID)?.scrollIntoView()}
+      onClick={goToConnect}
       className="min-h-11 cursor-pointer rounded-full bg-ink px-5 font-semibold text-paper transition-transform duration-160 press in-[.on-dark]:bg-paper in-[.on-dark]:text-ink"
     >
       Connect
@@ -84,9 +84,9 @@ function WalletButton({ address }: { address: Address }) {
   )
 }
 
-type DeskProps = { account: Address; state: FundState; ledger: Ledger | undefined; refreshFund: () => Promise<void> }
+type DeskProps = { account: Address; state: FundState; ledger: Ledger | undefined; now: number | undefined; refreshFund: () => Promise<void> }
 
-function Desk({ account, state, ledger, refreshFund }: DeskProps) {
+function Desk({ account, state, ledger, now, refreshFund }: DeskProps) {
   useWarmEncryption(account)
   const ready = useReadiness(account)
   const holder = useHolder(account, state.round)
@@ -102,10 +102,10 @@ function Desk({ account, state, ledger, refreshFund }: DeskProps) {
         <div className="rounded-[1.75rem] bg-white p-6 sm:p-9">
           {ready.complete ? <MoveForm onMoved={refresh} /> : <WalletSteps ready={ready} />}
         </div>
-        <Holdings holder={holder} walletHandle={ready.walletHandle} onChange={refresh} />
+        <Holdings holder={holder} walletHandle={ready.walletHandle} closesIn={now === undefined ? 0 : state.startedAt + state.roundLength - now} onChange={refresh} />
       </div>
-      {ledger && isAddressEqual(ledger.manager, account) && (
-        <ManagerDesk lastRound={ledger.rounds[0]} minCrowd={state.minCrowd} onChange={refresh} />
+      {ledger && (
+        <CouncilDesk council={ledger.manager} account={account} lastRound={ledger.rounds[0]} minCrowd={state.minCrowd} now={now} onChange={refresh} />
       )}
     </>
   )

@@ -4,7 +4,7 @@ pragma solidity ^0.8.27;
 import {TestFhevm} from "@fhevm/forge/TestFhevm.sol";
 import {EncryptedInput} from "@fhevm/forge/LibEncryptedInput.sol";
 import {euint64, externalEuint64} from "encrypted-types/EncryptedTypes.sol";
-import {IERC7984} from "@openzeppelin/confidential-contracts/interfaces/IERC7984.sol";
+import {IERC7984ERC20Wrapper} from "@openzeppelin/confidential-contracts/interfaces/IERC7984ERC20Wrapper.sol";
 import {Parivault} from "../../src/Parivault.sol";
 
 interface IMintable {
@@ -12,14 +12,10 @@ interface IMintable {
     function approve(address spender, uint256 amount) external returns (bool);
 }
 
-interface IWrapper is IERC7984 {
-    function wrap(address to, uint256 amount) external returns (euint64);
-}
-
 /// Full user journey against the protocol and the token that are live on BNB testnet.
 /// Runs only with FORK=true, because it needs the network.
 contract BnbTestnetForkTest is TestFhevm {
-    IWrapper constant CUSDC = IWrapper(0xbD875FBC6048461f703691793049Da082CeF9e78);
+    IERC7984ERC20Wrapper constant CUSDC = IERC7984ERC20Wrapper(0xbD875FBC6048461f703691793049Da082CeF9e78);
     IMintable constant USDC = IMintable(0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC);
     uint64 constant USD = 1e6;
 
@@ -33,7 +29,7 @@ contract BnbTestnetForkTest is TestFhevm {
         fhevm.createSelectFork(getFhevmChain("bnb_smart_chain_testnet"));
         // The supply was encrypted before the fork, so its value cannot be read here. Any value works.
         forkUnknown(CUSDC.confidentialTotalSupply(), 1_000_000 * USD);
-        fund = new Parivault(CUSDC, address(this), 5 minutes, 30 minutes, 1 hours, 3);
+        fund = new Parivault(CUSDC, address(this), 5 minutes, 30 minutes, 1 hours, 3, 50_000);
         for (uint256 i = 0; i < 3; i++) {
             who[i] = makeAddr(string.concat("parivault-user-", vm.toString(i)));
             vm.startPrank(who[i]);
@@ -75,11 +71,17 @@ contract BnbTestnetForkTest is TestFhevm {
         (externalEuint64 amount, bytes memory proof) = encryptUint64(1_500 * USD, address(fund), address(this));
         fund.lockTranche(amount, proof);
         resetHCU();
+        // Every call from here on also pays interest, out of money wrapped by the live token.
+        USDC.mint(address(this), 1_000_000 * USD);
+        USDC.approve(address(fund), type(uint256).max);
+        fund.fundYield(1_000_000 * uint64(USD));
+        resetHCU();
         for (uint256 round = 0; round < 2; round++) {
             for (uint256 i = 0; i < 3; i++) _move(who[i], 0, 900 * USD);
             _seal();
         }
         for (uint256 i = 1; i < 3; i++) assertTrue(decryptPublic(fund.epochOf(uint64(i)).solvent));
+        assertGt(fund.yieldCommitted(), 0, "no interest was paid");
         // Settling returns the unpaid part to the position. Until then it sits in the pending request.
         fund.settle(who[0]);
         resetHCU();

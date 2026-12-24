@@ -2,14 +2,14 @@ import { PlusIcon } from '@phosphor-icons/react/dist/csr/Plus'
 
 const QUESTIONS = [
   {
-    ask: 'Can the manager take my money?',
+    ask: 'Can the people who run it take my money?',
     answer:
-      'No. The manager can lock cash for a fixed time, up to what was there at the last close. The money never leaves the contract, and when the time is up anyone can return it to cash.',
+      'No. Two of three council members together can lock cash for a fixed time, up to what was there at the last close. The money never leaves the contract, and when the time is up anyone can return it to cash.',
   },
   {
     ask: 'What does leaving cost?',
     answer:
-      'Nothing when there is enough cash for everyone. In a short round up to 3.125% is taken from what you are paid, and that goes to the people who stay. It makes running a little less attractive.',
+      'Nothing when there is enough cash for everyone. In a short round a part of what you are paid goes to the people who stay: 1.6% when half can be paid, and about 6% when there is almost no cash. It makes running a little less attractive.',
   },
   {
     ask: 'What if I am the only one leaving?',

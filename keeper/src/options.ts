@@ -12,6 +12,9 @@ Without --send it only prints what is due.
   --account <name>    Wallet made with "cast wallet import" (needed with --send)
   --pay-holders       Also pay every wallet that is waiting. Costs one transaction each.
   --watch             Keep running and look again every minute
+  --health <port>     With --watch: answer GET /health on this port, or on host:port (default host 127.0.0.1)
+  --log json          One JSON object per line instead of plain text
+  --password-file <f> Read the wallet password from a file, for a machine nobody sits at
   --patience <min>    How long a finished round waits for enough wallets (default 60)
   --fund <address>    Fund to look after (default: the live one)
   --from-block <n>    Block the fund was deployed in
@@ -22,6 +25,9 @@ export type Options = {
   account?: string
   payHolders: boolean
   watch: boolean
+  health?: { host: string; port: number }
+  jsonLog: boolean
+  passwordFile?: string
   patience: number
   fund: Address
   fromBlock: bigint
@@ -36,6 +42,9 @@ export function readOptions(args: string[]): Options | 'help' {
       account: { type: 'string' },
       'pay-holders': { type: 'boolean', default: false },
       watch: { type: 'boolean', default: false },
+      health: { type: 'string' },
+      log: { type: 'string', default: 'text' },
+      'password-file': { type: 'string' },
       patience: { type: 'string', default: '60' },
       fund: { type: 'string', default: LIVE_FUND },
       'from-block': { type: 'string', default: String(LIVE_BLOCK) },
@@ -48,16 +57,28 @@ export function readOptions(args: string[]): Options | 'help' {
   if (values.send && !values.account) throw new Error('--send needs --account <name>.')
   // The name becomes part of a file path.
   if (values.account && !/^[\w-]+$/.test(values.account)) throw new Error('--account may use letters, digits, - and _ only.')
+  if (values.health && !values.watch) throw new Error('--health needs --watch.')
+  if (values.log !== 'text' && values.log !== 'json') throw new Error('--log is text or json.')
   return {
     send: values.send,
     account: values.account,
     payHolders: values['pay-holders'],
     watch: values.watch,
+    health: values.health ? listenOn(values.health) : undefined,
+    jsonLog: values.log === 'json',
+    passwordFile: values['password-file'],
     patience: wholeNumber('--patience', values.patience) * 60,
     fund: getAddress(values.fund),
     fromBlock: BigInt(wholeNumber('--from-block', values['from-block'])),
     rpc: values.rpc,
   }
+}
+
+function listenOn(text: string) {
+  const [, host = '127.0.0.1', digits] = /^(?:([\w.-]+):)?(\d{1,5})$/.exec(text) ?? []
+  const port = Number(digits)
+  if (!digits || port < 1 || port > 65_535) throw new Error('--health must be a port or host:port.')
+  return { host, port }
 }
 
 function wholeNumber(name: string, text: string): number {

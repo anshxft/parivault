@@ -1,10 +1,11 @@
-import { useDecryptPublicValues } from '@zama-fhe/react-sdk'
 import type { FundState } from '../fund/useFund'
 import { useAction } from '../fund/useAction'
 import { useFundWrites } from '../fund/useFundWrites'
 import { clock } from '../lib/clock'
+import { goToConnect } from '../lib/connect'
 import { ActionNote } from './ActionNote'
 import { Button } from './Button'
+import { Solvency } from './Solvency'
 import { VaultHeader } from './VaultHeader'
 
 type Props = { state: FundState; now: number | undefined; canWrite: boolean; onChange: () => Promise<void> }
@@ -30,57 +31,45 @@ export function RoundHeader({ state, now, canWrite, onChange }: Props) {
         <p className="mt-5 max-w-[38ch] text-lg leading-relaxed text-paper/90">{crowdLine(state)}</p>
       </VaultHeader>
       <section data-dark aria-label="Round status" className="on-dark mx-2 rounded-b-[1.75rem] bg-ink text-paper sm:mx-3">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-12 gap-y-6 px-5 py-8 sm:px-8">
-          <div>
-            <p className="text-paper/80">Round {String(state.round + 1n)}</p>
-            <p className="text-3xl font-semibold">{ready ? 'Ready to close' : `Closes in ${clock(left)}`}</p>
+        <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
+          <div className="grid gap-x-12 gap-y-7 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.2fr]">
+            <div>
+              <p className="text-paper/80">Round {String(state.round + 1n)}</p>
+              <p className="text-3xl font-semibold">{ready ? 'Ready to close' : `Closes in ${clock(left)}`}</p>
+              {ready && (
+                <>
+                  <p className="text-[0.95rem] text-paper/80">Anyone can close it. It needs no council and no server.</p>
+                  <Button look="light" className="mt-4" onClick={canWrite ? close : goToConnect} disabled={action.busy}>
+                    {canWrite ? 'Close the round' : 'Connect to close it'}
+                  </Button>
+                </>
+              )}
+            </div>
+            <div>
+              <p className="text-paper/80">Wallets that moved</p>
+              <p className="text-3xl font-semibold">{state.crowd}</p>
+            </div>
+            {state.lastRound && <Solvency round={state.lastRound} />}
+            <Interest state={state} now={now} />
           </div>
-          <div>
-            <p className="text-paper/80">Wallets that moved</p>
-            <p className="text-3xl font-semibold">{state.crowd}</p>
-          </div>
-          <div className="flex flex-1 flex-wrap items-center gap-x-6 gap-y-3 lg:justify-end">
-            <SolvencyCheck state={state} />
-            {ready && canWrite && (
-              <Button look="light" onClick={close} disabled={action.busy}>
-                Close the round
-              </Button>
-            )}
-          </div>
-          {(action.stage ?? action.error ?? action.done) && <ActionNote {...action} className="w-full text-paper" />}
+          {(action.stage ?? action.error ?? action.done) && <ActionNote {...action} className="mt-7" />}
         </div>
       </section>
     </>
   )
 }
 
-function SolvencyCheck({ state }: { state: FundState }) {
-  const { lastRound } = state
-  const check = useDecryptPublicValues()
-  if (!lastRound) return null
-  const answer = check.data?.clearValues[lastRound.solvent]
-  if (answer !== undefined) {
-    return (
-      <p className="font-medium">
-        {answer
-          ? `At the close of round ${lastRound.id + 1n} the fund held everything it owed.`
-          : `At the close of round ${lastRound.id + 1n} the fund held less than it owed.`}
-      </p>
-    )
-  }
+/** The rate is public and the same for everyone, so it gives nothing away about how much is locked. */
+function Interest({ state, now }: { state: FundState; now: number | undefined }) {
+  const left = now === undefined ? 0 : state.earningUntil - now
   return (
-    <button
-      type="button"
-      disabled={check.isPending}
-      onClick={() => check.mutate([lastRound.solvent])}
-      className="min-h-11 cursor-pointer text-left font-medium underline decoration-paper/50 underline-offset-4 hover:decoration-paper"
-    >
-      {check.isPending
-        ? 'Asking Zama to reveal the answer…'
-        : check.isError
-          ? 'The answer is not ready yet. Check again'
-          : 'Check that the fund holds what it owes'}
-    </button>
+    <div>
+      <p className="text-paper/80">Simulated interest</p>
+      <p className="text-3xl font-semibold">{left > 0 ? `${state.yearlyInterest}% a year` : 'Not running'}</p>
+      <p className="text-[0.95rem] text-paper/80">
+        {left > 0 ? `For another ${clock(left)}, while money is locked` : 'It runs while the council has money locked'}
+      </p>
+    </div>
   )
 }
 

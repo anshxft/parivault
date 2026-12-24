@@ -7,15 +7,15 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { parseArgs } from 'node:util'
-import { concat, erc20Abi, formatEther, formatUnits, isAddressEqual, keccak256, parseAbi, stringToHex, zeroHash, type Address, type Hex } from 'viem'
-import { privateKeyToAccount } from 'viem/accounts'
-import { fundAbi } from '../../web/src/fund/abi.ts'
+import { erc20Abi, formatEther, formatUnits, isAddressEqual, parseAbi, zeroHash, type Address } from 'viem'
+import { councilAbi, fundAbi } from '../../web/src/fund/abi.ts'
 import { openChain } from './fund.ts'
 import { LIVE_FUND, PUBLIC_RPC } from './options.ts'
 import { openPrivacy } from './private.ts'
 import { gasPriceNow, NotEnoughGas, send, type Call, type Client, type Wallet } from './send.ts'
 import { cost, JOIN_USDC, LOCK_USDC, neededNow, remaining, tell, type Actor, type Helper, type State, type Step, type StepName } from './shortage-plan.ts'
 import { reason, say, unlock } from './terminal.ts'
+import { threeAccounts } from './wallets.ts'
 
 const PRIVATE_USDC: Address = '0xbD875FBC6048461f703691793049Da082CeF9e78'
 const PUBLIC_USDC: Address = '0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC'
@@ -31,7 +31,7 @@ const privateAbi = parseAbi([
   'function confidentialBalanceOf(address account) view returns (bytes32)',
 ])
 
-type Diary = { fund: Address; firstRound: number; locksBefore: number; transactions: { what: string; hash: string; step: StepName; by: Actor }[] }
+type Diary = { fund: Address; council: Address; firstRound: number; locksBefore: number; transactions: { what: string; hash: string; step: StepName; by: Actor }[] }
 
 const { values: options } = parseArgs({
   options: {
@@ -50,21 +50,21 @@ const folder = join(homedir(), '.parivault')
 const diaryFile = join(folder, `shortage-${FUND.toLowerCase()}.json`)
 
 async function main() {
-  if (!options.account || !/^[\w-]+$/.test(options.account)) throw new Error('Add --account <wallet name>. It must be the wallet that manages the fund.')
+  if (!options.account || !/^[\w-]+$/.test(options.account)) throw new Error('Add --account <wallet name>. It must be on the council of this fund.')
   const key = await unlock(options.account)
   const { client, walletFor } = await openChain(options.rpc)
-  const wallets: Record<Actor, Wallet> = {
-    manager: walletFor(privateKeyToAccount(key)),
-    second: walletFor(privateKeyToAccount(extraKey(key, 2))),
-    third: walletFor(privateKeyToAccount(extraKey(key, 3))),
-  }
-  const manager = await client.readContract({ ...fund, functionName: 'manager' })
-  if (!isAddressEqual(manager, wallets.manager.account.address)) {
-    throw new Error(`This wallet is ${wallets.manager.account.address}, but the fund is managed by ${manager}.`)
+  const [first, second, third] = threeAccounts(key).map(walletFor)
+  const wallets: Record<Actor, Wallet> = { manager: first!, second: second!, third: third! }
+  const council = await client.readContract({ ...fund, functionName: 'manager' })
+  const members = await client.readContract({ address: council, abi: councilAbi, functionName: 'members' })
+  for (const { account } of [wallets.manager, wallets.second]) {
+    if (!members.some((member) => isAddressEqual(member, account.address))) {
+      throw new Error(`${account.address} is not on the council of this fund, so it cannot help to lock money.`)
+    }
   }
   say(`Wallets: ${Object.values(wallets).map((w) => w.account.address).join(', ')}`)
 
-  let diary = await openDiary(client)
+  let diary = await openDiary(client, council)
   while (true) {
     const steps = remaining(await look(client, wallets, diary))
     if (steps.length === 0) return report(client, wallets, diary)
@@ -83,10 +83,7 @@ async function main() {
   }
 }
 
-/** The extra wallets are worked out from the first one, so there is no new secret to store or lose. */
-const extraKey = (key: Hex, number: number) => keccak256(concat([key, stringToHex(`Parivault testnet wallet ${number}`)]))
-
-async function openDiary(client: Client): Promise<Diary> {
+async function openDiary(client: Client, council: Address): Promise<Diary> {
   if (!options.restart) {
     try { return JSON.parse(readFileSync(diaryFile, 'utf8')) as Diary } catch { /* No diary yet, so this is the start. */ }
   }
@@ -94,7 +91,7 @@ async function openDiary(client: Client): Promise<Diary> {
     client.readContract({ ...fund, functionName: 'currentEpoch' }),
     client.readContract({ ...fund, functionName: 'trancheCount' }),
   ])
-  return { fund: FUND, firstRound: Number(round), locksBefore: Number(locks), transactions: [] }
+  return { fund: FUND, council, firstRound: Number(round), locksBefore: Number(locks), transactions: [] }
 }
 function save(diary: Diary) {
   mkdirSync(folder, { recursive: true })
@@ -133,6 +130,7 @@ async function look(client: Client, wallets: Record<Actor, Wallet>, diary: Diary
     Promise.all(Array.from({ length: Number(lockCount) }, (_, id) => client.readContract({ ...fund, functionName: 'trancheOf', args: [BigInt(id)] }))),
     client.readContract({ ...fund, functionName: 'epochOf', args: [BigInt(diary.firstRound + 1)] }),
   ])
+  const proposal = await openProposal(client, wallets.manager.account.address, diary.council, block.timestamp)
   return {
     now: Number(block.timestamp),
     round: Number(round),
@@ -140,10 +138,21 @@ async function look(client: Client, wallets: Record<Actor, Wallet>, diary: Diary
     manager, second, third,
     firstRound: diary.firstRound,
     locksBefore: diary.locksBefore,
+    proposed: proposal !== undefined,
     locks: locks.map((lock) => ({ unlocksAt: Number(lock.unlocksAt), returned: lock.returned })),
     totalsOpenAt: run.sealedAt === 0n ? undefined : Number(run.sealedAt + delay),
     totalsOpen: run.disclosed,
   }
+}
+
+/** The newest suggestion of ours that can still be agreed to. */
+async function openProposal(client: Client, by: Address, council: Address, now: bigint): Promise<bigint | undefined> {
+  const contract = { address: council, abi: councilAbi } as const
+  const count = await client.readContract({ ...contract, functionName: 'proposalCount' })
+  if (count === 0n) return undefined
+  const id = count - 1n
+  const { proposer, expiresAt, done } = await client.readContract({ ...contract, functionName: 'proposalOf', args: [id] })
+  return isAddressEqual(proposer, by) && !done && expiresAt > now ? id : undefined
 }
 
 async function budget(client: Client, wallets: Record<Actor, Wallet>, steps: Step[]) {
@@ -182,7 +191,7 @@ async function waitFor(client: Client, step: Step): Promise<boolean> {
 
 async function take(client: Client, wallets: Record<Actor, Wallet>, step: Step, diary: Diary): Promise<string | undefined> {
   const wallet = wallets[step.by]
-  const call = await callFor(client, wallet, step, diary)
+  const call = await callFor(client, wallets, step, diary)
   const topUp = step.by === 'manager' ? undefined : (missing: bigint) => pass(client, wallets.manager, wallet.account.address, missing)
   const result = await send(client, wallet, call, tell(step), topUp)
   if (result.status === 'sent') {
@@ -201,21 +210,28 @@ async function pass(client: Client, from: Wallet, to: Address, value: bigint) {
   await client.waitForTransactionReceipt({ hash, timeout: 120_000 })
 }
 
-async function callFor(client: Client, wallet: Wallet, step: Step, diary: Diary): Promise<Call> {
+async function callFor(client: Client, wallets: Record<Actor, Wallet>, step: Step, diary: Diary): Promise<Call> {
+  const wallet = wallets[step.by]
   const me = wallet.account.address
-  const encrypted = async (functionName: 'move' | 'lockTranche', amounts: bigint[]): Promise<Call> => {
+  const council = { address: diary.council, abi: councilAbi } as const
+  const encrypted = async (to: typeof fund | typeof council, functionName: 'move' | 'proposeLock', amounts: bigint[]): Promise<Call> => {
     say(`${tell(step)}: encrypting`)
     const privacy = openPrivacy(client, wallet, options.rpc)
-    try { return { ...fund, functionName, args: await privacy.encrypt(FUND, amounts) } } finally { privacy.close() }
+    try { return { ...to, functionName, args: await privacy.encrypt(to.address, amounts) } } finally { privacy.close() }
   }
   switch (step.name) {
     case 'mint': return { address: PUBLIC_USDC, abi: mintAbi, functionName: 'mint', args: [me, JOIN_USDC] }
     case 'approve': return { address: PUBLIC_USDC, abi: erc20Abi, functionName: 'approve', args: [PRIVATE_USDC, JOIN_USDC] }
     case 'convert': return { ...token, functionName: 'wrap', args: [me, JOIN_USDC] }
     case 'allow': return { ...token, functionName: 'setOperator', args: [FUND, Math.floor(Date.now() / 1000) + ALLOW_SECONDS] }
-    case 'join': return encrypted('move', [JOIN_USDC, 0n])
-    case 'leave': return encrypted('move', [0n, EVERYTHING])
-    case 'lock': return encrypted('lockTranche', [LOCK_USDC])
+    case 'join': return encrypted(fund, 'move', [JOIN_USDC, 0n])
+    case 'leave': return encrypted(fund, 'move', [0n, EVERYTHING])
+    case 'propose': return encrypted(council, 'proposeLock', [LOCK_USDC])
+    case 'lock': {
+      const id = await openProposal(client, wallets.manager.account.address, diary.council, (await client.getBlock()).timestamp)
+      if (id === undefined) throw new Error('The suggestion to lock money has run out. Run this again to make a new one.')
+      return { ...council, functionName: 'approveLock', args: [id] }
+    }
     case 'closeQuiet': case 'closeRun': return { ...fund, functionName: 'seal', args: [] }
     case 'collect': return { ...fund, functionName: 'settle', args: [me] }
     case 'openTotals': return { ...fund, functionName: 'disclose', args: [BigInt(diary.firstRound + 1)] }

@@ -3,7 +3,7 @@ pragma solidity ^0.8.27;
 
 import {FhevmHCUMeter} from "@fhevm/forge/IFhevm.sol";
 import {Vm} from "forge-std/Vm.sol";
-import {externalEuint64} from "encrypted-types/EncryptedTypes.sol";
+import {euint64, externalEuint64} from "encrypted-types/EncryptedTypes.sol";
 import {Base} from "./Base.t.sol";
 import {Parivault} from "../src/Parivault.sol";
 
@@ -35,8 +35,8 @@ contract ParivaultTest is Base {
         _seal();
         _settleThree();
 
-        // A quarter is filled, and the shortage costs 24/4096 of the request: (1024 - 24) / 4096.
-        uint64 paid = 244_140_625;
+        // A quarter is filled, and the shortage costs 32/4096 of the request: (1024 - 32) / 4096.
+        uint64 paid = 242_187_500;
         assertEq(_wallet(alice.addr), 999_000 * USD + paid);
         assertEq(_wallet(bob.addr), 999_000 * USD + paid);
         assertEq(_wallet(carol.addr), 999_000 * USD + paid);
@@ -136,6 +136,8 @@ contract ParivaultTest is Base {
     function test_onlyManagerLocks() public {
         vm.expectRevert(Parivault.NotManager.selector);
         fund.lockTranche(externalEuint64.wrap(0), "");
+        vm.expectRevert(Parivault.NotManager.selector);
+        fund.lockTranche(euint64.wrap(0));
     }
 
     /// An observer comparing logs must not be able to tell a deposit from an exit or a decoy.
@@ -171,9 +173,13 @@ contract ParivaultTest is Base {
         _seal();
         resetHCU();
         _lock(2_900 * USD);
+        _report("lock", lastHCU());
+        _fundYield(1_000_000 * USD); // so that every call below also pays interest
+        vm.warp(block.timestamp + 5 minutes);
         resetHCU();
         _move(alice.addr, 0, 900 * USD);
         _report("move", lastHCU());
+        assertGt(fund.yieldCommitted(), 0);
         vm.warp(block.timestamp + EPOCH);
         resetHCU();
         fund.seal();

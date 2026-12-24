@@ -7,7 +7,10 @@ const REVERTS: Record<string, string> = {
   TooEarly: 'It is too early for that. Try again when the timer reaches zero.',
   AlreadyDone: 'Someone already did this. Reload to see the result.',
   CrowdTooSmall: 'Too few wallets moved in that round, so its totals stay hidden.',
-  NotManager: 'Only the fund manager can lock money.',
+  NotManager: 'Only the council can lock money.',
+  NotMember: 'Only a member of the council can do this.',
+  NeedsSecondMember: 'You suggested this lock, so another member has to agree to it.',
+  Expired: 'This suggestion ran out. Make a new one.',
   NothingToSettle: 'This payout was already collected.',
   ERC7984UnauthorizedSpender: 'The fund may not move your private USDC yet. Finish the wallet steps first.',
 }

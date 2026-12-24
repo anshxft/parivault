@@ -33,7 +33,7 @@ export function History({ ledger, minCrowd, now, canWrite, onChange }: Props) {
             Closed rounds
           </h2>
           <p className="mt-2 max-w-[52ch] text-ink/80">
-            Anyone can publish a round's totals once the delay has passed. The manager cannot stop it.
+            Anyone can publish a round's totals once the delay has passed. The council cannot stop it.
           </p>
           {ledger.rounds.length === 0 && <p className="mt-5 font-medium">No round has closed yet.</p>}
           <ul className="mt-3 divide-y divide-ink/15">
@@ -50,7 +50,7 @@ export function History({ ledger, minCrowd, now, canWrite, onChange }: Props) {
         <div>
           <h2 className="text-2xl">Locked money</h2>
           <p className="mt-2 max-w-[52ch] text-ink/80">
-            Money the manager put into slow assets. It never leaves the contract, and anyone can return it when its time is up.
+            Money the council put into slow assets. It never leaves the contract, and anyone can return it when its time is up.
           </p>
           {ledger.tranches.length === 0 && <p className="mt-5 font-medium">Nothing is locked.</p>}
           <ul className="mt-3 divide-y divide-ink/15">

@@ -5,7 +5,7 @@ import {TestFhevm} from "@fhevm/forge/TestFhevm.sol";
 import {EncryptedInput} from "@fhevm/forge/LibEncryptedInput.sol";
 import {euint64, externalEuint64} from "encrypted-types/EncryptedTypes.sol";
 import {Parivault} from "../src/Parivault.sol";
-import {TestCUSD} from "./mocks/TestCUSD.sol";
+import {TestCUSD, TestUSD} from "./mocks/TestCUSD.sol";
 
 abstract contract Base is TestFhevm {
     uint64 constant USD = 1e6;
@@ -13,6 +13,7 @@ abstract contract Base is TestFhevm {
     uint64 constant DELAY = 1 days;
     uint64 constant TERM = 3 days;
     uint32 constant CROWD = 3;
+    uint32 constant YIELD_BPS = 50_000; // 500% a year, so that a few days of interest show up
 
     TestCUSD token;
     Parivault fund;
@@ -28,7 +29,7 @@ abstract contract Base is TestFhevm {
         bob = makeAccount("bob");
         carol = makeAccount("carol");
         token = new TestCUSD();
-        fund = new Parivault(token, manager.addr, EPOCH, DELAY, TERM, CROWD);
+        fund = new Parivault(token, manager.addr, EPOCH, DELAY, TERM, CROWD, YIELD_BPS);
         _enrol(alice.addr);
         _enrol(bob.addr);
         _enrol(carol.addr);
@@ -50,6 +51,13 @@ abstract contract Base is TestFhevm {
         (externalEuint64 x, bytes memory proof) = encryptUint64(amount, address(fund), manager.addr);
         vm.prank(manager.addr);
         return fund.lockTranche(x, proof);
+    }
+
+    function _fundYield(uint64 amount) internal {
+        TestUSD usd = TestUSD(token.underlying());
+        usd.mint(address(this), amount);
+        usd.approve(address(fund), amount);
+        fund.fundYield(amount);
     }
 
     function _seal() internal {

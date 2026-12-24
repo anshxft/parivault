@@ -1,0 +1,22 @@
+# The keeper as a service that starts again by itself. See "Hosting the keeper" in the README.
+services:
+  keeper:
+    build:
+      context: ..
+      dockerfile: keeper/Dockerfile
+    command: ['--send', '--account', '${KEEPER_WALLET:-keeper}', '--password-file', '/run/secrets/wallet_password']
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    ports: ['127.0.0.1:8080:8080']
+    volumes:
+      - '${KEYSTORES:-~/.foundry/keystores}:/home/node/.foundry/keystores:ro'
+    secrets: [wallet_password]
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: '3' }
+
+secrets:
+  wallet_password:
+    file: ./wallet-password.txt

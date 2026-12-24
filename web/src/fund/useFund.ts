@@ -16,6 +16,9 @@ export type FundState = {
   roundLength: number
   startedAt: number
   lastRound: SealedRound | undefined
+  /** Interest on every position while money is locked, in percent a year, and until when. */
+  yearlyInterest: number
+  earningUntil: number
 }
 
 export function useFund() {
@@ -27,6 +30,8 @@ export function useFund() {
       { ...fund, functionName: 'minCrowd' },
       { ...fund, functionName: 'epochLength' },
       { ...fund, functionName: 'epochStartedAt' },
+      { ...fund, functionName: 'yieldRate' },
+      { ...fund, functionName: 'earningUntil' },
     ],
     query: { enabled: IS_DEPLOYED, refetchInterval: REFRESH_MS },
   })
@@ -45,6 +50,8 @@ export function useFund() {
     minCrowd: base.data[2],
     roundLength: Number(base.data[3]),
     startedAt: Number(base.data[4]),
+    yearlyInterest: base.data[5] / 100,
+    earningUntil: Number(base.data[6]),
     lastRound:
       last && previous !== undefined
         ? { id: previous, solvent: last.solvent, crowd: last.crowd, sealedAt: last.sealedAt }

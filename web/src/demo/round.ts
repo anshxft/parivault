@@ -5,6 +5,8 @@
 const BITS = 12n
 const ONE = 1n << BITS
 const EXIT_COST_SHIFT = 5n
+/** Below a third the cost climbs four times as fast. */
+const DEEP_SHORTAGE = 1365n
 const CREDIT_SHIFT = 6n
 
 export type Outcome = { paid: bigint; left: bigint; credit: bigint }
@@ -14,11 +16,23 @@ const cappedRatio = (numerator: bigint, denominator: bigint) =>
 const share = (amount: bigint, ratio: bigint) => (amount * ratio) >> BITS
 const sum = (values: bigint[]) => values.reduce((total, value) => total + value, 0n)
 
+/** What is kept from each payout to reward the people who stay. Both numbers are in 1/4096ths of the request. */
+function payRatio(fill: bigint): bigint {
+  const shortage = fill < DEEP_SHORTAGE ? 2n * ONE - 4n * fill : ONE - fill
+  return fill - ((fill * shortage) >> (BITS + EXIT_COST_SHIFT))
+}
+
+/** The part of a payout that is kept when `share` of all requests can be filled. Both from 0 to 1. */
+export function keptFromPayout(share: number): number {
+  const fill = BigInt(Math.round(share * Number(ONE)))
+  return fill === 0n ? 0 : Number(fill - payRatio(fill)) / Number(fill)
+}
+
 /** Every request is filled at one ratio. `credit` reaches a holder at the next close, once payouts are collected. */
 export function fairRound(cash: bigint, positions: bigint[], requests: bigint[]): Outcome[] {
   const requested = sum(requests)
   const fill = cappedRatio(cash, requested)
-  const pay = fill - ((fill * (ONE - fill)) >> (BITS + EXIT_COST_SHIFT))
+  const pay = payRatio(fill)
   const exitCost = share(requested, fill - pay)
 
   const settled = positions.map((position, i) => ({

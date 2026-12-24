@@ -7,6 +7,7 @@ import { VaultHeader } from '../ui/VaultHeader'
 import { SiteFooter } from '../ui/SiteFooter'
 import { SiteNav } from '../ui/SiteNav'
 import { Controls } from './Controls'
+import { ExitCost } from './ExitCost'
 import { Payouts } from './Payouts'
 import { HELD, play, total, type Person, type Setup } from './scenario'
 import { WhoSees } from './WhoSees'
@@ -81,6 +82,7 @@ export default function DemoPage() {
           </section>
         </div>
         {closed && <WhoSees people={people} />}
+        <ExitCost />
         <p className="mt-16 max-w-[70ch] border-t border-ink/20 pt-6 text-ink/85">
           This page is a simulation. It runs the contract's arithmetic in your browser on invented people, so nothing here
           is encrypted or sent. Payouts assume that everyone collects before the next round closes, which is when

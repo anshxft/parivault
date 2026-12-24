@@ -1,4 +1,4 @@
-import { useAction } from '../fund/useAction'
+import { useAction, type Stage } from '../fund/useAction'
 import { useFundWrites } from '../fund/useFundWrites'
 import type { Readiness } from '../fund/useReadiness'
 import { formatUsdc } from '../fund/amount'
@@ -21,21 +21,21 @@ export function WalletSteps({ ready }: { ready: Readiness }) {
       label: 'Get 1,000 test USDC',
       detail: 'Free play money on BNB testnet.',
       finished: 'You have test USDC.',
-      work: (stage: (text: string) => void) => mint(TEST_AMOUNT, stage),
+      work: (stage: Stage) => mint(TEST_AMOUNT, stage),
     },
     {
       done: ready.hasPrivate,
       label: `Make ${formatUsdc(publicUnits)} USDC private`,
       detail: 'This amount is public. What you do with it afterwards is not.',
       finished: 'Your test USDC is private.',
-      work: (stage: (text: string) => void) => makePrivate(publicUnits, stage),
+      work: (stage: Stage) => makePrivate(publicUnits, stage),
     },
     {
       done: ready.isOperator,
       label: 'Let the fund collect your deposits',
       detail: 'Lasts 30 days. The fund only takes amounts you encrypt and send yourself.',
       finished: 'The fund can collect your deposits.',
-      work: (stage: (text: string) => void) => allowFund(PERMISSION_SECONDS, stage),
+      work: (stage: Stage) => allowFund(PERMISSION_SECONDS, stage),
     },
   ]
   const current = steps.findIndex((step) => !step.done)

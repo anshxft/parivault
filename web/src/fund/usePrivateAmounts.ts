@@ -8,8 +8,9 @@ const SCOPE = [FUND, PRIVATE_USDC]
 export type PrivateAmount = { handle: Hex | undefined; contract: Hex }
 
 /** Decrypts amounts this wallet is allowed to read, once the person has signed for it. */
-export function usePrivateAmounts(amounts: PrivateAmount[]) {
-  const permit = useHasPermit({ contractAddresses: SCOPE })
+export function usePrivateAmounts(amounts: PrivateAmount[], council?: Hex) {
+  const scope = council ? [council] : SCOPE
+  const permit = useHasPermit({ contractAddresses: scope })
   const grant = useGrantPermit()
   const inputs = amounts.flatMap(({ handle, contract }) =>
     handle ? [{ encryptedValue: handle, contractAddress: contract }] : [],
@@ -24,12 +25,18 @@ export function usePrivateAmounts(amounts: PrivateAmount[]) {
     if (typeof value === 'bigint') return formatUsdc(value)
     return values.isError ? 'Unavailable' : 'Reading…'
   }
+  /** The amount itself, once it has been read. */
+  const valueOf = (handle: Hex | undefined) => {
+    const value = handle && values.data?.[handle]
+    return typeof value === 'bigint' ? value : undefined
+  }
   return {
     show,
+    valueOf,
     unlocked,
     canUnlock: !grant.isPending && !permit.isLoading,
     isUnlocking: grant.isPending,
-    unlock: () => grant.mutate(SCOPE),
+    unlock: () => grant.mutate(scope),
     failedToRead: values.isError,
     readAgain: () => void values.refetch(),
     error: grant.error ?? values.error,

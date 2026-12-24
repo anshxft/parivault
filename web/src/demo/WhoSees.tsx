@@ -28,7 +28,7 @@ export function WhoSees({ people }: { people: Person[] }) {
         Who could see what in this round
       </h2>
       <div className="mt-6">
-        <SightTable labelledBy="who" viewers={['Anyone on the internet', 'The fund manager', 'You']} rows={rows} />
+        <SightTable labelledBy="who" viewers={['Anyone on the internet', 'The council', 'You']} rows={rows} />
       </div>
       {!open && (
         <p className="mt-4 max-w-[62ch]">

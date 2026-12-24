@@ -1,15 +1,14 @@
-import type { ReactNode } from 'react'
 import { explain } from '../fund/errors'
 import { usePrivateAmounts, type PrivateAmount } from '../fund/usePrivateAmounts'
 import { Button } from './Button'
 import { Hidden } from './Hidden'
 
-type Props = { rows: (PrivateAmount & { label: string })[]; unlockLabel: string; children?: ReactNode }
+type Props = { rows: (PrivateAmount & { label: string })[]; unlockLabel: string }
 
 const shown = (amount: string) => (amount === 'Hidden' ? <Hidden /> : amount)
 
-/** Encrypted amounts with a button to read them. `children` are extra buttons beside it. */
-export function PrivateAmounts({ rows, unlockLabel, children }: Props) {
+/** Encrypted amounts with a button to read them. */
+export function PrivateAmounts({ rows, unlockLabel }: Props) {
   const amounts = usePrivateAmounts(rows)
   return (
     <>
@@ -32,7 +31,6 @@ export function PrivateAmounts({ rows, unlockLabel, children }: Props) {
             Read again
           </Button>
         )}
-        {children}
       </div>
       {amounts.error && <p className="mt-3 font-medium text-alert">{explain(amounts.error)}</p>}
     </>

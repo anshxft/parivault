@@ -23,7 +23,7 @@ const STEPS: { title: string; clip: ClipName; points: string[] }[] = [
   {
     title: 'The totals open',
     clip: 'clock',
-    points: ['After 30 minutes anyone can publish what was asked for and what was paid.', 'The manager cannot stop it.'],
+    points: ['After 30 minutes anyone can publish what was asked for and what was paid.', 'The council cannot stop it.'],
   },
 ]
 

@@ -3,7 +3,8 @@ import { useAccount } from 'wagmi'
 import { erc20Abi, parseAbi } from 'viem'
 import { FUND, PRIVATE_USDC, PUBLIC_USDC } from '../config'
 import { fundAbi } from './abi'
-import { PlainError, useSend, type Stage } from './useSend'
+import type { Stage } from './useAction'
+import { PlainError, useSend } from './useSend'
 
 const fund = { address: FUND, abi: fundAbi } as const
 const mintAbi = parseAbi(['function mint(address to, uint256 amount)'])
@@ -25,7 +26,7 @@ export function useFundWrites() {
   /** A deposit, a withdrawal and a blank move all send two encrypted amounts through the same call. */
   const move = async (deposit: bigint, withdraw: bigint, stage: Stage) => {
     const userAddress = self()
-    stage('Encrypting both amounts in your browser')
+    stage('Encrypting both amounts in your browser', 'encrypt')
     const { encryptedValues, inputProof } = await encrypt({
       values: [
         { value: deposit, type: 'euint64' },
@@ -42,19 +43,6 @@ export function useFundWrites() {
 
   const collect = (stage: Stage) =>
     send({ ...fund, functionName: 'settle', args: [self()] }, 'Confirm in your wallet', stage)
-
-  /** Manager only. The contract locks at most the cash that was there when the last round closed. */
-  const lock = async (amount: bigint, stage: Stage) => {
-    const userAddress = self()
-    stage('Encrypting the amount in your browser')
-    const { encryptedValues, inputProof } = await encrypt({
-      values: [{ value: amount, type: 'euint64' }],
-      contractAddress: FUND,
-      userAddress,
-    })
-    const args = [encryptedValues[0]!, inputProof]
-    await send({ ...fund, functionName: 'lockTranche', args }, 'Confirm the lock in your wallet', stage)
-  }
 
   const unlock = (id: bigint, stage: Stage) =>
     send({ ...fund, functionName: 'returnTranche', args: [id] }, 'Confirm in your wallet', stage)
@@ -94,5 +82,5 @@ export function useFundWrites() {
       stage,
     )
 
-  return { move, closeRound, collect, lock, unlock, publish, mint, makePrivate, allowFund }
+  return { move, closeRound, collect, unlock, publish, mint, makePrivate, allowFund }
 }

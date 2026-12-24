@@ -1,0 +1,94 @@
+import { useState } from 'react'
+import { formatUsdc } from '../fund/amount'
+import { fairRound, keptFromPayout } from './round'
+import { HELD } from './scenario'
+
+const WIDTH = 640
+const HEIGHT = 260
+const LEFT = 52
+const BOTTOM = 38
+const TOP = 14
+const MOST = 7
+const x = (percent: number) => LEFT + (percent / 100) * (WIDTH - LEFT - 14)
+const y = (cost: number) => HEIGHT - BOTTOM - (cost / MOST) * (HEIGHT - BOTTOM - TOP)
+
+const LEAVERS = 4
+const PEOPLE = 6
+const curve = Array.from({ length: 99 }, (_, i) => i + 1)
+  .map((percent) => `${x(percent).toFixed(1)},${y(keptFromPayout(percent / 100) * 100).toFixed(1)}`)
+  .join(' ')
+
+/** The exit cost at every size of shortage, from the same arithmetic as the contract. */
+export function ExitCost() {
+  const [percent, setPercent] = useState(25)
+  const cost = keptFromPayout(percent / 100) * 100
+  const requests = Array.from({ length: PEOPLE }, (_, i) => (i < LEAVERS ? HELD : 0n))
+  const cash = (HELD * BigInt(LEAVERS) * BigInt(percent)) / 100n
+  const people = fairRound(cash, requests.map(() => HELD), requests)
+
+  return (
+    <section aria-labelledby="exit-cost" className="mt-24">
+      <h2 id="exit-cost" className="max-w-[20ch] text-3xl">
+        The less cash there is, the more leaving costs
+      </h2>
+      <p className="mt-2 max-w-[62ch] text-ink/85">
+        A part of each payout stays with the people who stay. It is nothing when there is cash for everyone. When less than
+        a third can be paid it climbs four times as fast. The small steps are the contract's rounding.
+      </p>
+      <div className="mt-8 grid items-end gap-x-16 gap-y-8 md:grid-cols-[1.4fr_1fr]">
+        <div>
+          <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="w-full" role="img" aria-label="The part kept from a payout falls from almost 6% with very little cash to 2% when a third can be paid, then to zero when everyone can be paid.">
+            {[0, 2, 4, 6].map((tick) => (
+              <g key={tick}>
+                <line x1={LEFT} x2={WIDTH - 14} y1={y(tick)} y2={y(tick)} className="stroke-ink/15" />
+                <text x={LEFT - 8} y={y(tick) + 5} textAnchor="end" className="fill-ink/80 text-[24px] sm:text-[15px]">
+                  {tick}%
+                </text>
+              </g>
+            ))}
+            {[0, 25, 50, 75, 100].map((tick) => (
+              <text key={tick} x={x(tick)} y={HEIGHT - 10} textAnchor={tick === 100 ? 'end' : 'middle'} className="fill-ink/80 text-[24px] sm:text-[15px]">
+                {tick}%
+              </text>
+            ))}
+            <polyline points={curve} fill="none" strokeWidth={2.5} strokeLinejoin="round" className="stroke-emerald" />
+            <line x1={x(percent)} x2={x(percent)} y1={TOP} y2={y(0)} className="stroke-ink/45" strokeDasharray="3 4" />
+            <circle cx={x(percent)} cy={y(cost)} r={7} strokeWidth={2.5} className="fill-emerald stroke-page" />
+          </svg>
+          <label className="mt-2 block font-semibold">
+            <span className="flex items-baseline justify-between gap-3">
+              Share of requests the fund can pay <output className="text-xl">{percent}%</output>
+            </span>
+            <input
+              type="range"
+              min={1}
+              max={100}
+              value={percent}
+              onChange={(event) => setPercent(Number(event.target.value))}
+              className="mt-1 h-11 w-full cursor-pointer accent-emerald"
+            />
+          </label>
+        </div>
+        <dl className="space-y-6">
+          <Figure label="Kept from each payout" value={`${cost.toFixed(2)}%`} />
+          <Figure label={`Paid on a request for ${whole(HELD)}`} value={formatUsdc(people[0]!.paid)} />
+          <Figure
+            label={`Earned by each of the ${PEOPLE - LEAVERS} who stay, if ${LEAVERS} of ${PEOPLE} leave with ${whole(HELD)} each`}
+            value={formatUsdc(people[PEOPLE - 1]!.credit)}
+          />
+        </dl>
+      </div>
+    </section>
+  )
+}
+
+const whole = (units: bigint) => formatUsdc(units).replace('.00', '')
+
+function Figure({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt className="max-w-[36ch] text-ink/85">{label}</dt>
+      <dd className="mt-1 text-4xl display">{value}</dd>
+    </div>
+  )
+}

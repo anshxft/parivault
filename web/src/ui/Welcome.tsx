@@ -1,9 +1,9 @@
 import { useConnect, useSwitchChain } from 'wagmi'
 import { CHAIN_ID } from '../config'
+import { CONNECT_ID } from '../lib/connect'
 import { explain } from '../fund/errors'
 import { Button } from './Button'
 
-export const CONNECT_ID = 'connect'
 
 /** For visitors without a wallet on the right chain: what this is, what they need, and the way in. */
 export function Welcome({ connected }: { connected: boolean }) {

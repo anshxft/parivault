@@ -10,15 +10,16 @@ import { join } from 'node:path'
 import { after, before, test } from 'node:test'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
-import { createTestClient, encodeDeployData, erc20Abi, http, parseAbi, parseEther, parseGwei, publicActions, type Address, type Hex } from 'viem'
+import { createTestClient, encodeDeployData, erc20Abi, getContractAddress, http, parseAbi, parseEther, parseGwei, publicActions, type Address, type Hex } from 'viem'
 import { privateKeyToAccount } from 'viem/accounts'
 import { bscTestnet } from 'viem/chains'
-import { fundAbi } from '../../web/src/fund/abi.ts'
+import { councilAbi, fundAbi } from '../../web/src/fund/abi.ts'
 import { openChain } from '../src/fund.ts'
 import { openKeystore } from '../src/keystore.ts'
 import { PUBLIC_RPC } from '../src/options.ts'
 import { openPrivacy } from '../src/private.ts'
 import { send, type Call } from '../src/send.ts'
+import { threeAccounts } from '../src/wallets.ts'
 
 // BNB testnet charges 0.1 gwei. Without this the copy would ask ten times as much.
 const REAL_PRICE = ['--gas-price', '100000000', '--block-base-fee-per-gas', '0', '--disable-min-priority-fee']
@@ -44,18 +45,31 @@ before(async () => {
 after(() => { node.kill() })
 
 test('three wallets run on a fund that has locked half its money', { timeout: 900_000 }, async () => {
-  const account = privateKeyToAccount(openKeystore(readFileSync(here('fixtures/test-wallet.json'), 'utf8'), 'testpassword'))
+  const key = openKeystore(readFileSync(here('fixtures/test-wallet.json'), 'utf8'), 'testpassword')
+  const account = privateKeyToAccount(key)
   // This published test key has a life of its own on the real network, so give it a clean account here.
   await copy.setCode({ address: account.address, bytecode: '0x' })
   await copy.setBalance({ address: account.address, value: parseEther('1') })
   const { client, walletFor } = await openChain(RPC)
   const wallet = walletFor(account)
-  const artifact = JSON.parse(readFileSync(here('../../contracts/out/Parivault.sol/Parivault.json'), 'utf8')) as { bytecode: { object: Hex } }
-  const data = encodeDeployData({ abi: fundAbi, bytecode: artifact.bytecode.object, args: [PRIVATE_USDC, account.address, 300n, 1800n, 3600n, 3] })
-  const deployed = await client.waitForTransactionReceipt({ hash: await wallet.sendTransaction({ data, gasPrice: parseGwei('0.1') }) })
-  const fund = deployed.contractAddress as Address
+  const codeOf = (name: string) =>
+    (JSON.parse(readFileSync(here(`../../contracts/out/${name}.sol/${name}.json`), 'utf8')) as { bytecode: { object: Hex } }).bytecode.object
+  const deploy = async (data: Hex) => {
+    const receipt = await client.waitForTransactionReceipt({ hash: await wallet.sendTransaction({ data, gasPrice: parseGwei('0.1') }) })
+    return receipt.contractAddress as Address
+  }
+  const nonce = await client.getTransactionCount({ address: account.address })
+  const council = getContractAddress({ from: account.address, nonce: BigInt(nonce + 1) })
+  const fund = await deploy(encodeDeployData({ abi: fundAbi, bytecode: codeOf('Parivault'), args: [PRIVATE_USDC, council, 300n, 1800n, 3600n, 3, 50_000] }))
+  const members = threeAccounts(key).map((a) => a.address) as [Address, Address, Address]
+  await deploy(encodeDeployData({ abi: councilAbi, bytecode: codeOf('Council'), args: [fund, members] }))
   const go = async (call: Call) => assert.equal((await send(client, wallet, call, call.functionName)).status, 'sent')
   const token = { address: PRIVATE_USDC, abi: tokenAbi } as const
+  // Money for interest, so that every step below pays what it would cost on the live fund.
+  const reserve = 1_000_000_000_000n
+  await go({ address: PUBLIC_USDC, abi: tokenAbi, functionName: 'mint', args: [account.address, reserve] })
+  await go({ address: PUBLIC_USDC, abi: erc20Abi, functionName: 'approve', args: [fund, reserve] })
+  await go({ address: fund, abi: fundAbi, functionName: 'fundYield', args: [reserve] })
   await go({ address: PUBLIC_USDC, abi: tokenAbi, functionName: 'mint', args: [account.address, 250_000_000n] })
   await go({ address: PUBLIC_USDC, abi: erc20Abi, functionName: 'approve', args: [PRIVATE_USDC, 250_000_000n] })
   await go({ ...token, functionName: 'wrap', args: [account.address, 250_000_000n] })
@@ -99,6 +113,8 @@ test('three wallets run on a fund that has locked half its money', { timeout: 90
   assert.equal(e.crowd, 3)
   assert.equal(e.disclosed, true)
   assert.equal((await copy.readContract({ address: fund, abi: fundAbi, functionName: 'trancheOf', args: [0n] })).returned, true)
+  assert.match(story, /agrees, which locks it: done/)
+  assert.ok((await copy.readContract({ address: fund, abi: fundAbi, functionName: 'yieldCommitted' })) > 0n)
 })
 
 const round = (fund: Address) => copy.readContract({ address: fund, abi: fundAbi, functionName: 'currentEpoch' })

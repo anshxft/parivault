@@ -2,7 +2,9 @@
 # First run:  cast wallet import breakwater --interactive   (use a new wallet that holds only test BNB)
 # The password is asked once to read the address, and again to sign a real deploy.
 # Rehearse:   .\deploy.ps1          Deploy for real:  .\deploy.ps1 -Broadcast
-param([switch]$Broadcast, [string]$Account = 'breakwater')
+# The council is this wallet and two more that the keeper works out from it, so that one person can test with it.
+# For a council of three people, give their addresses:  -Members 0x...,0x...,0x...
+param([switch]$Broadcast, [string]$Account = 'breakwater', [string[]]$Members)
 
 $ErrorActionPreference = 'Stop'
 # Records go to a short, permanent folder: this project's own path can exceed the Windows length limit.
@@ -14,8 +16,12 @@ Push-Location $PSScriptRoot
 try {
     # Forge does not know a password-protected wallet's address until it signs, so it has to be told.
     Write-Host 'Enter the wallet password to read its public address.'
-    $sender = & cast wallet address --account $Account
-    if ($LASTEXITCODE -ne 0 -or $sender -notmatch '^0x[0-9a-fA-F]{40}$') { throw 'The wallet could not be opened. Check the password.' }
+    $three = @(& node ../keeper/src/members.ts $Account | Where-Object { $_ -match '^0x[0-9a-fA-F]{40}$' })
+    if ($LASTEXITCODE -ne 0 -or $three.Count -ne 3) { throw 'The wallet could not be opened. Check the password.' }
+    $sender = $three[0]
+    if (-not $Members) { $Members = $three }
+    $env:COUNCIL = $Members -join ','
+    Write-Host "Council: $env:COUNCIL"
     $balance = & cast balance $sender --ether --rpc-url 'https://bsc-testnet-rpc.publicnode.com'
     Write-Host "Wallet: $sender   Test BNB: $balance"
 
@@ -28,7 +34,8 @@ try {
     if (-not $Broadcast) { Write-Host 'Rehearsal only. Run again with -Broadcast to deploy.'; return }
 
     $run = Get-Content (Join-Path $env:FOUNDRY_BROADCAST 'Deploy.s.sol\97\run-latest.json') -Raw | ConvertFrom-Json
-    $fund = $run.transactions[0].contractAddress
+    $fund = ($run.transactions | Where-Object { $_.contractName -eq 'Parivault' -and $_.transactionType -eq 'CREATE' }).contractAddress
+    if (-not $fund) { throw 'The records name no fund. Nothing was written to the web app.' }
     $block = [Convert]::ToInt64($run.receipts[0].blockNumber, 16)
     $lines = "VITE_FUND_ADDRESS=$fund", "VITE_FUND_BLOCK=$block"
     [IO.File]::WriteAllLines((Join-Path $PSScriptRoot '..\web\.env.local'), $lines)

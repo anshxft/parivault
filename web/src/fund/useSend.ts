@@ -2,8 +2,8 @@ import { useCallback } from 'react'
 import { useAccount, usePublicClient, useWriteContract } from 'wagmi'
 import { BaseError, formatEther, isAddressEqual, UnauthorizedProviderError, type Abi, type Address, type EIP1193Provider } from 'viem'
 import { CHAIN_ID } from '../config'
+import type { Stage } from './useAction'
 
-export type Stage = (text: string) => void
 export type Call = { address: Address; abi: Abi; functionName: string; args?: readonly unknown[] }
 
 /** Shown to the person as written. */
@@ -21,7 +21,7 @@ export function useSend() {
   return useCallback(
     async (call: Call, prompt: string, stage: Stage) => {
       if (!address) throw new PlainError('Connect a wallet first.')
-      stage('Checking the fee')
+      stage('Checking the fee', 'confirm')
       const [estimate, gasPrice, balance] = await Promise.all([
         client.estimateContractGas({ ...call, account: address }),
         client.getGasPrice(),
@@ -34,17 +34,17 @@ export function useSend() {
           `This needs up to ${shortBnb(cost)} test BNB for the fee and your wallet has ${shortBnb(balance)}. Get more from a free faucet.`,
         )
       }
-      stage(prompt)
+      stage(prompt, 'confirm')
       const write = () => writeContractAsync({ ...call, chainId: CHAIN_ID, gas, gasPrice })
       const hash = await write().catch(async (error: unknown) => {
         if (!isUnauthorized(error) || !connector) throw error
         // The wallet forgot that this site was connected, so nothing was sent. Ask once more, then retry.
-        stage('Allow this site in your wallet')
+        stage('Allow this site in your wallet', 'confirm')
         await reauthorize((await connector.getProvider()) as EIP1193Provider, address)
-        stage(prompt)
+        stage(prompt, 'confirm')
         return write()
       })
-      stage('Waiting for BNB testnet to confirm')
+      stage('Waiting for BNB testnet to confirm', 'chain')
       const receipt = await client.waitForTransactionReceipt({ hash })
       if (receipt.status !== 'success') throw new PlainError('The transaction failed on chain. Nothing moved.')
     },

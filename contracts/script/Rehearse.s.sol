@@ -30,7 +30,7 @@ contract Rehearse is TestFhevm {
     function open() external onLocalNode returns (Parivault fund) {
         vm.startBroadcast(_key(0));
         TestCUSD token = new TestCUSD();
-        fund = new Parivault(token, vm.addr(_key(0)), 5 minutes, 30 minutes, 1 hours, 3);
+        fund = new Parivault(token, vm.addr(_key(0)), 5 minutes, 30 minutes, 1 hours, 3, 50_000);
         for (uint32 i = 1; i <= 3; i++) token.mint(vm.addr(_key(i)), 1_000 * USD);
         vm.stopBroadcast();
         for (uint32 i = 1; i <= 3; i++) {

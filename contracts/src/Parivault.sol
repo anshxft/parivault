@@ -3,7 +3,9 @@ pragma solidity ^0.8.27;
 
 import {FHE, ebool, euint32, euint64, euint128, externalEuint64} from "@fhevm/solidity/lib/FHE.sol";
 import {ZamaBscConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
-import {IERC7984} from "@openzeppelin/confidential-contracts/interfaces/IERC7984.sol";
+import {IERC7984ERC20Wrapper} from "@openzeppelin/confidential-contracts/interfaces/IERC7984ERC20Wrapper.sol";
+import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import {EncryptedRatio} from "./EncryptedRatio.sol";
 
@@ -22,9 +24,15 @@ import {EncryptedRatio} from "./EncryptedRatio.sol";
 ///      Deposits and redemptions share one entry point, `move`, and always touch the same storage and
 ///      token calls. An observer sees that a wallet used the fund, not which way the money went.
 ///
-///      Unaudited testnet software. Tranches model illiquid assets; no real asset is bought.
+///      While a tranche is locked, every position earns interest at one public yearly rate, paid from money
+///      anyone has put in with `fundYield`. The rate never depends on how much is locked, because holders
+///      could then work that amount out from their own interest.
+///
+///      Unaudited testnet software. Tranches model illiquid assets; no real asset is bought and the
+///      interest is simulated.
 contract Parivault is ZamaBscConfig, ReentrancyGuard {
     using EncryptedRatio for euint64;
+    using SafeERC20 for IERC20;
 
     struct Holder {
         euint64 position; // earning balance
@@ -56,13 +64,20 @@ contract Parivault is ZamaBscConfig, ReentrancyGuard {
     uint64 public constant CAPACITY = uint64(1) << 50;
     /// @notice Most one move can deposit, about 137,000 units of a 6-decimal token. Larger deposits move zero.
     uint64 public constant MAX_DEPOSIT = uint64(1) << 37;
-    /// @notice Exit cost is fill * (1 - fillRatio) / 2^5, so at most 3.125% as liquidity nears zero.
+    /// @notice Exit cost as a share of each payout is (1 - fillRatio) / 2^5 while at least a third is filled,
+    ///         and (2 - 4 * fillRatio) / 2^5 below that. It nears 6.25% as liquidity nears zero.
     uint8 public constant EXIT_COST_SHIFT = 5;
     /// @notice One seal credits holders at most 1/2^6 of their position. The rest waits for later seals.
     uint8 public constant CREDIT_SHIFT = 6;
     uint8 private constant CREDIT_BITS = EncryptedRatio.BITS + CREDIT_SHIFT;
+    /// @dev Where the two exit cost slopes meet: a third, in 1/4096ths.
+    uint32 private constant DEEP_SHORTAGE = 1365;
+    /// @dev Most interest added at once, in 1/2^18ths. Keeps position total * interest inside 64 bits.
+    uint256 private constant MAX_GROWTH = 1 << EncryptedRatio.BITS;
+    /// @dev Turns basis points per year times seconds into 1/2^18ths.
+    uint256 private constant YEAR_BPS = 10_000 * 365 days;
 
-    IERC7984 public immutable asset;
+    IERC7984ERC20Wrapper public immutable asset;
     address public immutable manager;
     uint64 public immutable epochLength;
     uint64 public immutable disclosureDelay;
@@ -71,6 +86,8 @@ contract Parivault is ZamaBscConfig, ReentrancyGuard {
     ///         people is close to reading them directly. Blank moves do not count. The contract counts
     ///         wallets, so one person using several still counts more than once.
     uint32 public immutable minCrowd;
+    /// @notice Interest on every position while a tranche is locked, in basis points per year.
+    uint32 public immutable yieldRate;
 
     uint64 public currentEpoch;
     uint64 public epochStartedAt;
@@ -91,12 +108,22 @@ contract Parivault is ZamaBscConfig, ReentrancyGuard {
     mapping(uint64 => Epoch) private _epochs;
     Tranche[] private _tranches;
 
+    /// @notice Interest runs until this time. Each new tranche moves it forward.
+    uint64 public earningUntil;
+    uint64 private _accruedAt;
+    uint64 private _growthCarry; // interest too small to add yet, in 1/YEAR_BPS of a unit of `_creditIndex`
+    uint64 public totalMoves; // moves since the start, a public bound on how much can be in the fund
+    uint64 public yieldFunded; // everything put in through `fundYield`
+    /// @notice The most interest that can have been paid so far. The real amount is lower, and encrypted.
+    uint64 public yieldCommitted;
+
     event Moved(address indexed holder, uint64 indexed epoch);
     event Settled(address indexed holder, uint64 indexed epoch);
     event EpochSealed(uint64 indexed epoch, ebool solvent);
     event EpochDisclosed(uint64 indexed epoch, euint64 requested, euint64 paid);
     event TrancheLocked(uint256 indexed id, uint64 unlocksAt);
     event TrancheReturned(uint256 indexed id);
+    event YieldFunded(address indexed from, uint64 amount);
 
     error NotManager();
     error InvalidConfig();
@@ -106,14 +133,17 @@ contract Parivault is ZamaBscConfig, ReentrancyGuard {
     error TooEarly(uint64 allowedAt);
     error AlreadyDone();
     error CrowdTooSmall(uint32 crowd, uint32 needed);
+    error NotYourAmount();
+    error TooMuchYield();
 
     constructor(
-        IERC7984 asset_,
+        IERC7984ERC20Wrapper asset_,
         address manager_,
         uint64 epochLength_,
         uint64 disclosureDelay_,
         uint64 trancheTerm_,
-        uint32 minCrowd_
+        uint32 minCrowd_,
+        uint32 yieldRate_
     ) {
         if (address(asset_) == address(0) || manager_ == address(0) || epochLength_ == 0 || minCrowd_ == 0) {
             revert InvalidConfig();
@@ -124,6 +154,7 @@ contract Parivault is ZamaBscConfig, ReentrancyGuard {
         disclosureDelay = disclosureDelay_;
         trancheTerm = trancheTerm_;
         minCrowd = minCrowd_;
+        yieldRate = yieldRate_;
         epochStartedAt = uint64(block.timestamp);
 
         _liquid = FHE.allowThis(FHE.asEuint64(0));
@@ -147,6 +178,7 @@ contract Parivault is ZamaBscConfig, ReentrancyGuard {
         euint64 deposit = FHE.fromExternal(depositIn, proof);
         euint64 redeem = FHE.fromExternal(redeemIn, proof);
 
+        _accrueYield(); // first, so that a new deposit earns nothing for the time before it
         Holder storage h = _holders[msg.sender];
         _applyCredit(h);
         if (_needsSettlement(h)) _settle(msg.sender, h);
@@ -187,10 +219,12 @@ contract Parivault is ZamaBscConfig, ReentrancyGuard {
         // Checked first because sealing only moves value between `_owed` and `_surplus`, never their sum,
         // and a check at the end would sit on top of the deepest chain of encrypted operations.
         ebool solvent = _isSolvent();
+        euint64 cash = _liquid; // interest due now counts from the next epoch, which keeps the ratio's chain short
+        _accrueYield();
         _creditStayers();
 
         euint64 requested = _requested;
-        euint64 fillRatio = EncryptedRatio.cappedRatio(_liquid, requested);
+        euint64 fillRatio = EncryptedRatio.cappedRatio(cash, requested);
         euint64 payRatio = _afterExitCost(fillRatio);
         euint64 paid = requested.apply_(payRatio);
         euint64 exitCost = requested.apply_(FHE.sub(fillRatio, payRatio));
@@ -244,6 +278,22 @@ contract Parivault is ZamaBscConfig, ReentrancyGuard {
         emit EpochDisclosed(epoch, e.requested, e.paid);
     }
 
+    // ---------------------------------------------------------------- interest
+
+    /// @notice Put in public tokens to pay interest from. Anyone may, and nobody can take them back.
+    /// @dev Pulled as public tokens and wrapped here, because a confidential transfer that falls short moves
+    ///      zero without saying so.
+    function fundYield(uint64 amount) external nonReentrant {
+        if (uint256(yieldFunded) + amount > CAPACITY) revert TooMuchYield();
+        yieldFunded += amount;
+        uint256 tokens = amount * asset.rate();
+        IERC20 token = IERC20(asset.underlying());
+        token.safeTransferFrom(msg.sender, address(this), tokens);
+        token.forceApprove(address(asset), tokens);
+        asset.wrap(address(this), tokens);
+        emit YieldFunded(msg.sender, amount);
+    }
+
     // ----------------------------------------------------------------- manager
 
     /// @notice Move liquid money into a time-locked tranche. Tokens never leave this contract.
@@ -252,12 +302,26 @@ contract Parivault is ZamaBscConfig, ReentrancyGuard {
     ///      The manager cannot read the trimmed amount, because after a quiet epoch it could be one deposit.
     function lockTranche(externalEuint64 amountIn, bytes calldata proof) external returns (uint256 id) {
         if (msg.sender != manager) revert NotManager();
-        euint64 amount = FHE.allowThis(FHE.min(FHE.fromExternal(amountIn, proof), _lockable));
+        return _lock(FHE.fromExternal(amountIn, proof));
+    }
+
+    /// @notice The same for a manager that is a contract and already holds the encrypted amount.
+    /// @dev Without the permission check a manager could pass in a holder's position and learn about it.
+    function lockTranche(euint64 amount) external returns (uint256 id) {
+        if (msg.sender != manager) revert NotManager();
+        if (!FHE.isSenderAllowed(amount)) revert NotYourAmount();
+        return _lock(amount);
+    }
+
+    function _lock(euint64 wanted) private returns (uint256 id) {
+        _accrueYield();
+        euint64 amount = FHE.allowThis(FHE.min(wanted, _lockable));
         _lockable = FHE.allowThis(FHE.sub(_lockable, amount));
         _liquid = FHE.allowThis(FHE.sub(_liquid, amount));
 
         id = _tranches.length;
         uint64 unlocksAt = uint64(block.timestamp) + trancheTerm;
+        earningUntil = unlocksAt;
         _tranches.push(Tranche(amount, unlocksAt, false));
         emit TrancheLocked(id, unlocksAt);
     }
@@ -348,17 +412,57 @@ contract Parivault is ZamaBscConfig, ReentrancyGuard {
         _owed = FHE.allowThis(FHE.add(_owed, credited));
     }
 
-    /// @dev fillRatio - fillRatio * (1 - fillRatio) / 2^EXIT_COST_SHIFT, in 1/4096ths. The cost rounds down
-    ///      to zero when under 0.8% or over 99.2% of requests can be filled.
+    /// @dev Adds interest for the time a tranche was locked since the last call. Overlapping tranches count once.
+    ///      Everything that decides whether and how much is paid here is public, so the answer tells nobody
+    ///      anything. In particular it is never compared with an encrypted total: the fund must hold enough
+    ///      for the most that `totalMoves` could have brought in, or it pays no interest for this stretch.
+    function _accrueYield() private {
+        uint256 to = block.timestamp < earningUntil ? block.timestamp : earningUntil;
+        uint256 from = _accruedAt;
+        _accruedAt = uint64(block.timestamp);
+        if (to <= from) return;
+
+        uint256 scaled = (to - from) * yieldRate * (uint256(1) << CREDIT_BITS) + _growthCarry;
+        uint256 growth = scaled / YEAR_BPS;
+        _growthCarry = uint64(scaled % YEAR_BPS);
+        if (growth == 0) return;
+        if (growth > MAX_GROWTH) growth = MAX_GROWTH;
+
+        uint256 worst = ((_mostActive() * growth) >> CREDIT_BITS) + 1;
+        if (yieldCommitted + worst > yieldFunded) return;
+        yieldCommitted += uint64(worst);
+
+        uint64 roundUp = (uint64(1) << CREDIT_BITS) - 1;
+        euint64 paid = FHE.shr(FHE.add(FHE.mul(_active, uint64(growth)), roundUp), CREDIT_BITS);
+        _creditIndex = FHE.allowThis(FHE.add(_creditIndex, uint64(growth)));
+        _owed = FHE.allowThis(FHE.add(_owed, paid));
+        _liquid = FHE.allowThis(FHE.add(_liquid, paid));
+    }
+
+    /// @dev No more than this can be earning. Deposits stop once `CAPACITY` is owed. The second `CAPACITY` is
+    ///      room for exit costs credited after that, which would take over a hundred full runs to fill.
+    function _mostActive() private view returns (uint256) {
+        uint256 deposited = uint256(totalMoves) * MAX_DEPOSIT;
+        uint256 most = 2 * uint256(CAPACITY);
+        return (deposited < most ? deposited : most) + yieldCommitted;
+    }
+
+    /// @dev fillRatio less the exit cost described at `EXIT_COST_SHIFT`, in 1/4096ths. The cost rounds down to
+    ///      zero when under 0.4% or over 99.2% of requests can be filled.
     function _afterExitCost(euint64 fillRatio) private returns (euint64) {
         euint32 fill = FHE.asEuint32(fillRatio);
-        euint32 product = FHE.mul(fill, FHE.sub(uint32(EncryptedRatio.ONE), fill));
+        euint32 mild = FHE.sub(uint32(EncryptedRatio.ONE), fill);
+        // Wraps when more than half is filled, but is not chosen then.
+        euint32 deep = FHE.sub(uint32(2 * EncryptedRatio.ONE), FHE.shl(fill, 2));
+        euint32 product = FHE.mul(fill, FHE.select(FHE.lt(fill, DEEP_SHORTAGE), deep, mild));
         return FHE.asEuint64(FHE.sub(fill, FHE.shr(product, EncryptedRatio.BITS + EXIT_COST_SHIFT)));
     }
 
     function _isSolvent() private returns (ebool solvent) {
         euint64 held = _orZero(asset.confidentialBalanceOf(address(this)));
-        solvent = FHE.allowThis(FHE.ge(held, FHE.add(_owed, _surplus)));
+        // Money set aside for interest must not hide a gap in what holders are owed.
+        uint64 setAside = yieldFunded - yieldCommitted;
+        solvent = FHE.allowThis(FHE.ge(held, FHE.add(FHE.add(_owed, _surplus), setAside)));
         FHE.makePubliclyDecryptable(solvent);
     }
 
@@ -367,6 +471,7 @@ contract Parivault is ZamaBscConfig, ReentrancyGuard {
     ///      bit. Each move reserves room for a full-size deposit instead, using only the public move count and
     ///      the total at the last seal.
     function _pull(euint64 amount) private returns (euint64) {
+        totalMoves++;
         uint64 reserved = ++currentMoves * MAX_DEPOSIT;
         bool open = reserved <= CAPACITY;
         ebool sized = FHE.le(amount, open ? MAX_DEPOSIT : 0);

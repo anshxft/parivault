@@ -5,7 +5,7 @@ import { cost, GAS, neededNow, Interrupted, JOIN_USDC, remaining, type Helper, t
 const newcomer = (): Helper => ({ movedIn: -1, waiting: false, publicUsdc: 0n, approved: false, hasPrivate: false, allowsFund: false })
 const start = (): State => ({
   now: 1000, round: 1, closesAt: 900, manager: { movedIn: 0, waiting: true }, second: newcomer(), third: newcomer(),
-  firstRound: 1, locksBefore: 0, locks: [], totalsOpen: false,
+  firstRound: 1, locksBefore: 0, locks: [], proposed: false, totalsOpen: false,
 })
 
 /** What the chain would look like after the step. */
@@ -19,6 +19,7 @@ function after(state: State, { name, by }: Step): State {
     case 'join': case 'leave': return change({ movedIn: state.round, waiting: true })
     case 'closeQuiet': return { ...state, round: state.round + 1, closesAt: state.now + 300 }
     case 'closeRun': return { ...state, round: state.round + 1, closesAt: state.now + 300, totalsOpenAt: state.now + 1800 }
+    case 'propose': return { ...state, proposed: true }
     case 'lock': return { ...state, locks: [...state.locks, { unlocksAt: state.now + 3600, returned: false }] }
     case 'collect': return change({ waiting: false })
     case 'openTotals': return { ...state, totalsOpen: true }
@@ -38,8 +39,8 @@ test('goes from nothing to the end, one step at a time, never early', () => {
   }
   const leaving = story.flatMap((line, i) => (line.endsWith(' leave') ? [i] : []))
   assert.equal(leaving.length, 3)
-  assert.ok(story.indexOf('manager lock') > story.indexOf('manager closeQuiet'))
-  assert.ok(Math.min(...leaving) > story.indexOf('manager lock'))
+  assert.ok(story.indexOf('manager propose') > story.indexOf('manager closeQuiet'))
+  assert.ok(Math.min(...leaving) > story.indexOf('second lock'))
   assert.ok(story.indexOf('manager closeRun') > Math.max(...leaving))
   assert.equal(story.at(-1), 'manager returnLock')
 })

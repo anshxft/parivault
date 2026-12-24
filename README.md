@@ -24,7 +24,8 @@ Parivault is about that day.
 2. **Close.** When the timer ends, anyone can close the round. The contract adds up the encrypted requests and works out
    one share for all of them, without decrypting any.
 3. **Collect.** Each person is paid the same share of what they asked for. If cash was short, the rest stays in the fund
-   as theirs. In a short round up to 3.125% is taken from each payout and goes to the people who stay.
+   as theirs. In a short round a part of each payout goes to the people who stay: 1.6% when half can be paid, and about
+   6% when there is almost no cash.
 
 At every close the contract also tests whether it holds what it owes, and anyone can read the yes or no.
 
@@ -33,12 +34,23 @@ At every close the contract also tests whether it holds what it owes, and anyone
 | | Your amounts | Which way you moved | Round totals |
 |---|---|---|---|
 | You | Yes | Yes | After they are published |
-| The manager | No | No | When the round closes |
-| Everyone else | No | No | After a delay, and the manager cannot stop it |
+| The council | No | No | When the round closes |
+| Everyone else | No | No | After a delay, and the council cannot stop it |
 
 Totals show zero when fewer than three wallets withdrew, because a total could then be one person's amount. Your wallet
 address and the time of your move are public. The [threat model](docs/THREAT_MODEL.md) lists the limits that remain and
-two leaks we found in our own first version and fixed. The [design](docs/DESIGN.md) explains how a round works inside.
+two leaks we found in our own first version and fixed.
+
+```mermaid
+flowchart LR
+  you["You"] -- "encrypted move" --> fund["Parivault"]
+  council["Council, 2 of 3"] -- "locks cash for a fixed time" --> fund
+  anyone["Anyone, or the keeper"] -- "closes rounds" --> fund
+  fund -- "same share for everyone" --> you
+  fund -- "yes or no: holds what it owes" --> world["Everyone"]
+```
+
+The [design](docs/DESIGN.md) has the full picture and the life of a round.
 
 ## Live on BNB testnet
 
@@ -100,6 +112,28 @@ the keeper's manners, not a rule of the contract: anyone may still close a finis
 
 `npm run rehearse` plays a whole shortage on a local chain and lets the keeper finish it. It needs Foundry and about a minute.
 
+### Hosting the keeper
+
+It needs a computer that is always on and has Docker. Nothing in it needs a paid service. Make a wallet for it that holds only a
+little test BNB, and not one of the council's:
+
+```sh
+cast wallet import keeper --interactive
+cd keeper
+printf '%s' 'the password' > wallet-password.txt && chmod 600 wallet-password.txt
+docker compose up -d --build
+curl http://127.0.0.1:8080/health
+```
+
+`/health` answers 200 while the keeper is well. It answers 503, with the reason, when it has not managed a complete look at the
+fund for three minutes, when a transaction failed, or when its wallet is out of test BNB. Point any uptime monitor at it. The
+container restarts by itself, writes one JSON object per line to its log, and keeps trying when the endpoint is down. Password and
+wallet file are mounted read-only and are not part of the image.
+
+If no keeper runs, nothing is lost. The fund page shows **Close the round** to everyone as soon as the timer ends.
+
+### A shortage with three wallets
+
 A real shortage on the live fund, with three wallets:
 
 ```sh
@@ -107,8 +141,8 @@ npm run shortage -- --account <wallet name>           # lists the steps and the 
 npm run shortage -- --account <wallet name> --send    # plays it on BNB testnet
 ```
 
-The wallet must be the one that manages the fund, and needs about 0.003 test BNB. Two more wallets are worked out from its
-key, and it pays their fees. The command can be stopped and started again at any point. `npm run rehearse:testnet` plays the
+The wallet must be on the council, and needs about 0.003 test BNB. Two more wallets are worked out from its key. It pays
+their fees, and the second one agrees to the lock. The command can be stopped and started again at any point. `npm run rehearse:testnet` plays the
 same story on a private copy of BNB testnet, with amounts encrypted by Zama's real service. That takes about five minutes.
 
 ## How it is built
@@ -116,8 +150,9 @@ same story on a private copy of BNB testnet, with amounts encrypted by Zama's re
 | Folder | What is in it |
 |---|---|
 | `contracts/src/Parivault.sol` | The fund: moves, closing, payouts, locks and disclosure |
+| `contracts/src/Council.sol` | The three people who may lock cash, two at a time |
 | `contracts/src/EncryptedRatio.sol` | Finds the shared payout ratio. FHEVM cannot divide by an encrypted number, so this does long division on encrypted numbers, one bit at a time |
-| `contracts/test` | 40 local tests, including the attacks in the threat model and random rounds compared with a plain-number copy of the rules |
+| `contracts/test` | 62 local tests, including the attacks in the threat model and random rounds compared with a plain-number copy of the rules |
 | `keeper` | Decides what is due from public data, tries each transaction before sending it, and signs with a password-protected wallet |
 | `web/src/vault` | The vault door: a scroll-driven film of rendered frames on the opening page, and a live 3D door on the demo and fund pages that throws one bolt per wallet |
 | `web/src/landing` | The opening page: tile mosaic, ring of moves, vault chapter, card stack, round wheel, attacks and questions |
@@ -146,9 +181,13 @@ bash publish.sh wide tall clips stills
 
 ## What is not real yet
 
-- The slow assets are time locks. No money is invested, so there is no yield.
-- One manager wallet controls locking. It cannot withdraw anyone's money.
-- The keeper is not hosted anywhere yet. Until it is, somebody has to run it or press the button to close a round.
+- The slow assets are time locks. Nothing is invested. The interest is play money put in beforehand, at a rate sped up a hundred
+  times (500% a year stands for 5%) so that it shows within an hour.
+- The council needs two of three wallets, but on testnet one person holds all three. That tests the code. It does not spread the
+  power.
+- The keeper can be hosted with Docker, but nobody hosts it yet. Until then somebody has to run it or press the button to close a
+  round.
+- Nobody outside the project has audited the contracts.
 
 ## Licence
 

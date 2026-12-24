@@ -6,7 +6,7 @@ import { SightTable, type SightRow } from '../ui/SightTable'
 import { ChainRecord, MoveControls } from './ChainView'
 import { useChainMove } from './useChainMove'
 
-const VIEWERS = ['You', 'Manager', 'Everyone']
+const VIEWERS = ['You', 'Council', 'Everyone']
 const ROWS: SightRow[] = [
   { what: 'What you asked for', cells: ['100.00', null, null] },
   { what: 'Which way you moved', cells: ['Out', null, null] },
@@ -37,8 +37,8 @@ export function CardStack() {
         <Card
           index={1}
           clip="glass"
-          title="Even the manager can't read your amounts"
-          text="The manager sees the round's total at the close, to plan the cash. They never see yours."
+          title="Even the council can't read your amounts"
+          text="Its three members can read a closed round's total, to plan the cash. They never see yours."
         >
           <SightTable dense labelledBy="sealed" viewers={VIEWERS} rows={ROWS} />
         </Card>
