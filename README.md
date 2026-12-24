@@ -5,6 +5,8 @@ A fund with encrypted withdrawals. Nobody can watch the exit, and nobody gains b
 Built on Zama FHEVM and BNB Chain for the Zama Developer Program, Season 6. It runs on BNB testnet with play money and
 has not been audited. The name joins *pari passu*, an equal share for everyone, and *vault*.
 
+**[parivault.vercel.app](https://parivault.vercel.app)**. The [demo](https://parivault.vercel.app/#demo) needs no wallet.
+
 ## The problem
 
 A run starts when people see others leaving. On 9 March 2023 Silicon Valley Bank
