@@ -1,0 +1,155 @@
+# Parivault
+
+A fund with encrypted withdrawals. Nobody can watch the exit, and nobody gains by reaching it first.
+
+Built on Zama FHEVM and BNB Chain for the Zama Developer Program, Season 6. It runs on BNB testnet with play money and
+has not been audited. The name joins *pari passu*, an equal share for everyone, and *vault*.
+
+## The problem
+
+A run starts when people see others leaving. On 9 March 2023 Silicon Valley Bank
+[lost over $40 billion in deposits](https://www.federalreserve.gov/publications/2023-April-SVB-Executive-Summary.htm) in
+one day. On a public blockchain it is worse: every withdrawal request is visible the moment it is sent, and whoever is
+first in the queue is paid first.
+
+A fund that holds slow assets, such as loans or treasury bills, will sometimes have less cash than people ask for.
+Parivault is about that day.
+
+## How a round works
+
+1. **Move.** Your browser encrypts two amounts, a deposit and a withdrawal, and sends both. A deposit, a withdrawal and a
+   blank move look alike on chain.
+2. **Close.** When the timer ends, anyone can close the round. The contract adds up the encrypted requests and works out
+   one share for all of them, without decrypting any.
+3. **Collect.** Each person is paid the same share of what they asked for. If cash was short, the rest stays in the fund
+   as theirs. In a short round up to 3.125% is taken from each payout and goes to the people who stay.
+
+At every close the contract also tests whether it holds what it owes, and anyone can read the yes or no.
+
+## Who can see what
+
+| | Your amounts | Which way you moved | Round totals |
+|---|---|---|---|
+| You | Yes | Yes | After they are published |
+| The manager | No | No | When the round closes |
+| Everyone else | No | No | After a delay, and the manager cannot stop it |
+
+Totals show zero when fewer than three wallets withdrew, because a total could then be one person's amount. Your wallet
+address and the time of your move are public. The [threat model](docs/THREAT_MODEL.md) lists the limits that remain and
+two leaks we found in our own first version and fixed. The [design](docs/DESIGN.md) explains how a round works inside.
+
+## Live on BNB testnet
+
+| | |
+|---|---|
+| Fund | [`0xdE03727BeE1e94451dD5C4189350645292cbD4fa`](https://testnet.bscscan.com/address/0xdE03727BeE1e94451dD5C4189350645292cbD4fa) |
+| Verified source | [Sourcify](https://repo.sourcify.dev/97/0xdE03727BeE1e94451dD5C4189350645292cbD4fa) |
+| Encrypted deposit | [`0xe2c4eaf4…69914`](https://testnet.bscscan.com/tx/0xe2c4eaf4e6bb1690c4777923fdb89d6aa4a22e53dee35891699d586f68a69914) |
+| First round closed | [`0x7b8f0ed1…32f0b4`](https://testnet.bscscan.com/tx/0x7b8f0ed12242f1d78ca8014ecee3e30a97ecb2e7fd23b1a1c4fd7e027c32f0b4) |
+
+Withdrawing, collecting and a short round pass in the tests below. They have not been run on the public testnet yet.
+
+## Run it
+
+You need Node 24 and [Foundry](https://getfoundry.sh).
+
+The website:
+
+```sh
+cd web
+npm ci
+cp .env.example .env.local   # then fill in the values below
+npm run dev
+```
+
+```sh
+VITE_FUND_ADDRESS=0xdE03727BeE1e94451dD5C4189350645292cbD4fa
+VITE_FUND_BLOCK=150145208
+```
+
+`#demo` plays a shortage in the browser, with no wallet, and sends nothing anywhere. `#proof` lets anyone check the live
+fund without a wallet: each closed round's solvency answer from Zama, and Sourcify's verdict on the code. `#fund` opens the live fund.
+
+The contracts:
+
+```sh
+cd contracts
+npm ci
+forge soldeer install
+forge test --no-match-path "test/fork/*"
+```
+
+With `FORK=true`, `forge test --match-path "test/fork/*"` runs the same contract against a copy of live BNB testnet. One of
+those tests rebuilds the fund from this source and checks that the live address holds exactly the same code.
+
+The keeper, which does the fund's routine work so that nobody has to press the buttons:
+
+```sh
+cd keeper
+npm ci
+npm start                                      # shows what is due on the live fund, sends nothing
+npm start -- --send --account <wallet name>    # sends it, from a wallet made with `cast wallet import`
+npm start -- --help
+```
+
+It returns matured locks, then closes a finished round, then opens old totals. It leaves empty rounds alone. A round with
+fewer than three wallets waits up to an hour for company, because a total over one or two people says too much. This is
+the keeper's manners, not a rule of the contract: anyone may still close a finished round.
+
+`npm run rehearse` plays a whole shortage on a local chain and lets the keeper finish it. It needs Foundry and about a minute.
+
+A real shortage on the live fund, with three wallets:
+
+```sh
+npm run shortage -- --account <wallet name>           # lists the steps and the cost, sends nothing
+npm run shortage -- --account <wallet name> --send    # plays it on BNB testnet
+```
+
+The wallet must be the one that manages the fund, and needs about 0.003 test BNB. Two more wallets are worked out from its
+key, and it pays their fees. The command can be stopped and started again at any point. `npm run rehearse:testnet` plays the
+same story on a private copy of BNB testnet, with amounts encrypted by Zama's real service. That takes about five minutes.
+
+## How it is built
+
+| Folder | What is in it |
+|---|---|
+| `contracts/src/Parivault.sol` | The fund: moves, closing, payouts, locks and disclosure |
+| `contracts/src/EncryptedRatio.sol` | Finds the shared payout ratio. FHEVM cannot divide by an encrypted number, so this does long division on encrypted numbers, one bit at a time |
+| `contracts/test` | 40 local tests, including the attacks in the threat model and random rounds compared with a plain-number copy of the rules |
+| `keeper` | Decides what is due from public data, tries each transaction before sending it, and signs with a password-protected wallet |
+| `web/src/vault` | The vault door: a scroll-driven film of rendered frames on the opening page, and a live 3D door on the demo and fund pages that throws one bolt per wallet |
+| `web/src/landing` | The opening page: tile mosaic, ring of moves, vault chapter, card stack, round wheel, attacks and questions |
+| `web/src/mosaic` | The shapes, close-ups and fixed pattern of the opening mosaic |
+| `web/src/motion` | One clock for smooth scroll (Lenis) and scrubbed scenes (GSAP), with a still version for reduced motion |
+| `web/src/demo` | The shortage demo. Its arithmetic is tested against numbers produced for the contract |
+| `web/src/fund` | Encryption, decryption and transactions |
+| `blender` | Python that models and renders the vault, the card loops and the coin. No downloaded models or textures |
+
+`.github/workflows/checks.yml` runs the tests, the linter and the builds, and checks that the source still builds the exact
+code that is live.
+
+Amounts are ERC-7984 confidential USDC. The contract uses OpenZeppelin's confidential contracts, and the website uses
+Zama's React SDK.
+
+To render the pictures again you need Blender 5.2 and ffmpeg. From `blender`:
+
+```sh
+blender -b -P chapter.py -- out/wide wide 1 144 1 100
+blender -b -P chapter.py -- out/tall tall 1 144 2 100
+blender -b -P clips.py -- all out/clips 1 96 1 80
+blender -b -P stills.py -- out/stills 100
+blender -b -P export.py -- ../web/public/vault/door.glb
+bash publish.sh wide tall clips stills
+```
+
+## What is not real yet
+
+- The slow assets are time locks. No money is invested, so there is no yield.
+- One manager wallet controls locking. It cannot withdraw anyone's money.
+- The keeper is not hosted anywhere yet. Until it is, somebody has to run it or press the button to close a round.
+
+## Licence
+
+[MIT](LICENSE). The packages it uses keep their own licences, and the website lists them all at `/licences.txt`. Two are worth
+knowing before you build on this. Zama's libraries are BSD-3-Clause-Clear, which grants no patent rights. GSAP is free under its own
+[standard licence](https://gsap.com/standard-license), which is not an open-source one.

@@ -1,0 +1,90 @@
+import { useState, type FormEvent } from 'react'
+import { parseUsdc } from '../fund/amount'
+import { useAction } from '../fund/useAction'
+import { useFundWrites } from '../fund/useFundWrites'
+import { cn } from '../lib/utils'
+import { ActionNote } from './ActionNote'
+import { Button } from './Button'
+import { Choice } from './Choice'
+
+type Direction = 'deposit' | 'withdraw'
+/** MAX_DEPOSIT in Parivault.sol. A larger deposit would go through on chain but move nothing. */
+const MAX_DEPOSIT = 1n << 37n
+const COPY = {
+  deposit: { tab: 'Deposit', submit: 'Deposit', done: 'Deposit sent. On chain it looks like any other move.' },
+  withdraw: {
+    tab: 'Withdraw',
+    submit: 'Request withdrawal',
+    done: 'Withdrawal requested. It is paid after this round closes.',
+  },
+} as const
+const DIRECTIONS = (['deposit', 'withdraw'] as const).map((value) => ({ value, label: COPY[value].tab }))
+
+export function MoveForm({ onMoved }: { onMoved: () => Promise<void> }) {
+  const [direction, setDirection] = useState<Direction>('deposit')
+  const [text, setText] = useState('')
+  const [problem, setProblem] = useState<string>()
+  const action = useAction()
+  const { move } = useFundWrites()
+
+  const send = (deposit: bigint, withdraw: bigint, done: string) =>
+    action.run(done, async (stage) => {
+      await move(deposit, withdraw, stage)
+      setText('')
+      await onMoved()
+    })
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault()
+    const amount = parseUsdc(text)
+    if (!amount.ok) return setProblem(amount.reason)
+    const isDeposit = direction === 'deposit'
+    if (isDeposit && amount.units > MAX_DEPOSIT) return setProblem('One deposit can be at most 137,438 USDC. Split it into several.')
+    setProblem(undefined)
+    void send(isDeposit ? amount.units : 0n, isDeposit ? 0n : amount.units, COPY[direction].done)
+  }
+
+  return (
+    <section aria-labelledby="move">
+      <h2 id="move" className="text-2xl">
+        Make a move
+      </h2>
+      <form onSubmit={submit} noValidate className="mt-5 max-w-md">
+        <fieldset disabled={action.busy}>
+          <Choice name="direction" legend="Direction" options={DIRECTIONS} value={direction} onChange={setDirection} />
+          <label htmlFor="amount" className="mt-5 block font-semibold">
+            Amount in USDC
+          </label>
+          <input
+            id="amount"
+            inputMode="decimal"
+            autoComplete="off"
+            placeholder="250.00"
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            aria-invalid={problem !== undefined}
+            aria-describedby="amount-note"
+            className="mt-1.5 w-full rounded-2xl border border-ink/35 bg-white px-4 py-3 text-2xl font-semibold placeholder:font-normal placeholder:text-ink/45"
+          />
+          <p id="amount-note" className={cn('mt-1.5 text-[0.95rem]', problem ? 'font-medium text-alert' : 'text-ink/80')}>
+            {problem ??
+              (direction === 'deposit'
+                ? 'If your wallet holds less than this, nothing moves.'
+                : 'Asking for more than you have withdraws everything.')}
+          </p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Button type="submit">{COPY[direction].submit}</Button>
+            <Button look="quiet" onClick={() => void send(0n, 0n, 'Blank move sent. No money moved.')}>
+              Send a blank move
+            </Button>
+          </div>
+        </fieldset>
+      </form>
+      <ActionNote {...action} className="mt-3" />
+      <p className="mt-2 max-w-[52ch] text-ink/80">
+        A blank move throws a bolt on the door and moves no money. On chain nobody can tell it from a withdrawal, so
+        people who are leaving stand out less.
+      </p>
+    </section>
+  )
+}

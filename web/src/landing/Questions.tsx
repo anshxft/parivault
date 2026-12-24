@@ -1,0 +1,56 @@
+import { PlusIcon } from '@phosphor-icons/react/dist/csr/Plus'
+
+const QUESTIONS = [
+  {
+    ask: 'Can the manager take my money?',
+    answer:
+      'No. The manager can lock cash for a fixed time, up to what was there at the last close. The money never leaves the contract, and when the time is up anyone can return it to cash.',
+  },
+  {
+    ask: 'What does leaving cost?',
+    answer:
+      'Nothing when there is enough cash for everyone. In a short round up to 3.125% is taken from what you are paid, and that goes to the people who stay. It makes running a little less attractive.',
+  },
+  {
+    ask: 'What if I am the only one leaving?',
+    answer:
+      'The total for that round reads zero, so it does not show your amount. People can still see that your wallet moved, and blank moves from others give you company. In a very quiet round that is short of cash, a large holder may be able to estimate a lone deposit from their own payout.',
+  },
+  {
+    ask: 'Where does the yield come from?',
+    answer:
+      'There is none yet. The slow assets here are time locks. They stand in for loans or treasury bills, so that a shortage can really happen on testnet.',
+  },
+  {
+    ask: 'Who closes a round?',
+    answer: 'Anyone, once the timer ends. No one has special rights to close it, delay it or pick who is paid. A small program in our code can do it on a timer, and anyone can run it.',
+  },
+  {
+    ask: 'What do I need to try the live fund?',
+    answer:
+      'A browser wallet and a little test BNB for fees. The fund gives you play USDC and walks you through the rest. To see a run without any of that, use the demo.',
+  },
+]
+
+export function Questions() {
+  return (
+    <section id="questions" aria-labelledby="questions-title" className="scroll-mt-20">
+      <div className="mx-auto grid max-w-[90rem] gap-x-16 gap-y-10 px-5 py-24 sm:px-8 md:py-32 lg:grid-cols-2">
+        <h2 id="questions-title" className="title max-w-[14ch] lg:sticky lg:top-28 lg:self-start">
+          Questions before you join
+        </h2>
+        <div className="border-t border-ink/20">
+          {QUESTIONS.map(({ ask, answer }, i) => (
+            <details key={ask} name="questions" open={i === 0} className="answer group border-b border-ink/20">
+              <summary className="flex min-h-18 cursor-pointer list-none items-center justify-between gap-6 py-4 text-xl font-semibold tracking-tight [&::-webkit-details-marker]:hidden">
+                {ask}
+                <PlusIcon aria-hidden="true" className="size-7 shrink-0 transition-transform duration-300 ease-(--ease-out) group-open:rotate-45 motion-reduce:transition-none" />
+              </summary>
+              <p className="max-w-[58ch] pb-7 text-lg leading-relaxed text-ink/90">{answer}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}

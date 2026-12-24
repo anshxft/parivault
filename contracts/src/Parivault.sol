@@ -1,0 +1,413 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.27;
+
+import {FHE, ebool, euint32, euint64, euint128, externalEuint64} from "@fhevm/solidity/lib/FHE.sol";
+import {ZamaBscConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
+import {IERC7984} from "@openzeppelin/confidential-contracts/interfaces/IERC7984.sol";
+import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import {EncryptedRatio} from "./EncryptedRatio.sol";
+
+/// @title Parivault
+/// @notice A pooled fund whose redemption queue is encrypted, so a run has nothing to feed on.
+/// @dev Part of the fund is liquid, the rest sits in time-locked tranches. Each epoch collects encrypted
+///      redemption requests. Sealing it computes one encrypted fill ratio, min(1, liquid / requested),
+///      and every request in that epoch is filled at that same ratio. What is not filled returns to the
+///      holder's position, so no request is ever senior to another.
+///
+///      When an epoch falls short, the filled part of each request pays an exit cost that grows with the
+///      shortage. The cost stays in the fund and is credited at later seals to whoever is still holding.
+///      This does not hide a shortage from someone who probes with a tiny redemption. It taxes acting on
+///      what the probe shows, so leaving out of fear alone is the losing move while the fund is sound.
+///
+///      Deposits and redemptions share one entry point, `move`, and always touch the same storage and
+///      token calls. An observer sees that a wallet used the fund, not which way the money went.
+///
+///      Unaudited testnet software. Tranches model illiquid assets; no real asset is bought.
+contract Parivault is ZamaBscConfig, ReentrancyGuard {
+    using EncryptedRatio for euint64;
+
+    struct Holder {
+        euint64 position; // earning balance
+        euint64 requested; // redemption waiting in `requestEpoch`
+        euint64 lastFill; // amount paid at the latest settlement
+        euint64 creditSeen; // value of `_creditIndex` already applied to `position`
+        uint64 requestEpoch;
+    }
+
+    struct Epoch {
+        euint64 requested; // zero when fewer than `minCrowd` wallets withdrew
+        euint64 paid; // zero in the same case
+        euint64 fillRatio; // share of each request that leaves the queue
+        euint64 payRatio; // share of each request that is paid, after the exit cost
+        ebool solvent;
+        euint64 liquidAfter; // zero when fewer than `minCrowd` wallets deposited
+        uint64 sealedAt;
+        uint32 crowd; // wallets that moved during the epoch
+        bool disclosed;
+    }
+
+    struct Tranche {
+        euint64 amount;
+        uint64 unlocksAt;
+        bool returned;
+    }
+
+    /// @dev Keeps amount * 4096 inside 64 bits. About 1.1 billion units of a 6-decimal token.
+    uint64 public constant CAPACITY = uint64(1) << 50;
+    /// @notice Most one move can deposit, about 137,000 units of a 6-decimal token. Larger deposits move zero.
+    uint64 public constant MAX_DEPOSIT = uint64(1) << 37;
+    /// @notice Exit cost is fill * (1 - fillRatio) / 2^5, so at most 3.125% as liquidity nears zero.
+    uint8 public constant EXIT_COST_SHIFT = 5;
+    /// @notice One seal credits holders at most 1/2^6 of their position. The rest waits for later seals.
+    uint8 public constant CREDIT_SHIFT = 6;
+    uint8 private constant CREDIT_BITS = EncryptedRatio.BITS + CREDIT_SHIFT;
+
+    IERC7984 public immutable asset;
+    address public immutable manager;
+    uint64 public immutable epochLength;
+    uint64 public immutable disclosureDelay;
+    uint64 public immutable trancheTerm;
+    /// @notice Totals over fewer real amounts than this are shown as zero, because a total over one or two
+    ///         people is close to reading them directly. Blank moves do not count. The contract counts
+    ///         wallets, so one person using several still counts more than once.
+    uint32 public immutable minCrowd;
+
+    uint64 public currentEpoch;
+    uint64 public epochStartedAt;
+    uint32 public currentCrowd;
+    uint64 public currentMoves; // moves this epoch, counting repeats by one wallet
+
+    euint64 private _liquid;
+    euint64 private _requested;
+    euint64 private _lockable; // liquid at the last seal that the manager has not locked since
+    euint64 private _active; // sum of settled positions, the base for credits
+    euint64 private _surplus; // exit costs not yet credited
+    euint64 private _creditIndex; // running credit per unit of position, in 1/2^18ths
+    euint64 private _owed; // upper bound on everything the fund owes holders
+    euint64 private _owedAtSeal; // `_owed` when the last epoch closed
+    euint32 private _leavers; // wallets whose first move this epoch withdrew something
+    euint32 private _joiners; // wallets whose first move this epoch deposited something
+    mapping(address => Holder) private _holders;
+    mapping(uint64 => Epoch) private _epochs;
+    Tranche[] private _tranches;
+
+    event Moved(address indexed holder, uint64 indexed epoch);
+    event Settled(address indexed holder, uint64 indexed epoch);
+    event EpochSealed(uint64 indexed epoch, ebool solvent);
+    event EpochDisclosed(uint64 indexed epoch, euint64 requested, euint64 paid);
+    event TrancheLocked(uint256 indexed id, uint64 unlocksAt);
+    event TrancheReturned(uint256 indexed id);
+
+    error NotManager();
+    error InvalidConfig();
+    error EpochStillOpen(uint64 opensAt);
+    error EpochNotSealed();
+    error NothingToSettle();
+    error TooEarly(uint64 allowedAt);
+    error AlreadyDone();
+    error CrowdTooSmall(uint32 crowd, uint32 needed);
+
+    constructor(
+        IERC7984 asset_,
+        address manager_,
+        uint64 epochLength_,
+        uint64 disclosureDelay_,
+        uint64 trancheTerm_,
+        uint32 minCrowd_
+    ) {
+        if (address(asset_) == address(0) || manager_ == address(0) || epochLength_ == 0 || minCrowd_ == 0) {
+            revert InvalidConfig();
+        }
+        asset = asset_;
+        manager = manager_;
+        epochLength = epochLength_;
+        disclosureDelay = disclosureDelay_;
+        trancheTerm = trancheTerm_;
+        minCrowd = minCrowd_;
+        epochStartedAt = uint64(block.timestamp);
+
+        _liquid = FHE.allowThis(FHE.asEuint64(0));
+        _requested = FHE.allowThis(FHE.asEuint64(0));
+        _lockable = FHE.allowThis(FHE.asEuint64(0));
+        _active = FHE.allowThis(FHE.asEuint64(0));
+        _surplus = FHE.allowThis(FHE.asEuint64(0));
+        _creditIndex = FHE.allowThis(FHE.asEuint64(0));
+        _owed = FHE.allowThis(FHE.asEuint64(0));
+        _owedAtSeal = _owed;
+        _leavers = FHE.allowThis(FHE.asEuint32(0));
+        _joiners = FHE.allowThis(FHE.asEuint32(0));
+    }
+
+    // ----------------------------------------------------------------- holders
+
+    /// @notice Deposit, request a redemption, do both, or do neither (send two zeros as a decoy).
+    /// @dev The caller must first make this contract an operator on `asset`.
+    ///      Oversized redemptions are trimmed to the position. Deposits above `MAX_DEPOSIT` or capacity move zero.
+    function move(externalEuint64 depositIn, externalEuint64 redeemIn, bytes calldata proof) external nonReentrant {
+        euint64 deposit = FHE.fromExternal(depositIn, proof);
+        euint64 redeem = FHE.fromExternal(redeemIn, proof);
+
+        Holder storage h = _holders[msg.sender];
+        _applyCredit(h);
+        if (_needsSettlement(h)) _settle(msg.sender, h);
+        bool firstMove = !FHE.isInitialized(h.requested);
+
+        euint64 received = _pull(deposit);
+        euint64 position = FHE.add(h.position, received);
+        euint64 queued = FHE.min(redeem, position);
+        if (firstMove) _countWallet(received, queued);
+
+        _setPosition(h, msg.sender, FHE.sub(position, queued));
+        _setRequested(h, msg.sender, FHE.add(_orZero(h.requested), queued));
+        h.requestEpoch = currentEpoch;
+
+        _liquid = FHE.allowThis(FHE.add(_liquid, received));
+        _requested = FHE.allowThis(FHE.add(_requested, queued));
+        _active = FHE.allowThis(FHE.sub(FHE.add(_active, received), queued));
+        _owed = FHE.allowThis(FHE.add(_owed, received));
+
+        emit Moved(msg.sender, currentEpoch);
+    }
+
+    /// @notice Pay out a holder's request from a sealed epoch. Anyone may call it for anyone.
+    function settle(address holder) external nonReentrant {
+        Holder storage h = _holders[holder];
+        if (!_needsSettlement(h)) revert NothingToSettle();
+        _applyCredit(h);
+        _settle(holder, h);
+    }
+
+    // ------------------------------------------------------------------ epochs
+
+    /// @notice Close the current epoch and fix one encrypted fill ratio for every request in it.
+    function seal() external nonReentrant {
+        uint64 endsAt = epochStartedAt + epochLength;
+        if (block.timestamp < endsAt) revert EpochStillOpen(endsAt);
+
+        // Checked first because sealing only moves value between `_owed` and `_surplus`, never their sum,
+        // and a check at the end would sit on top of the deepest chain of encrypted operations.
+        ebool solvent = _isSolvent();
+        _creditStayers();
+
+        euint64 requested = _requested;
+        euint64 fillRatio = EncryptedRatio.cappedRatio(_liquid, requested);
+        euint64 payRatio = _afterExitCost(fillRatio);
+        euint64 paid = requested.apply_(payRatio);
+        euint64 exitCost = requested.apply_(FHE.sub(fillRatio, payRatio));
+
+        _liquid = FHE.allowThis(FHE.sub(_liquid, paid));
+        _lockable = _liquid;
+        _surplus = FHE.allowThis(FHE.add(_surplus, exitCost));
+        _owed = FHE.allowThis(FHE.sub(_owed, exitCost));
+        _owedAtSeal = _owed;
+
+        FHE.allowThis(fillRatio);
+        FHE.allowThis(payRatio);
+
+        uint64 sealedEpoch = currentEpoch;
+        _epochs[sealedEpoch] = Epoch({
+            requested: requested,
+            paid: paid,
+            fillRatio: fillRatio,
+            payRatio: payRatio,
+            solvent: solvent,
+            liquidAfter: _liquid,
+            sealedAt: uint64(block.timestamp),
+            crowd: currentCrowd,
+            disclosed: false
+        });
+        _showTotals(_epochs[sealedEpoch]);
+
+        _requested = FHE.allowThis(FHE.asEuint64(0));
+        currentEpoch = sealedEpoch + 1;
+        currentCrowd = 0;
+        currentMoves = 0;
+        _leavers = FHE.allowThis(FHE.asEuint32(0));
+        _joiners = FHE.allowThis(FHE.asEuint32(0));
+        epochStartedAt = uint64(block.timestamp);
+
+        emit EpochSealed(sealedEpoch, solvent);
+    }
+
+    /// @notice Open a sealed epoch's totals to everyone once the delay has passed. The manager cannot stop it.
+    function disclose(uint64 epoch) external {
+        Epoch storage e = _epochs[epoch];
+        if (e.sealedAt == 0) revert EpochNotSealed();
+        if (e.disclosed) revert AlreadyDone();
+        if (e.crowd < minCrowd) revert CrowdTooSmall(e.crowd, minCrowd);
+        uint64 allowedAt = e.sealedAt + disclosureDelay;
+        if (block.timestamp < allowedAt) revert TooEarly(allowedAt);
+
+        e.disclosed = true;
+        FHE.makePubliclyDecryptable(e.requested);
+        FHE.makePubliclyDecryptable(e.paid);
+        emit EpochDisclosed(epoch, e.requested, e.paid);
+    }
+
+    // ----------------------------------------------------------------- manager
+
+    /// @notice Move liquid money into a time-locked tranche. Tokens never leave this contract.
+    /// @dev Trimmed to what was liquid at the last seal, never to the live balance. Trimming to the live
+    ///      balance would let the manager lock "everything" between two deposits and read the first one.
+    ///      The manager cannot read the trimmed amount, because after a quiet epoch it could be one deposit.
+    function lockTranche(externalEuint64 amountIn, bytes calldata proof) external returns (uint256 id) {
+        if (msg.sender != manager) revert NotManager();
+        euint64 amount = FHE.allowThis(FHE.min(FHE.fromExternal(amountIn, proof), _lockable));
+        _lockable = FHE.allowThis(FHE.sub(_lockable, amount));
+        _liquid = FHE.allowThis(FHE.sub(_liquid, amount));
+
+        id = _tranches.length;
+        uint64 unlocksAt = uint64(block.timestamp) + trancheTerm;
+        _tranches.push(Tranche(amount, unlocksAt, false));
+        emit TrancheLocked(id, unlocksAt);
+    }
+
+    /// @notice Return a matured tranche to the liquid side. Anyone may call it.
+    function returnTranche(uint256 id) external {
+        Tranche storage t = _tranches[id];
+        if (t.returned) revert AlreadyDone();
+        if (block.timestamp < t.unlocksAt) revert TooEarly(t.unlocksAt);
+        t.returned = true;
+        _liquid = FHE.allowThis(FHE.add(_liquid, t.amount));
+        emit TrancheReturned(id);
+    }
+
+    // ------------------------------------------------------------------- views
+
+    function holderOf(address holder) external view returns (Holder memory) {
+        return _holders[holder];
+    }
+
+    function epochOf(uint64 epoch) external view returns (Epoch memory) {
+        return _epochs[epoch];
+    }
+
+    function trancheOf(uint256 id) external view returns (Tranche memory) {
+        return _tranches[id];
+    }
+
+    function trancheCount() external view returns (uint256) {
+        return _tranches.length;
+    }
+
+    function liquid() external view returns (euint64) {
+        return _liquid;
+    }
+
+    // ---------------------------------------------------------------- internal
+
+    function _needsSettlement(Holder storage h) private view returns (bool) {
+        return FHE.isInitialized(h.requested) && h.requestEpoch < currentEpoch;
+    }
+
+    /// @dev Must run before `position` changes, so credits only reach money that was in the fund at a seal.
+    ///      Exit costs are credited one seal after they are paid, so money deposited in between shares them.
+    function _applyCredit(Holder storage h) private {
+        if (!FHE.isInitialized(h.position)) {
+            h.position = FHE.allowThis(FHE.asEuint64(0));
+        } else if (euint64.unwrap(h.creditSeen) != euint64.unwrap(_creditIndex)) {
+            euint128 growth = FHE.asEuint128(FHE.sub(_creditIndex, h.creditSeen));
+            euint128 scaled = FHE.shr(FHE.mul(FHE.asEuint128(h.position), growth), CREDIT_BITS);
+            euint64 credit = FHE.asEuint64(scaled);
+            h.position = FHE.allowThis(FHE.add(h.position, credit));
+            _active = FHE.allowThis(FHE.add(_active, credit));
+        }
+        h.creditSeen = _creditIndex;
+    }
+
+    /// @dev Rounding favours the fund: fill and remainder each round down, so a holder can lose at most
+    ///      two base units and the sum of positions never exceeds `_owed`.
+    function _settle(address holder, Holder storage h) private {
+        uint64 epoch = h.requestEpoch;
+        Epoch storage e = _epochs[epoch];
+        euint64 pay = h.requested.apply_(e.payRatio);
+        euint64 unfilled = h.requested.apply_(FHE.sub(EncryptedRatio.ONE, e.fillRatio));
+
+        _setPosition(h, holder, FHE.add(h.position, unfilled));
+        _active = FHE.allowThis(FHE.add(_active, unfilled));
+        h.requested = euint64.wrap(0);
+
+        FHE.allowTransient(pay, address(asset));
+        euint64 sent = asset.confidentialTransfer(holder, pay);
+        h.lastFill = FHE.allowThis(sent);
+        FHE.allow(sent, holder);
+        _owed = FHE.allowThis(FHE.sub(_owed, sent));
+
+        emit Settled(holder, epoch);
+    }
+
+    /// @dev Credits exit costs from earlier epochs to positions active now. The rate rounds down and the
+    ///      amount booked as owed rounds up, so holders can always be paid what the index promises.
+    function _creditStayers() private {
+        euint64 rate = EncryptedRatio.cappedRatio(FHE.shl(_surplus, CREDIT_SHIFT), _active);
+        uint64 roundUp = (uint64(1) << CREDIT_BITS) - 1;
+        euint64 credited = FHE.shr(FHE.add(FHE.mul(_active, rate), roundUp), CREDIT_BITS);
+
+        _creditIndex = FHE.allowThis(FHE.add(_creditIndex, rate));
+        _surplus = FHE.allowThis(FHE.sub(_surplus, credited));
+        _owed = FHE.allowThis(FHE.add(_owed, credited));
+    }
+
+    /// @dev fillRatio - fillRatio * (1 - fillRatio) / 2^EXIT_COST_SHIFT, in 1/4096ths. The cost rounds down
+    ///      to zero when under 0.8% or over 99.2% of requests can be filled.
+    function _afterExitCost(euint64 fillRatio) private returns (euint64) {
+        euint32 fill = FHE.asEuint32(fillRatio);
+        euint32 product = FHE.mul(fill, FHE.sub(uint32(EncryptedRatio.ONE), fill));
+        return FHE.asEuint64(FHE.sub(fill, FHE.shr(product, EncryptedRatio.BITS + EXIT_COST_SHIFT)));
+    }
+
+    function _isSolvent() private returns (ebool solvent) {
+        euint64 held = _orZero(asset.confidentialBalanceOf(address(this)));
+        solvent = FHE.allowThis(FHE.ge(held, FHE.add(_owed, _surplus)));
+        FHE.makePubliclyDecryptable(solvent);
+    }
+
+    /// @dev Depositors see whether their deposit was accepted, so that answer must not depend on anyone else's
+    ///      amount in the open epoch. Comparing with the live total would let a large depositor read it bit by
+    ///      bit. Each move reserves room for a full-size deposit instead, using only the public move count and
+    ///      the total at the last seal.
+    function _pull(euint64 amount) private returns (euint64) {
+        uint64 reserved = ++currentMoves * MAX_DEPOSIT;
+        bool open = reserved <= CAPACITY;
+        ebool sized = FHE.le(amount, open ? MAX_DEPOSIT : 0);
+        ebool roomy = FHE.le(_owedAtSeal, open ? CAPACITY - reserved : 0);
+        euint64 accepted = FHE.select(FHE.and(sized, roomy), amount, FHE.asEuint64(0));
+        FHE.allowTransient(accepted, address(asset));
+        return asset.confidentialTransferFrom(msg.sender, address(this), accepted);
+    }
+
+    /// @dev Counts a wallet by its first move of the epoch only. Someone who sends a blank move first and
+    ///      withdraws later is left out, which can hide a total but never expose one.
+    function _countWallet(euint64 received, euint64 queued) private {
+        currentCrowd++;
+        _joiners = FHE.allowThis(FHE.add(_joiners, FHE.asEuint32(FHE.gt(received, 0))));
+        _leavers = FHE.allowThis(FHE.add(_leavers, FHE.asEuint32(FHE.gt(queued, 0))));
+    }
+
+    /// @dev Replaces totals over too few people with zero before anyone may read them. The manager plans
+    ///      liquidity from these only: a live balance would expose each deposit as a difference.
+    function _showTotals(Epoch storage e) private {
+        ebool enoughLeft = FHE.ge(_leavers, minCrowd);
+        ebool enoughJoined = FHE.ge(_joiners, minCrowd);
+        e.requested = FHE.allowThis(FHE.select(enoughLeft, e.requested, FHE.asEuint64(0)));
+        e.paid = FHE.allowThis(FHE.select(enoughLeft, e.paid, FHE.asEuint64(0)));
+        e.liquidAfter = FHE.allowThis(FHE.select(enoughJoined, e.liquidAfter, FHE.asEuint64(0)));
+        FHE.allow(e.requested, manager);
+        FHE.allow(e.paid, manager);
+        FHE.allow(e.liquidAfter, manager);
+    }
+
+    function _setPosition(Holder storage h, address holder, euint64 value) private {
+        h.position = FHE.allowThis(value);
+        FHE.allow(value, holder);
+    }
+
+    function _setRequested(Holder storage h, address holder, euint64 value) private {
+        h.requested = FHE.allowThis(value);
+        FHE.allow(value, holder);
+    }
+
+    function _orZero(euint64 value) private returns (euint64) {
+        return FHE.isInitialized(value) ? value : FHE.asEuint64(0);
+    }
+}

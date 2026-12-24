@@ -1,0 +1,43 @@
+import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
+import glsl from 'vite-plugin-glsl'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
+
+// Browsers only allow multi-threaded encryption on cross-origin isolated pages.
+// The production host must send the same two headers: see vercel.json.
+const headers = {
+  'Cross-Origin-Opener-Policy': 'same-origin',
+  'Cross-Origin-Embedder-Policy': 'require-corp',
+}
+
+/**
+ * Sites that show a link preview want the picture's full address. It comes from VITE_SITE_URL, or from Vercel's own
+ * variable. Without either there is no picture tag, rather than a broken one.
+ */
+function sharePicture(site: string | undefined): Plugin {
+  return {
+    name: 'share-picture',
+    transformIndexHtml() {
+      if (!site) return []
+      const picture = new URL('/share.jpg', site).href
+      return [
+        { tag: 'meta', attrs: { property: 'og:url', content: new URL('/', site).href } },
+        { tag: 'meta', attrs: { property: 'og:image', content: picture } },
+        { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
+        { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
+        { tag: 'meta', attrs: { property: 'og:image:alt', content: 'A round steel vault door, and the words: Nobody can watch the exit' } },
+        { tag: 'meta', attrs: { name: 'twitter:image', content: picture } },
+      ]
+    },
+  }
+}
+
+export default defineConfig(({ mode }) => {
+  const env = { ...loadEnv(mode, process.cwd(), ''), ...process.env }
+  const onVercel = env.VERCEL_PROJECT_PRODUCTION_URL && `https://${env.VERCEL_PROJECT_PRODUCTION_URL}`
+  return {
+    plugins: [react(), tailwindcss(), glsl(), sharePicture(env.VITE_SITE_URL || onVercel)],
+    server: { headers },
+    preview: { headers },
+  }
+})

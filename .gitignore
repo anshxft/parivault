@@ -1,0 +1,13 @@
+node_modules
+dist
+.env
+.env.*
+!.env.example
+blender/out
+__pycache__
+web/public/licences.txt
+contracts/dependencies
+contracts/out
+contracts/cache
+contracts/broadcast
+drafts

@@ -1,0 +1,112 @@
+import { useAccount, useDisconnect } from 'wagmi'
+import { isAddressEqual, type Address } from 'viem'
+import { CHAIN_ID, IS_DEPLOYED } from './config'
+import { explain } from './fund/errors'
+import { useChainNow, useFund, useHolder, type FundState } from './fund/useFund'
+import { useLedger, type Ledger } from './fund/useLedger'
+import { useReadiness } from './fund/useReadiness'
+import { useWarmEncryption } from './fund/useWarmEncryption'
+import { History } from './ui/History'
+import { Holdings } from './ui/Holdings'
+import { ManagerDesk } from './ui/ManagerDesk'
+import { MoveForm } from './ui/MoveForm'
+import { RoundHeader } from './ui/RoundHeader'
+import { VaultHeader } from './ui/VaultHeader'
+import { SiteFooter } from './ui/SiteFooter'
+import { SiteNav } from './ui/SiteNav'
+import { WalletSteps } from './ui/WalletSteps'
+import { CONNECT_ID, Welcome } from './ui/Welcome'
+
+export function App() {
+  const { address, chainId } = useAccount()
+  const { state, error, refresh } = useFund()
+  const now = useChainNow()
+  const { ledger, refresh: refreshLedger } = useLedger(state?.round ?? 0n)
+  const canWrite = address !== undefined && chainId === CHAIN_ID
+  const refreshAll = async () => {
+    await Promise.all([refresh(), refreshLedger()])
+  }
+
+  return (
+    <div className="min-h-dvh">
+      <SiteNav action={address ? <WalletButton address={address} /> : <GoToConnect />} />
+      {state ? (
+        <RoundHeader state={state} now={now} canWrite={canWrite} onChange={refreshAll} />
+      ) : (
+        <VaultHeader label="Fund status" bolts={0}>
+          <p className="max-w-[30ch] text-2xl font-semibold">
+            {!IS_DEPLOYED
+              ? 'No fund address is set for this build. Add VITE_FUND_ADDRESS and rebuild.'
+              : error
+                ? `The fund could not be read. ${explain(error)}`
+                : 'Reading the fund…'}
+          </p>
+        </VaultHeader>
+      )}
+      <main tabIndex={-1} className="mx-auto max-w-7xl px-5 py-16 sm:px-8 md:py-24">
+        {canWrite ? (
+          state && <Desk key={address} account={address} state={state} ledger={ledger} refreshFund={refreshAll} />
+        ) : (
+          <Welcome connected={address !== undefined} />
+        )}
+        {state && ledger && <History ledger={ledger} minCrowd={state.minCrowd} now={now} canWrite={canWrite} onChange={refreshAll} />}
+      </main>
+      <SiteFooter />
+    </div>
+  )
+}
+
+/** The page may offer several wallets, so the bar leads to the choice instead of picking one. */
+function GoToConnect() {
+  return (
+    <button
+      type="button"
+      onClick={() => document.getElementById(CONNECT_ID)?.scrollIntoView()}
+      className="min-h-11 cursor-pointer rounded-full bg-ink px-5 font-semibold text-paper transition-transform duration-160 press in-[.on-dark]:bg-paper in-[.on-dark]:text-ink"
+    >
+      Connect
+    </button>
+  )
+}
+
+function WalletButton({ address }: { address: Address }) {
+  const { disconnect } = useDisconnect()
+  return (
+    <button
+      type="button"
+      onClick={() => disconnect()}
+      className="min-h-11 cursor-pointer rounded-full border border-current/40 px-4 font-semibold transition-colors hover:border-current"
+      aria-label={`Disconnect wallet ${address}`}
+    >
+      {address.slice(0, 6)}…{address.slice(-4)}
+      <span className="hidden font-normal sm:inline">, disconnect</span>
+    </button>
+  )
+}
+
+type DeskProps = { account: Address; state: FundState; ledger: Ledger | undefined; refreshFund: () => Promise<void> }
+
+function Desk({ account, state, ledger, refreshFund }: DeskProps) {
+  useWarmEncryption(account)
+  const ready = useReadiness(account)
+  const holder = useHolder(account, state.round)
+  const refresh = async () => {
+    await Promise.all([refreshFund(), ready.refresh(), holder.refresh()])
+  }
+  if (!ready.loaded) {
+    return <p className="text-lg">{ready.error ? explain(ready.error) : 'Reading your wallet…'}</p>
+  }
+  return (
+    <>
+      <div className="grid gap-x-16 gap-y-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+        <div className="rounded-[1.75rem] bg-white p-6 sm:p-9">
+          {ready.complete ? <MoveForm onMoved={refresh} /> : <WalletSteps ready={ready} />}
+        </div>
+        <Holdings holder={holder} walletHandle={ready.walletHandle} onChange={refresh} />
+      </div>
+      {ledger && isAddressEqual(ledger.manager, account) && (
+        <ManagerDesk lastRound={ledger.rounds[0]} minCrowd={state.minCrowd} onChange={refresh} />
+      )}
+    </>
+  )
+}

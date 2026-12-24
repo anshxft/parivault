@@ -1,0 +1,77 @@
+import { useReadContracts } from 'wagmi'
+import type { Address, Hex } from 'viem'
+import { CHAIN_ID, FUND, IS_DEPLOYED } from '../config'
+import { fundAbi } from './abi'
+
+const REFRESH_MS = 12_000
+const SHOWN = 5
+const fund = { address: FUND, abi: fundAbi, chainId: CHAIN_ID } as const
+
+export type PastRound = {
+  id: bigint
+  crowd: number
+  sealedAt: number
+  opensAt: number
+  disclosed: boolean
+  requested: Hex
+  paid: Hex
+  solvent: Hex
+  cashAfter: Hex
+}
+export type Tranche = { id: bigint; unlocksAt: number; returned: boolean }
+export type Ledger = { manager: Address; rounds: PastRound[]; tranches: Tranche[] }
+
+/** The latest closed rounds and locked tranches, newest first. `round` is the one still open. */
+export function useLedger(round: bigint) {
+  const base = useReadContracts({
+    allowFailure: false,
+    contracts: [
+      { ...fund, functionName: 'manager' },
+      { ...fund, functionName: 'disclosureDelay' },
+      { ...fund, functionName: 'trancheCount' },
+    ],
+    query: { enabled: IS_DEPLOYED, refetchInterval: REFRESH_MS },
+  })
+  const roundIds = latest(round)
+  const trancheIds = latest(base.data?.[2] ?? 0n)
+  const rounds = useReadContracts({
+    allowFailure: false,
+    contracts: roundIds.map((id) => ({ ...fund, functionName: 'epochOf', args: [id] }) as const),
+    query: { enabled: roundIds.length > 0, refetchInterval: REFRESH_MS },
+  })
+  const tranches = useReadContracts({
+    allowFailure: false,
+    contracts: trancheIds.map((id) => ({ ...fund, functionName: 'trancheOf', args: [id] }) as const),
+    query: { enabled: trancheIds.length > 0, refetchInterval: REFRESH_MS },
+  })
+
+  const ledger: Ledger | undefined = base.data && {
+    manager: base.data[0],
+    rounds: (rounds.data ?? []).map((epoch, i) => ({
+      id: roundIds[i]!,
+      crowd: epoch.crowd,
+      sealedAt: Number(epoch.sealedAt),
+      opensAt: Number(epoch.sealedAt + base.data[1]),
+      disclosed: epoch.disclosed,
+      requested: epoch.requested,
+      paid: epoch.paid,
+      solvent: epoch.solvent,
+      cashAfter: epoch.liquidAfter,
+    })),
+    tranches: (tranches.data ?? []).map((tranche, i) => ({
+      id: trancheIds[i]!,
+      unlocksAt: Number(tranche.unlocksAt),
+      returned: tranche.returned,
+    })),
+  }
+  const refresh = async () => {
+    await Promise.all([base.refetch(), rounds.refetch(), tranches.refetch()])
+  }
+  return { ledger, error: base.error ?? rounds.error ?? tranches.error, refresh }
+}
+
+/** The ids just below `count`, newest first. */
+function latest(count: bigint): bigint[] {
+  const shown = Math.min(Number(count), SHOWN)
+  return Array.from({ length: shown }, (_, i) => count - 1n - BigInt(i))
+}

@@ -1,0 +1,43 @@
+import { lazy, Suspense, useEffect, useSyncExternalStore } from 'react'
+import { Mark } from './ui/Mark'
+
+// Separate downloads: the landing page and the demo open without the wallet and encryption code.
+const PAGES = {
+  '': { title: 'Parivault', Page: lazy(() => import('./landing/LandingPage')) },
+  '#demo': { title: 'Parivault, try a run without a wallet', Page: lazy(() => import('./demo/DemoPage')) },
+  '#proof': { title: 'Parivault, check the fund yourself', Page: lazy(() => import('./proof/ProofPage')) },
+  '#fund': { title: 'Parivault, the live fund', Page: lazy(() => import('./Live')) },
+}
+type Hash = keyof typeof PAGES
+
+const subscribe = (onChange: () => void) => {
+  window.addEventListener('hashchange', onChange)
+  return () => window.removeEventListener('hashchange', onChange)
+}
+const currentPage = (): Hash => (window.location.hash in PAGES ? (window.location.hash as Hash) : '')
+
+export function Root() {
+  const hash = useSyncExternalStore(subscribe, currentPage)
+  const { title, Page } = PAGES[hash]
+  useEffect(() => {
+    const goesToSection = window.location.hash !== '' && !(window.location.hash in PAGES)
+    if (!goesToSection) window.scrollTo(0, 0)
+    document.title = title
+  }, [title])
+  return (
+    <Suspense fallback={<Opening />}>
+      <Page />
+    </Suspense>
+  )
+}
+
+function Opening() {
+  return (
+    <div className="on-dark flex min-h-dvh items-center justify-center gap-3 bg-night text-paper">
+      <Mark className="w-9" />
+      <p role="status" className="text-lg font-semibold">
+        Opening Parivault…
+      </p>
+    </div>
+  )
+}

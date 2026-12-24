@@ -1,0 +1,133 @@
+import { useRef, type ReactNode } from 'react'
+import { cn } from '../lib/utils'
+import { gsap, MOVING, useScrollScene, type Build } from '../motion/scroll'
+import { VaultFilm } from '../vault/VaultFilm'
+
+const SVB = 'https://www.federalreserve.gov/publications/2023-April-SVB-Executive-Summary.htm'
+const SECRETS = [
+  'Who is withdrawing',
+  'How much they asked for',
+  'What they were paid',
+  'Who got nothing',
+  'What they still hold',
+  'What they put in',
+]
+
+/** One dark chapter in the light page: a vault anyone can look into, then locked, then opened to everyone alike. */
+export function VaultStory() {
+  const track = useRef<HTMLElement>(null)
+  useScrollScene(track, MOVING, tellStory)
+  return (
+    <section ref={track} data-dark aria-label="Why a run starts, and how it stops" className="on-dark relative text-paper motion-safe:h-[600svh]">
+      <div data-frame className="overflow-clip bg-night motion-safe:sticky motion-safe:top-0 motion-safe:h-svh">
+        <div className="absolute inset-x-0 top-0 h-svh">
+          <VaultFilm track={track} />
+        </div>
+        <Lines />
+        <Beat
+          name="watch"
+          first="On an open chain,"
+          second="your exit is a signal"
+          foot={
+            <>
+              In March 2023, depositors pulled{' '}
+              <a href={SVB} className="underline underline-offset-4">
+                more than $40 billion from Silicon Valley Bank in a day
+              </a>
+              .
+            </>
+          }
+        />
+        <ul data-pills className="relative mx-auto flex max-w-xl flex-wrap justify-center gap-2 px-5 pb-20 motion-safe:absolute motion-safe:inset-x-0 motion-safe:top-1/2 motion-safe:-translate-y-1/2 motion-safe:pb-0">
+          {SECRETS.map((secret) => (
+            <li key={secret} data-pill className="relative overflow-hidden rounded-full bg-paper px-4 py-2 font-medium text-ink sm:px-5 sm:text-lg">
+              {secret}
+              <span data-cover aria-hidden="true" className="absolute inset-0 origin-left bg-pine motion-safe:scale-x-0 motion-reduce:hidden" />
+            </li>
+          ))}
+        </ul>
+        <Beat
+          name="hide"
+          first="Encrypt the amounts,"
+          second="and there is nothing to follow"
+          foot="The door is shut on every amount. Outsiders can count the wallets that moved, and nothing more."
+        />
+        <Beat
+          name="share"
+          first="If cash runs short,"
+          second="everyone gets the same share"
+          foot="The contract works out one share for the whole round without decrypting a single request. The rest stays yours, inside the fund."
+        />
+      </div>
+    </section>
+  )
+}
+
+function Beat({ name, first, second, foot }: { name: string; first: string; second: string; foot: ReactNode }) {
+  const half = 'display block text-[clamp(1.9rem,4.4vw,4rem)] leading-[1.02]'
+  return (
+    <div data-beat={name} className="relative mx-auto flex min-h-[70svh] max-w-[90rem] flex-col justify-between gap-8 px-6 pt-28 pb-8 sm:px-14 motion-safe:absolute motion-safe:inset-0 md:pt-32 md:pb-12">
+      <h2 className="contents">
+        <span data-first className={cn(half, 'max-w-[11ch]')}>
+          {first}{' '}
+        </span>
+        <span data-second className={cn(half, 'mt-auto max-w-[12ch] self-end text-right')}>
+          {second}
+        </span>
+      </h2>
+      <p data-foot className="max-w-[46ch] leading-relaxed text-paper/90 md:absolute md:bottom-12 md:left-14 md:max-w-[34ch] motion-reduce:md:static">
+        {foot}
+      </p>
+    </div>
+  )
+}
+
+function Lines() {
+  const dot = 'absolute size-[7px] -translate-1/2 bg-paper'
+  return (
+    <div data-lines aria-hidden="true" className="pointer-events-none absolute inset-0 motion-reduce:hidden">
+      {['left-[3%]', 'left-[97%]'].map((x) => (
+        <span key={x} className={cn('absolute inset-y-0 w-px bg-paper/25', x)}>
+          <i className={cn(dot, 'top-[12%]')} />
+          <i className={cn(dot, 'top-[96%]')} />
+        </span>
+      ))}
+      {['top-[12%]', 'top-[96%]'].map((y) => (
+        <span key={y} className={cn('absolute inset-x-0 h-px bg-paper/25', y)} />
+      ))}
+    </div>
+  )
+}
+
+/** The film in VaultFilm runs over the same 0 to 1: shut at 0.45, locked at 0.6, open again at 0.96. */
+const tellStory: Build = (track, find) => {
+  const part = (beat: string, piece: string) => find(`[data-beat="${beat}"] [data-${piece}]`)
+  const enter = { opacity: 0, y: 48 }
+  const pills = find('[data-pill]')
+  gsap.fromTo(
+    find('[data-frame]'),
+    { clipPath: 'inset(0% 2.5% round 28px)' },
+    { clipPath: 'inset(0% 0% round 0px)', ease: 'none', scrollTrigger: { trigger: track, start: 'top 80%', end: 'top top', scrub: true } },
+  )
+  const story = gsap.timeline({
+    defaults: { ease: 'power2.out', duration: 0.06 },
+    scrollTrigger: { trigger: track, start: 'top top', end: 'bottom bottom', scrub: true },
+  })
+  // The two halves of the sentence start together and are pushed apart by what everyone can see.
+  story
+    .fromTo(part('watch', 'first'), { x: '16vw', y: '20svh' }, { x: 0, y: 0, duration: 0.14, ease: 'power2.inOut' }, 0)
+    .fromTo(part('watch', 'second'), { x: '-16vw', y: '-20svh' }, { x: 0, y: 0, duration: 0.14, ease: 'power2.inOut' }, 0)
+    .fromTo(pills, { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.05, stagger: 0.022 }, 0.06)
+    .to(find('[data-cover]'), { scaleX: 1, duration: 0.05, stagger: 0.014, ease: 'power2.inOut' }, 0.34)
+    .to(find('[data-beat="watch"]'), { autoAlpha: 0, duration: 0.05 }, 0.38)
+    .to(pills, { opacity: 0, y: 60, stagger: 0.01 }, 0.41)
+  for (const [beat, at] of [['hide', 0.46], ['share', 0.84]] as const) {
+    story
+      .set(find(`[data-beat="${beat}"]`), { autoAlpha: 1 }, at)
+      .fromTo(part(beat, 'first'), enter, { opacity: 1, y: 0 }, at)
+      .fromTo(part(beat, 'second'), enter, { opacity: 1, y: 0 }, at + 0.02)
+      .fromTo(part(beat, 'foot'), enter, { opacity: 1, y: 0 }, at + 0.04)
+  }
+  story.to(find('[data-beat="hide"]'), { autoAlpha: 0, duration: 0.05 }, 0.7).set({}, {}, 1)
+  gsap.set(find('[data-beat="hide"], [data-beat="share"]'), { autoAlpha: 0 })
+}
