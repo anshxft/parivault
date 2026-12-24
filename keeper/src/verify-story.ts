@@ -1,7 +1,7 @@
 import { isAddressEqual, parseEventLogs, type Address, type Hash, type Hex, type Log } from 'viem'
 import { councilAbi, fundAbi } from '../../web/src/fund/abi.ts'
 import { PRIVATE_USDC, PUBLIC_USDC } from './options.ts'
-import { reconcile } from './reconcile.ts'
+import { reconcile, sameShare } from './reconcile.ts'
 import type { Client } from './send.ts'
 import { TAKE_USDC } from './shortage-plan.ts'
 
@@ -12,7 +12,7 @@ export type StoryFile = {
   council: Address
   wallets: Record<string, Address>
   transactions: { step: string; by: string; hash: Hash; block: number; gasUsed: number; from: Address; to: Address }[]
-  rounds: { name: string; round: number; walletsThatMoved: number; closedAt: string; totals?: { requested: string; paid: string }; held?: Record<string, string>; payouts: Record<string, string> }[]
+  rounds: { name: string; round: number; walletsThatMoved: number; closedAt: string; totals?: { requested: string; paid: string }; held?: Record<string, string>; sameShare?: boolean; payouts: Record<string, string> }[]
   books?: { putIn: string; received: string; receivedInShortage: string; stillInFund: string; interestAtMost: string; balanced: boolean; positions: Record<string, string> }
 }
 export type Receipt = { status: string; blockNumber: bigint; gasUsed: bigint; from: Address; to: Address | null; logs: Log[] }
@@ -59,20 +59,13 @@ export function problemsInside({ complete, transactions, rounds, books }: StoryF
   return problems
 }
 
-/** Wallets that asked a few minutes apart have earned a little more or less interest, so shares may differ by this many millionths. */
-const SHARE_TOLERANCE = 100n
-
-/** The promise of the fund: in a round that is short, everybody is paid the same part of what they held. */
+/** The promise of the fund. The file carries the verdict for the website, and it is worked out again here. */
 function problemsWithShares(run: StoryFile['rounds'][number] | undefined): string[] {
   if (!run) return []
-  const shares = Object.entries(run.payouts).map(([who, paid]) => {
-    const held = BigInt(run.held?.[who] ?? 0)
-    return held > 0n ? (BigInt(paid) * 1_000_000n) / held : undefined
-  })
-  const known = shares.filter((share) => share !== undefined)
-  if (known.length !== shares.length) return ['The file does not say what each wallet held before the run.']
-  const spread = known.reduce((a, b) => (a > b ? a : b), 0n) - known.reduce((a, b) => (a < b ? a : b), 1_000_000n)
-  return spread > SHARE_TOLERANCE ? ['The wallets were not paid the same share in the run.'] : []
+  const units = (amounts: Record<string, string> = {}) => Object.fromEntries(Object.entries(amounts).map(([who, amount]) => [who, BigInt(amount)]))
+  const same = sameShare(units(run.held), units(run.payouts))
+  if (same === undefined) return ['The file does not say what each wallet held before the run.']
+  return same && run.sameShare ? [] : ['The wallets were not paid the same share in the run.']
 }
 
 /** What is wrong with one transaction: a hash of something else that succeeded must not pass. */

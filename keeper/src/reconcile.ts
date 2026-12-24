@@ -29,3 +29,25 @@ export function reconcile({ putIn, received, receivedInShortage, stillInFund, in
   const exitCostAtMost = receivedInShortage / EXIT_COST_PART
   return { difference, exitCostAtMost, balanced: difference >= -(exitCostAtMost + ROUNDING) && difference <= interestAtMost + ROUNDING }
 }
+
+const MILLION = 1_000_000n
+/** 5% a year, sped up a hundred times, as deployed. In basis points. */
+const YIELD_BPS = 50_000n
+const ROUND_SECONDS = 300n
+/**
+ * Interest is added until a wallet asks to leave, so an earlier one has earned a little less. All of them ask within one round,
+ * because the fund refuses moves after it. That bounds the difference between two shares, in millionths. Two more for rounding.
+ */
+const SHARE_TOLERANCE = (YIELD_BPS * ROUND_SECONDS * MILLION) / YEAR_BPS + 1n + 2n
+
+/** Whether everybody was paid the same part of what they held. Undefined unless every amount is known. */
+export function sameShare(held: Partial<Record<string, bigint>> | undefined, payouts: Partial<Record<string, bigint>>): boolean | undefined {
+  const people = [...new Set([...Object.keys(held ?? {}), ...Object.keys(payouts)])]
+  const shares = people.map((who) => {
+    const [had, paid] = [held?.[who], payouts[who]]
+    return had && paid !== undefined ? (paid * MILLION) / had : undefined
+  })
+  if (shares.length === 0 || shares.includes(undefined)) return undefined
+  const sorted = (shares as bigint[]).toSorted((a, b) => (a < b ? -1 : 1))
+  return sorted.at(-1)! - sorted[0]! <= SHARE_TOLERANCE
+}

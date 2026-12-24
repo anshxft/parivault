@@ -11,7 +11,7 @@ const story: StoryFile = {
   complete: true, fund: FUND, council: COUNCIL, wallets: { manager: MANAGER }, transactions: [said],
   rounds: [
     { name: 'normal', round: 2, walletsThatMoved: 1, closedAt: '2027-01-01T00:00:00.000Z', payouts: { second: '100000000' } },
-    { name: 'shortage', round: 3, walletsThatMoved: 3, closedAt: '2027-01-01T00:05:00.000Z', totals: { requested: '2000000', paid: '1000000' }, held: { manager: '1000000', second: '999000' }, payouts: { manager: '500000', second: '499500' } },
+    { name: 'shortage', round: 3, walletsThatMoved: 3, closedAt: '2027-01-01T00:05:00.000Z', totals: { requested: '2000000', paid: '1000000' }, held: { manager: '1000000', second: '999000' }, sameShare: true, payouts: { manager: '500000', second: '499500' } },
     { name: 'recovery', round: 4, walletsThatMoved: 2, closedAt: '2027-01-01T01:05:00.000Z', payouts: { manager: '400' } },
   ],
   books: { putIn: '100999900', received: '100999900', receivedInShortage: '999500', stillInFund: '0', interestAtMost: '0', balanced: true, positions: { manager: '0' } },
@@ -53,6 +53,7 @@ test('a file with gaps or impossible amounts does not pass', () => {
 test('a run in which somebody got a better share does not pass', () => {
   const run = (changes: Partial<StoryFile['rounds'][number]>) => problemsInside({ ...story, rounds: story.rounds.map((r) => (r.name === 'shortage' ? { ...r, ...changes } : r)) }).join()
   assert.doesNotMatch(run({ payouts: { manager: '500020', second: '499500' } }), /same share/, 'a few minutes of interest')
+  assert.match(run({ sameShare: false }), /same share/, 'the website would show the verdict of the file')
   assert.match(run({ payouts: { manager: '501000', second: '498500' } }), /same share/)
   assert.match(run({ held: undefined }), /what each wallet held/)
   assert.match(run({ held: { manager: '1000000' } }), /what each wallet held/)

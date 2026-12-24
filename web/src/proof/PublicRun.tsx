@@ -1,7 +1,7 @@
 import { EXPLORER } from '../addresses'
 import { formatUsdc } from '../fund/amount'
 import { cn } from '../lib/utils'
-import { sameShare, sharesOf, WALLETS, type PlayedRound, type Share, type TestnetRun, type Who } from './run'
+import { sharesOf, WALLETS, type PlayedRound, type Share, type TestnetRun, type Who } from './run'
 import { useEvidence, type EvidenceIndex } from './useEvidence'
 
 const time = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })
@@ -73,7 +73,7 @@ function Round({ round }: { round: PlayedRound }) {
           {fundHeldEnough === undefined ? 'Whether the fund held what it owed is not readable yet.' : fundHeldEnough ? 'The fund held everything it owed.' : 'The fund held less than it owed.'}
         </p>
       </div>
-      {name === 'shortage' ? <Shares shares={sharesOf(round)} /> : <Payout who={name === 'normal' ? 'second' : 'manager'} payouts={payouts} name={name} />}
+      {name === 'shortage' ? <Shares shares={sharesOf(round)} same={round.sameShare} /> : <Payout who={name === 'normal' ? 'second' : 'manager'} payouts={payouts} name={name} />}
     </li>
   )
 }
@@ -89,8 +89,7 @@ function Payout({ who, payouts, name }: { who: Who; payouts: PlayedRound['payout
 }
 
 /** Unequal amounts and equal bars: that is the whole promise. */
-function Shares({ shares }: { shares: Share[] }) {
-  const same = sameShare(shares)
+function Shares({ shares, same }: { shares: Share[]; same: boolean | undefined }) {
   return (
     <div>
       <p className="max-w-[52ch] text-lg leading-relaxed">

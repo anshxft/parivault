@@ -1,4 +1,4 @@
-import { expect, test } from './setup'
+import { expect, openLanding, test } from './setup'
 
 const PAGES = [
   { hash: '', title: 'Parivault', heading: /^Nobody can see your withdrawal/ },
@@ -25,7 +25,7 @@ for (const { hash, title, heading } of PAGES) {
 }
 
 test('a lock needs a second member, and the first cannot be both', async ({ page }) => {
-  await page.goto('/')
+  await openLanding(page)
   const council = page.getByRole('region', { name: "One member can't lock your money" })
   await council.getByRole('button', { name: 'Member 2' }).click()
   await expect(council.getByRole('status')).toContainText('Now a second one has to agree')
@@ -38,16 +38,14 @@ test('a lock needs a second member, and the first cannot be both', async ({ page
 })
 
 test('the first screen leads to everything a judge wants to see', async ({ page }) => {
-  await page.goto('/')
-  // Recording a trace can hold WebKit up for seconds while the page is drawn. This test is about what is there, not how soon.
-  await expect(page.getByRole('main')).toBeVisible({ timeout: 20_000 })
+  await openLanding(page)
   for (const name of ['Take the bank run challenge', 'Try the demo', 'Check it on the chain', 'Read the documents']) {
     await expect(page.getByRole('main').getByRole('link', { name }).first()).toBeInViewport()
   }
 })
 
 test('the questions say what the interest would cost with real money', async ({ page }) => {
-  await page.goto('/')
+  await openLanding(page)
   const questions = page.getByRole('region', { name: 'Questions before you join' })
   await questions.getByText('Would this interest work with real money?').click()
   await expect(questions.getByText('it would be far too expensive')).toBeVisible()

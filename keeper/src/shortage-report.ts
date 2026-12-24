@@ -5,7 +5,7 @@ import { formatUnits, parseAbi, type Address, type Hash, type Hex } from 'viem'
 import { fundAbi } from '../../web/src/fund/abi.ts'
 import { NOTICE } from './plan.ts'
 import { openPrivacy } from './private.ts'
-import { mostInterest, reconcile } from './reconcile.ts'
+import { mostInterest, reconcile, sameShare } from './reconcile.ts'
 import type { Client, Wallet } from './send.ts'
 import { EVERYONE, heldBeforeRun, JOIN_USDC, tell, type Actor, type Part, type Payouts, type StepName } from './shortage-plan.ts'
 import { reason, say } from './terminal.ts'
@@ -27,6 +27,8 @@ type PlayedRound = {
   whyNoTotals?: string
   /** Before the run, so that each payout can be compared with it. */
   held?: Amounts | undefined
+  /** Missing unless every amount could be read. */
+  sameShare?: boolean | undefined
   payouts: Amounts
 }
 
@@ -93,11 +95,12 @@ async function readRounds(story: Story, { runRound, payouts }: Done): Promise<Pl
       if (typeof amount === 'bigint') paid[who] = amount
     }
     const totals = open && e.disclosed ? { requested: BigInt(open[e.requested] as bigint), paid: BigInt(open[e.paid] as bigint) } : undefined
+    const held = name === 'shortage' ? heldBeforeRun(rounds.find((r) => r.name === 'normal')) : undefined
     const round: PlayedRound = {
       name, round: id + 1, walletsThatMoved: e.crowd, closedAt: new Date(Number(e.sealedAt) * 1000).toISOString(),
       fundHeldEnough: open && Boolean(open[e.solvent]), totals,
       ...(e.disclosed ? {} : { whyNoTotals: 'Totals open only when at least three wallets moved, and read zero unless three of them withdrew.' }),
-      ...(name === 'shortage' && { held: heldBeforeRun(rounds.find((r) => r.name === 'normal')) }),
+      ...(name === 'shortage' && { held, sameShare: sameShare(held, paid) }),
       payouts: paid,
     }
     console.log(`  ${TITLES[name]}, round ${round.round}`)

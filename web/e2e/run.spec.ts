@@ -7,7 +7,7 @@ const RUN = {
     { name: 'normal', round: 2, walletsThatMoved: 1, closedAt: '2027-01-01T10:05:00.000Z', fundHeldEnough: true, payouts: { second: '100000000' } },
     {
       name: 'shortage', round: 3, walletsThatMoved: 3, closedAt: '2027-01-01T10:10:00.000Z', fundHeldEnough: true, totals: { requested: '2000000000', paid: '984375000' },
-      held: { manager: '250000000', second: '875000000', third: '875000000' }, payouts: { manager: '123046875', second: '430664062', third: '430664062' },
+      held: { manager: '250000000', second: '875000000', third: '875000000' }, sameShare: true, payouts: { manager: '123046875', second: '430664062', third: '430664062' },
     },
     { name: 'recovery', round: 4, walletsThatMoved: 2, closedAt: '2027-01-01T11:30:00.000Z', fundHeldEnough: true, payouts: { manager: '128000000' } },
   ],
@@ -39,7 +39,7 @@ test('the public run shows an equal share, the books and every receipt', async (
 })
 
 test('what could not be read is said, and nothing is claimed from it', async ({ page }) => {
-  const rounds = RUN.rounds.map((round) => ({ ...round, fundHeldEnough: undefined, payouts: {} }))
+  const rounds = RUN.rounds.map((round) => ({ ...round, fundHeldEnough: undefined, sameShare: undefined, payouts: {} }))
   const run = await openWith(page, { rounds, transactions: RUN.transactions })
   await expect(run.getByText('Not readable yet', { exact: true })).toHaveCount(3, { timeout: 20_000 })
   await expect(run.getByText('Not every amount could be read yet.')).toBeVisible()

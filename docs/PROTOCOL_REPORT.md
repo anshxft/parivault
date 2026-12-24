@@ -102,7 +102,7 @@ and the missing 15.33 is exit cost not credited yet.
 |---|---|
 | `unit` | "One millionth of a USDC." Amounts are decimal text |
 | `rounds[]` | `name` (`normal`, `shortage`, `recovery`), `round` (counted from 1), `walletsThatMoved`, `closedAt`, `fundHeldEnough`, `totals` or `whyNoTotals`, `payouts` by wallet |
-| `rounds[].held` | Only in the round with the run: what each wallet held before it asked for everything, without interest. `validate.mjs` fails unless every payout is the same share of it |
+| `rounds[].held`, `.sameShare` | Only in the round with the run: what each wallet held before it asked for everything, without interest, and whether all were paid the same share of it. `validate.mjs` works the verdict out again and fails unless it is yes |
 | `books` | `putIn`, `received`, `receivedInShortage`, `stillInFund`, `interestAtMost`, `difference`, `exitCostAtMost`, `balanced`, `positions` |
 | `transactions[].from`, `.to` | Wallet and contract of each transaction |
 
@@ -139,8 +139,8 @@ that is always on, or press the button.
 |---|---|---|
 | Contracts | 93 passed. The random sequences now also end with everybody leaving in full once the locks are back | local test |
 | Safeguards taken out | 40 of 40 noticed, 13 of them new. One was missed at first: nothing tested that a lock returns only once. `test_aLockComesBackOnce` does now | local test |
-| Keeper | 63 passed | local test |
-| Website logic | 28 passed | local test |
+| Keeper | 64 passed | local test |
+| Website logic | 27 passed | local test |
 | Live code and live tokens | 3 passed: the live fund runs this source, a deposit and a withdrawal with the live token, and closes within the live limits | fork test |
 | All three rounds, 35 transactions, with every receipt checked | Passed, except for reading amounts, which a copy does not allow | fork test |
 | The keeper carries a shortage to the end by itself | Passed | local test |

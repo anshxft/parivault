@@ -13,6 +13,12 @@ export const test = base.extend<{ cutOff: boolean }>({
 })
 export { expect }
 
+/** Recording a trace can hold WebKit up for seconds while this page is drawn. The tests are about what is there, not how soon. */
+export async function openLanding(page: Page) {
+  await page.goto('/')
+  await expect(page.getByRole('main')).toBeVisible({ timeout: 20_000 })
+}
+
 /** A wallet that lives in the page and signs nothing. `answers` decides how it reacts. */
 export async function installWallet(page: Page, { chain, refuses = false }: { chain: number; refuses?: boolean }) {
   await page.addInitScript(({ chain, refuses }) => {
