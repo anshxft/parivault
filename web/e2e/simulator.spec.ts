@@ -3,7 +3,7 @@ import { expect, test } from './setup'
 test('the challenge can be played to the end with every choice', async ({ page }) => {
   await page.goto('/#challenge')
   for (const choice of ['Take out everything', 'Take out 40,000', 'Stay', 'Send a blank move']) {
-    await page.getByRole('button', { name: choice }).click()
+    await page.getByRole('button', { name: new RegExp(`^${choice}`) }).click()
     await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
     await expect(page.getByRole('heading', { name: 'Your 100,000, after the first day' })).toBeVisible()
     await page.getByRole('button', { name: 'See what happens next' }).click()

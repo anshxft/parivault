@@ -1,13 +1,13 @@
 import { test as base, expect, type Page } from '@playwright/test'
 
 /** Fails a test when the page throws. Outside servers do not answer, so results do not depend on their mood. */
-export const test = base.extend<{ offline: boolean }>({
-  offline: [true, { option: true }],
-  page: async ({ page, offline, baseURL }, use) => {
+export const test = base.extend<{ cutOff: boolean }>({
+  cutOff: [true, { option: true }],
+  page: async ({ page, cutOff, baseURL }, provide) => {
     const thrown: string[] = []
     page.on('pageerror', (error) => thrown.push(error.message))
-    if (offline) await page.route((url) => !url.href.startsWith(baseURL!) && url.protocol.startsWith('http'), (route) => route.abort())
-    await use(page)
+    if (cutOff) await page.route((url) => !url.href.startsWith(baseURL!) && url.protocol.startsWith('http'), (route) => route.abort())
+    await provide(page)
     expect(thrown, 'errors thrown by the page').toEqual([])
   },
 })
@@ -20,6 +20,10 @@ export async function installWallet(page: Page, { chain, refuses = false }: { ch
     const declined = Object.assign(new Error('User rejected the request.'), { code: 4001 })
     const listeners: Record<string, ((value: unknown) => void)[]> = {}
     let current = chain
+    const moveTo = (id: number) => {
+      current = id
+      listeners.chainChanged?.forEach((listener) => listener(`0x${id.toString(16)}`))
+    }
     const provider = {
       isMetaMask: true,
       on: (event: string, listener: (value: unknown) => void) => void (listeners[event] ??= []).push(listener),
@@ -36,15 +40,12 @@ export async function installWallet(page: Page, { chain, refuses = false }: { ch
           return [{ parentCapability: 'eth_accounts', caveats: [{ type: 'restrictReturnedAccounts', value: [account] }] }]
         }
         if (method === 'wallet_switchEthereumChain') {
-          // The first request comes with connecting. This wallet stays where it is until it is asked again.
-          if (!(window as { maySwitch?: boolean }).maySwitch) throw declined
-          current = Number(params![0].chainId)
-          listeners.chainChanged?.forEach((listener) => listener(params![0].chainId))
+          moveTo(Number(params![0].chainId))
           return null
         }
         throw Object.assign(new Error(`${method} is not supported`), { code: 4200 })
       },
     }
-    Object.assign(window, { ethereum: provider })
+    Object.assign(window, { ethereum: provider, moveWalletTo: moveTo })
   }, { chain, refuses })
 }

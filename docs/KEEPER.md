@@ -1,0 +1,72 @@
+# The keeper
+
+Does the fund's routine work, so that nobody has to press the buttons. It has no special rights: everything it sends can be sent by
+anyone, and if it stops, the fund page shows the same buttons to everybody.
+
+## What it does, in this order
+
+1. Returns locked money whose time is up.
+2. Closes a round whose time is up. It leaves an empty round alone, unless a lock waits for the next one.
+3. Starts an announced lock.
+4. Publishes totals once the delay has passed.
+5. With `--pay-holders`, also collects for everyone who is waiting. That costs one transaction for each of them.
+
+It reads the chain, tries each transaction without sending it, sends it, and waits for two confirmations. It works out what is due
+from the chain each time and keeps nothing on disk, so it can be stopped and started at any point.
+
+## Try it
+
+```sh
+cd keeper
+npm ci
+npm start                                      # shows what is due on the live fund, sends nothing
+npm start -- --send --account <wallet name>    # sends it, from a wallet made with `cast wallet import`
+npm start -- --help
+```
+
+## Host it for free on GitHub
+
+`.github/workflows/keeper.yml` looks at the fund about every ten minutes. GitHub starts it late when it is busy. Without a wallet it
+only looks and reports. To let it send:
+
+1. Make a wallet for it that holds only a little test BNB. Do not use one of the council's.
+
+   ```sh
+   cast wallet import keeper --interactive
+   ```
+
+2. In the repository settings, under *Secrets and variables*, *Actions*, add two secrets. `KEEPER_KEYSTORE` is the content of
+   `~/.foundry/keystores/keeper`. `KEEPER_PASSWORD` is its password.
+3. Start the workflow *Keeper* once by hand and read its summary.
+
+GitHub is free for public repositories. It turns scheduled runs off after 60 days without a commit.
+
+## Host it yourself with Docker
+
+```sh
+cd keeper
+printf '%s' 'the password' > wallet-password.txt && chmod 600 wallet-password.txt
+docker compose up -d --build
+curl http://127.0.0.1:8080/health
+```
+
+Password and wallet file are mounted read-only and are not part of the image. The container runs as user 1000, which has to be able
+to read both.
+
+## When something is wrong
+
+`/health` answers 200 while all is well, and 503 with the reason otherwise. `/metrics` has the same numbers for Prometheus.
+
+| What you see | What it means | What to do |
+|---|---|---|
+| No complete look for three minutes | The endpoints do not answer. It tries the next one and waits longer each time, up to 5 minutes | Give it another with `--rpc <url>`, more than once if you like |
+| The wallet is out of test BNB | It stops sending and keeps looking. `roundsOfGasLeft` warns you before | Send it a little from a faucet |
+| A transaction failed | Often somebody else was faster. It looks again and carries on | Read the log if it happens twice |
+| It asks to try later | Zama's network is at its limit for this block | Nothing. It tries again |
+| It does not start | The chain is not BNB testnet, or the password is wrong | It says which |
+
+It stops cleanly on Ctrl+C or `docker stop`, after the transaction it is waiting for.
+
+## A stolen keeper wallet
+
+Loses its own test BNB and nothing else. Make a new one and replace the secrets.

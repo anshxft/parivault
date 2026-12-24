@@ -26,13 +26,14 @@ test('a declined connection sends nothing and says so', async ({ page }) => {
   await expect(page.getByText('You declined the request in your wallet. Nothing was sent.')).toBeVisible()
 })
 
-test('a wallet on another network is asked to switch', async ({ page }) => {
-  await installWallet(page, { chain: 1 })
+test('a wallet that leaves the network is asked to come back', async ({ page }) => {
+  await installWallet(page, { chain: 97 })
   await page.goto('/#fund')
   await page.getByRole('button', { name: 'Connect wallet' }).click()
+  await expect(page.getByRole('button', { name: /^Disconnect wallet/ })).toBeVisible()
+  await page.evaluate(() => (window as unknown as { moveWalletTo: (id: number) => void }).moveWalletTo(1))
   const change = page.getByRole('button', { name: 'Switch to BNB testnet' })
   await expect(change).toBeVisible()
-  await page.evaluate(() => Object.assign(window, { maySwitch: true }))
   await change.click()
   await expect(change).toHaveCount(0)
 })

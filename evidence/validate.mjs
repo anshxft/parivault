@@ -1,8 +1,8 @@
 // Checks the evidence without running anything again. With --live it also asks BNB testnet for every receipt.
-import { existsSync } from 'node:fs'
-import { join } from 'node:path'
+import { existsSync, readdirSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import { PUBLIC_RPC } from '../keeper/src/options.ts'
-import { EVIDENCE, GUARD, KINDS, readJson, readText, SERVED, sha256, sourceHash } from './lib.mjs'
+import { EVIDENCE, GUARD, KINDS, readJson, readText, ROOT, SERVED, sha256, sourceHash } from './lib.mjs'
 
 const problems = []
 const expect = (ok, problem) => ok || problems.push(problem)
@@ -33,9 +33,21 @@ if (story) {
   if (process.argv.includes('--live')) await Promise.all(story.transactions.map(checkReceipt))
 }
 
+// The documents name tests and link to each other. Both go stale silently.
+const tests = ['', 'fork'].flatMap((folder) => filesIn(`contracts/test/${folder}`, '.t.sol')).map(readText).join('\n')
+for (const path of [join(ROOT, 'README.md'), ...filesIn('docs', '.md')]) {
+  const text = readText(path)
+  for (const [, name] of text.matchAll(/`(test(?:Fuzz)?_\w+)`/g)) expect(tests.includes(`function ${name}(`), `${path} names ${name}, which does not exist.`)
+  for (const [, target] of text.matchAll(/\]\((?!https?:|#)([^)#]+)[^)]*\)/g)) expect(existsSync(join(dirname(path), target)), `${path} links to ${target}, which does not exist.`)
+}
+
 for (const problem of problems) console.error(problem)
 console.log(problems.length ? `${problems.length} problems.` : `The evidence is consistent. Still pending: ${index.files.filter(({ status }) => status !== 'ready').map(({ file }) => file).join(', ') || 'nothing'}.`)
 process.exitCode = problems.length ? 1 : 0
+
+function filesIn(folder, ending) {
+  return readdirSync(join(ROOT, folder)).filter((name) => name.endsWith(ending)).map((name) => join(ROOT, folder, name))
+}
 
 async function checkReceipt({ hash, block }) {
   const response = await fetch(PUBLIC_RPC, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_getTransactionReceipt', params: [hash] }) })

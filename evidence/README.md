@@ -1,0 +1,23 @@
+# Evidence
+
+Results as files, so that a claim can be checked without trusting a sentence. The site offers the same files for download.
+
+```sh
+node evidence/generate.mjs          # runs the tests, asks the chain and Sourcify, and writes the files
+node evidence/validate.mjs          # checks them without running anything again
+node evidence/validate.mjs --live   # also looks up every testnet transaction
+```
+
+`index.json` lists them. Each has a kind: `on-chain`, `fork test`, `local test` or `simulation`. A file that does not exist yet is
+listed as `pending`. `contractSource` is a hash of the contracts. When it no longer fits, the evidence belongs to other code, and
+validation fails.
+
+Three files come from runs of their own:
+
+| File | Made by |
+|---|---|
+| `mutations.json` | `cd contracts && node mutations/run.mjs ../evidence/mutations.json` |
+| `browsers.json` | `cd web && npm run e2e`, then `generate.mjs` picks it up |
+| `testnet-run.json` | `cd keeper && npm run shortage -- --account <name> --send --recovery --evidence ../evidence/testnet-run.json` |
+
+`inputs/cost-v2.json` was measured once, on the commit it names.

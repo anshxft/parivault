@@ -1,7 +1,7 @@
 import { expect, test } from './setup'
 
 // The only tests that need the internet. They read BNB testnet and send nothing.
-test.use({ offline: false })
+test.use({ cutOff: false })
 test.skip(({ browserName, isMobile }) => browserName !== 'chromium' || isMobile, 'once is enough for the servers of others')
 
 test('the proof page reads the chain and Sourcify', async ({ page }) => {

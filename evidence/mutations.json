@@ -1,0 +1,178 @@
+{
+  "caught": 24,
+  "total": 24,
+  "mutations": [
+    {
+      "name": "The manager may pass in an encrypted number it was never given",
+      "file": "src/Parivault.sol",
+      "caughtBy": [
+        "test_managerCannotPassInSomeoneElsesNumber"
+      ]
+    },
+    {
+      "name": "Money set aside for interest counts as cover for what is owed",
+      "file": "src/Parivault.sol",
+      "caughtBy": [
+        "test_yieldReserveDoesNotHideAShortfall"
+      ]
+    },
+    {
+      "name": "A new deposit earns interest for the time before it",
+      "file": "src/Parivault.sol",
+      "caughtBy": [
+        "test_depositJustBeforeTheLockEndsEarnsNothingForThePast"
+      ]
+    },
+    {
+      "name": "Time before a late start of a lock earns interest",
+      "file": "src/Parivault.sol",
+      "caughtBy": [
+        "test_timeBeforeALateStartEarnsNothing"
+      ]
+    },
+    {
+      "name": "Interest is owed but never becomes cash",
+      "file": "src/Parivault.sol",
+      "caughtBy": [
+        "test_everyoneCanLeaveWithTheirInterest"
+      ]
+    },
+    {
+      "name": "Interest is paid but not booked as owed",
+      "file": "src/Parivault.sol",
+      "caughtBy": [
+        "test_everyoneCanLeaveWithTheirInterest"
+      ]
+    },
+    {
+      "name": "Interest may run past what was funded",
+      "file": "src/Parivault.sol",
+      "caughtBy": [
+        "test_anUnderfundedReservePaysNothingAndStaysSolvent"
+      ]
+    },
+    {
+      "name": "The exit cost has no second slope for a deep shortage",
+      "file": "src/Parivault.sol",
+      "caughtBy": [
+        "test_runPaysEveryoneTheSameRatio"
+      ]
+    },
+    {
+      "name": "One council member can lock alone",
+      "file": "src/Council.sol",
+      "caughtBy": [
+        "test_oneMemberCannotLockAlone"
+      ]
+    },
+    {
+      "name": "One person can take two council seats",
+      "file": "src/Council.sol",
+      "caughtBy": [
+        "test_councilNeedsThreeDifferentPeople"
+      ]
+    },
+    {
+      "name": "The council can be pointed at a fund it does not manage",
+      "file": "src/Council.sol",
+      "caughtBy": [
+        "test_councilNeedsItsOwnFund"
+      ]
+    },
+    {
+      "name": "A lock can start in the round it was announced in",
+      "file": "src/Parivault.sol",
+      "caughtBy": [
+        "test_anAnnouncementLapses"
+      ]
+    },
+    {
+      "name": "Locks leave no reserve",
+      "file": "src/Parivault.sol",
+      "caughtBy": [
+        "test_locksLeaveTheReserve"
+      ]
+    },
+    {
+      "name": "The reserve is taken for every lock instead of once",
+      "file": "src/Parivault.sol",
+      "caughtBy": [
+        "test_locksLeaveTheReserve"
+      ]
+    },
+    {
+      "name": "The reserve is only kept in the first round",
+      "file": "src/Parivault.sol",
+      "caughtBy": [
+        "test_locksLeaveTheReserve",
+        "test_nothingIsLockedBelowTheReserveAndNobodyLearnsIt"
+      ]
+    },
+    {
+      "name": "People can join a round after its time is up",
+      "file": "src/Parivault.sol",
+      "caughtBy": [
+        "test_nobodyJoinsARoundAfterItsTimeIsUp"
+      ]
+    },
+    {
+      "name": "The clock of an empty round does not start again",
+      "file": "src/Parivault.sol",
+      "caughtBy": [
+        "test_theClockOfAnEmptyRoundStartsWithTheFirstMove"
+      ]
+    },
+    {
+      "name": "A lock that never started can be returned",
+      "file": "src/Parivault.sol",
+      "caughtBy": [
+        "test_anAnnouncementLapses"
+      ]
+    },
+    {
+      "name": "A lock can start twice",
+      "file": "src/Parivault.sol",
+      "caughtBy": [
+        "test_aTrancheStartsOnce"
+      ]
+    },
+    {
+      "name": "Exit costs vanish instead of going to those who stay",
+      "file": "src/Parivault.sol",
+      "caughtBy": [
+        "test_B_moderateShortage",
+        "test_G_shortageThenFullRecovery",
+        "test_I_shortageAfterShortage",
+        "test_J_collectedThreeRoundsLate"
+      ]
+    },
+    {
+      "name": "Payouts ignore the exit cost",
+      "file": "src/Parivault.sol",
+      "caughtBy": [
+        "test_runPaysEveryoneTheSameRatio"
+      ]
+    },
+    {
+      "name": "The ratio picks the wrong pair of bits",
+      "file": "src/EncryptedRatio.sol",
+      "caughtBy": [
+        "testFuzz_matchesPlainDivision"
+      ]
+    },
+    {
+      "name": "The ratio drops its last bit",
+      "file": "src/EncryptedRatio.sol",
+      "caughtBy": [
+        "testFuzz_matchesPlainDivision"
+      ]
+    },
+    {
+      "name": "An expired suggestion can still be approved",
+      "file": "src/Council.sol",
+      "caughtBy": [
+        "test_aProposalWorksOnceAndNotForever"
+      ]
+    }
+  ]
+}

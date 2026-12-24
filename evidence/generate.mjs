@@ -15,6 +15,7 @@ write('tests.json', { contracts: contracts.counts, web, keeper })
 write('benchmarks.json', { limits: LIMITS, guard: GUARD, before: readJson(join(EVIDENCE, 'inputs/cost-v2.json')), after: { cost } })
 write('scenarios.json', scenarios(contracts.passed))
 write('deployment.json', deployment)
+copyBrowserResults()
 writeIndex()
 const failed = [contracts.counts, web, keeper].reduce((sum, { failed }) => sum + failed, 0)
 console.log(failed ? `${failed} tests failed.` : 'Every test passed. The evidence is written.')
@@ -103,6 +104,25 @@ async function rpc(method, params) {
     }
   }
   throw new Error(`No endpoint answered ${method}.`)
+}
+
+/** Playwright takes a while, so its last results are picked up here instead of run again. */
+function copyBrowserResults() {
+  const path = join(ROOT, 'web/test-results/results.json')
+  if (!existsSync(path)) return
+  const report = readJson(path)
+  const specs = (suite) => [...(suite.specs ?? []), ...(suite.suites ?? []).flatMap(specs)]
+  const runs = report.suites.flatMap(specs).flatMap(({ title, tests }) => tests.map(({ projectName, status }) => ({ title, projectName, status })))
+  const count = (list, wanted) => list.filter(({ status }) => status === wanted).length
+  write('browsers.json', {
+    ranAt: report.stats.startTime,
+    note: 'Run by Playwright on a computer. WebKit is not Safari on an iPhone, and the phones are screen sizes, not devices.',
+    browsers: report.config.projects.map(({ name }) => {
+      const list = runs.filter(({ projectName }) => projectName === name)
+      return { browser: name, passed: count(list, 'expected'), failed: count(list, 'unexpected'), skipped: count(list, 'skipped') }
+    }),
+    checks: [...new Set(runs.map(({ title }) => title))],
+  })
 }
 
 function writeIndex() {

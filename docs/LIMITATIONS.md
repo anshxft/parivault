@@ -1,0 +1,31 @@
+# Limitations
+
+## Not real yet
+
+- The slow assets are time locks. Nothing is invested, and the interest is play money.
+- One person holds all three council wallets on testnet. That tests the code. It does not spread the power.
+- Nobody outside the project has audited the contracts.
+- A full shortage has been played on a private copy of BNB testnet. Until `testnet-run.json` is in the evidence folder, it has not
+  been played on the public one.
+
+## What the design cannot do
+
+- **Hide that you moved.** Your address and the time are public.
+- **Hide a shortage from someone who tries.** A tiny withdrawal shows the share that was paid.
+- **Protect a lone deposit from a very large holder.** In a quiet, short round they can work it out from their own payout.
+- **Tell people apart.** One person can use three wallets to open a round's total and subtract their own.
+- **Replace lost money.** If a lock never returns, later rounds find less.
+- **Stop fear.** We think people run less when they cannot watch each other. We have not shown it, and the simulator does not either:
+  its people do the same in all three funds.
+
+Each of these is explained in the [threat model](THREAT_MODEL.md).
+
+## Numbers with an edge
+
+- One deposit is at most 137,438 USDC, and the fund holds at most about 1.1 billion.
+- About 8,000 moves fit in one round. After that, deposits move zero until it closes. Withdrawals still work.
+- The share has steps of 1/4096, so a payout can be up to 0.025% of the request lower than exact division would give.
+
+## Untested
+
+Safari on a real iPhone, a real Android phone, and hardware wallets.
