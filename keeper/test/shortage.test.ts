@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { cost, EVERYONE, GAS, Interrupted, JOIN_USDC, neededNow, payoutsIn, remaining, type Person, type State, type Step } from '../src/shortage-plan.ts'
+import { cost, EVERYONE, feesWith, GAS, Interrupted, JOIN_USDC, neededNow, payoutsIn, remaining, type Person, type State, type Step } from '../src/shortage-plan.ts'
 
 const newcomer = (): Person => ({ movedIn: -1, waiting: false, publicUsdc: 0n, approved: false, hasPrivate: false, allowsFund: false, payout: '0x0' })
 const start = (recovery = false): State => ({
@@ -93,14 +93,14 @@ test('stops when the round with the run closed without all three', () => {
 })
 test('will not start the part that must not stop halfway without the money for all of it', () => {
   const steps = remaining(start())
-  assert.equal(neededNow(steps, 100n), GAS.mint * 110n)
+  assert.equal(neededNow(steps, feesWith(100n)), GAS.mint * 110n)
   const ready = steps.slice(steps.findIndex((step) => step.name === 'join'))
   const untilRunCloses = ready.slice(0, ready.findIndex((step) => step.name === 'closeRun') + 1)
   assert.equal(untilRunCloses.filter((step) => step.name === 'leave').length, 3)
-  assert.equal(neededNow(ready, 100n), cost(untilRunCloses, 110n))
+  assert.equal(neededNow(ready, feesWith(100n)), cost(untilRunCloses, feesWith(110n)))
   const afterwards = ready.slice(untilRunCloses.length)
-  assert.equal(neededNow(afterwards, 100n), GAS.collect * 110n)
-  assert.equal(neededNow([], 100n), 0n)
+  assert.equal(neededNow(afterwards, feesWith(100n)), GAS.collect * 110n)
+  assert.equal(neededNow([], feesWith(100n)), 0n)
 })
 test('gives up the normal round before the lock lapses behind it', () => {
   const state: State = {
@@ -109,4 +109,12 @@ test('gives up the normal round before the lock lapses behind it', () => {
   }
   assert.equal(remaining(state)[0]?.name, 'takeSome')
   assert.equal(remaining({ ...state, now: 1500 })[0]?.name, 'closeNotice')
+})
+test('only steps that can wait pay the low fee', () => {
+  const fees = feesWith(100n, 50n)
+  assert.deepEqual([fees('join'), fees('leave'), fees('blank')], [100n, 100n, 100n])
+  assert.deepEqual([fees('closeRun'), fees('collect'), fees('mint')], [50n, 50n, 50n])
+  assert.equal(feesWith(40n, 50n)('closeRun'), 40n, 'never more than the normal one')
+  const steps = remaining(start(true))
+  assert.ok(cost(steps, fees) * 100n < cost(steps, feesWith(100n)) * 67n, 'saves about a third')
 })

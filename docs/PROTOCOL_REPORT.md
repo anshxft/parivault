@@ -67,7 +67,7 @@ One command plays 35 transactions with three test wallets of one person:
 
 ```sh
 cd keeper
-npm run shortage -- --account breakwater --send --stay --recovery --evidence ../evidence/testnet-run.json
+npm run shortage -- --account breakwater --send --stay --recovery --low-fees --evidence ../evidence/testnet-run.json
 ```
 
 | Part | What happens | What it has to show |
@@ -78,8 +78,11 @@ npm run shortage -- --account breakwater --send --stay --recovery --evidence ../
 | Recovery | The lock returns. Wallet 1 leaves with the rest, wallet 2 sends a blank move | Wallet 1 has nothing left in the fund |
 | Books | Put in, against paid out and still there | The difference is no more than the exit cost and the interest allow |
 
-- It needs about 0.0045 test BNB at 0.105 gwei. Have 0.005. It refuses to start the deposits without enough to reach the end of the
-  shortage.
+- It needs about 0.0028 test BNB in all, and 0.0023 to start. Have 0.0033. It refuses to start the deposits without enough to reach the
+  end of the shortage. If the money runs out after that, the same command goes on once there is more.
+- `--low-fees` pays 0.05 gwei for steps that can wait. In a sample of 1,500 blocks two of eleven validators took that, at most 30
+  seconds apart, but no example was larger than 0.54M gas, and a close needs 4.3M. If one does not get through within two minutes,
+  it is replaced at the normal price and so is everything after it. Then the run costs up to 0.0045.
 - It takes up to two hours. `--stay` waits for the clock and tries again for up to an hour if an endpoint is down. Stopped anywhere,
   the same command goes on from its diary. Do not stop it between the announcement and the start of the lock, or the lock can lapse.
 - If wallet 2 cannot move for a whole round length, the normal round is given up to save the lock. The file then fails validation,
@@ -135,7 +138,7 @@ that is always on, or press the button.
 |---|---|---|
 | Contracts | 93 passed. The random sequences now also end with everybody leaving in full once the locks are back | local test |
 | Safeguards taken out | 40 of 40 noticed, 13 of them new. One was missed at first: nothing tested that a lock returns only once. `test_aLockComesBackOnce` does now | local test |
-| Keeper | 59 passed | local test |
+| Keeper | 61 passed | local test |
 | Website logic | 24 passed, nothing changed there | local test |
 | Live code and live tokens | 3 passed: the live fund runs this source, a deposit and a withdrawal with the live token, and closes within the live limits | fork test |
 | All three rounds, 35 transactions, with every receipt checked | Passed, except for reading amounts, which a copy does not allow | fork test |

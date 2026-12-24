@@ -138,16 +138,22 @@ const PREPARING: StepName[] = ['mint', 'approve', 'convert', 'allow']
  * The least the wallets must hold to go on. Preparing can stop anywhere. From the first deposit until the run has closed it
  * must not: anyone may close a round, and one closed with a wallet missing would hide the totals.
  */
-export function neededNow(steps: Step[], gasPrice: bigint): bigint {
+export function neededNow(steps: Step[], fees: Fees): bigint {
   const lastOfRun = steps.findIndex((step) => step.name === 'closeRun')
   const next = steps.slice(0, 1)
   const mustFinish = next.some((step) => PREPARING.includes(step.name)) || lastOfRun < 0 ? next : steps.slice(0, lastOfRun + 1)
-  return (cost(mustFinish, gasPrice) * (100n + MARGIN_PERCENT)) / 100n
+  return (cost(mustFinish, fees) * (100n + MARGIN_PERCENT)) / 100n
 }
 
-export function cost(steps: Step[], gasPrice: bigint): bigint {
-  return steps.reduce((sum, step) => sum + GAS[step.name], 0n) * gasPrice
+export function cost(steps: Step[], fees: Fees): bigint {
+  return steps.reduce((sum, step) => sum + GAS[step.name] * fees(step.name), 0n)
 }
+
+/** What each step pays for a unit of gas. */
+export type Fees = (step: StepName) => bigint
+/** These have to land while a round of five minutes is open, so they never wait for a cheap block. */
+const IN_A_HURRY: readonly StepName[] = ['join', 'leave', 'blank']
+export const feesWith = (normal: bigint, low = normal): Fees => (step) => (low < normal && !IN_A_HURRY.includes(step) ? low : normal)
 
 const WHO: Record<Actor, string> = { manager: 'Wallet 1', second: 'Wallet 2', third: 'Wallet 3' }
 const WHAT: Record<StepName, string> = {

@@ -15,8 +15,8 @@ import { openChain } from './fund.ts'
 import { BACKUP_RPC, LIVE_FUND, PRIVATE_USDC, PUBLIC_RPC, PUBLIC_USDC } from './options.ts'
 import { LAPSES_AFTER as LAPSES, NOTICE } from './plan.ts'
 import { openPrivacy } from './private.ts'
-import { gasPriceNow, NotEnoughGas, send, Unconfirmed, type Call, type Client, type Result, type Wallet } from './send.ts'
-import { cost, EVERYONE, Interrupted, JOIN_USDC, LOCK_USDC, neededNow, payoutsIn, remaining, runRound, TAKE_USDC, tell, type Actor, type Lock, type Payouts, type Person, type State, type Step } from './shortage-plan.ts'
+import { gasPriceNow, LOW_GAS_PRICE, NotEnoughGas, priceToReplace, send, Unconfirmed, type Call, type Client, type Result, type Wallet } from './send.ts'
+import { cost, EVERYONE, feesWith, Interrupted, JOIN_USDC, LOCK_USDC, neededNow, payoutsIn, remaining, runRound, TAKE_USDC, tell, type Actor, type Lock, type Payouts, type Person, type State, type Step } from './shortage-plan.ts'
 import { report, type Sent, type Story } from './shortage-report.ts'
 import { retryAfter } from './service.ts'
 import { reason, say, unlock } from './terminal.ts'
@@ -50,6 +50,7 @@ const { values: options } = parseArgs({
     stay: { type: 'boolean', default: false },
     restart: { type: 'boolean', default: false },
     recovery: { type: 'boolean', default: false },
+    'low-fees': { type: 'boolean', default: false },
     evidence: { type: 'string' },
     fund: { type: 'string', default: LIVE_FUND },
     rpc: { type: 'string', multiple: true, default: [PUBLIC_RPC, BACKUP_RPC] },
@@ -253,19 +254,24 @@ async function openProposal(client: Client, by: Address, council: Address, now: 
   return isAddressEqual(proposer, by) && !done && expiresAt > now ? id : undefined
 }
 
+/** With --low-fees, until the network leaves a cheap transaction lying. Then everything pays the normal price. */
+let lowWorks = options['low-fees']
+let lostAt: bigint | undefined
+const feesNow = (normal: bigint) => feesWith(normal, lowWorks ? LOW_GAS_PRICE : normal)
+
 async function budget(client: Client, wallets: Record<Actor, Wallet>, steps: Step[]) {
   const [price, ...balances] = await Promise.all([
     gasPriceNow(client), ...Object.values(wallets).map((w) => client.getBalance({ address: w.account.address })),
   ])
   const have = balances.reduce((sum, balance) => sum + balance, 0n)
-  say(`${steps.length} steps left, about ${short(cost(steps, price))} test BNB. The wallets hold ${short(have)}.`)
+  say(`${steps.length} steps left, about ${short(cost(steps, feesNow(price)))} test BNB. The wallets hold ${short(have)}.`)
 }
 
 async function refuseIfShort(client: Client, wallets: Record<Actor, Wallet>, steps: Step[]) {
   const [price, ...balances] = await Promise.all([
     gasPriceNow(client), ...Object.values(wallets).map((w) => client.getBalance({ address: w.account.address })),
   ])
-  const needed = neededNow(steps, price)
+  const needed = neededNow(steps, feesNow(price))
   const have = balances.reduce((sum, balance) => sum + balance, 0n)
   if (have < needed) {
     throw new NotEnoughGas(`The wallets need ${short(needed)} test BNB to go on safely and hold ${short(have)}. Nothing more was sent. Get more from the faucet and run this again.`)
@@ -291,7 +297,20 @@ async function take(client: Client, wallets: Record<Actor, Wallet>, step: Step, 
   const wallet = wallets[step.by]
   const call = await callFor(client, wallets, step, steps, state, diary)
   const topUp = step.by === 'manager' ? undefined : (missing: bigint) => pass(client, wallets.manager, wallet.account.address, missing)
-  return send(client, wallet, call, tell(step), topUp)
+  const normal = await gasPriceNow(client)
+  const first = feesNow(normal)(step.name)
+  try {
+    const result = await send(client, wallet, call, tell(step), { topUp, first, replacement: lostAt && priceToReplace(lostAt, normal) })
+    lostAt = undefined
+    return result
+  } catch (error) {
+    if (error instanceof Unconfirmed) lostAt = error.gasPrice
+    if (first < normal && (error instanceof Unconfirmed || /underpriced|too low/i.test(reason(error)))) {
+      lowWorks = false
+      say('The low fee does not get through. From here on the normal one is paid.')
+    }
+    throw error
+  }
 }
 
 /** Sends an extra wallet the fee it is missing, and no more. */

@@ -71,10 +71,10 @@ test('three wallets run on a fund that has locked half its money', { timeout: 90
   await go({ address: fund, abi: fundAbi, functionName: 'fundYield', args: [reserve] })
 
   // Only now a small balance, close to what a faucet gives, so that running out would show.
-  await copy.setBalance({ address: account.address, value: parseEther('0.0045') })
+  await copy.setBalance({ address: account.address, value: parseEther('0.0031') })
   const evidence = join(home, 'evidence.json')
   const shortage = (...more: string[]) =>
-    run(['--rpc', RPC, '--fund', fund, '--account', 'test-wallet', '--no-wait', '--recovery', '--evidence', evidence, ...more])
+    run(['--rpc', RPC, '--fund', fund, '--account', 'test-wallet', '--no-wait', '--recovery', '--low-fees', '--evidence', evidence, ...more])
   const preview = await shortage()
   assert.match(preview.out, /Nothing was sent/, preview.err)
   assert.equal(await round(fund), 0n)
@@ -83,7 +83,7 @@ test('three wallets run on a fund that has locked half its money', { timeout: 90
   await copy.setBalance({ address: account.address, value: parseEther('0.0021') })
   const poor = await shortage('--send')
   assert.equal(await copy.readContract({ address: fund, abi: fundAbi, functionName: 'currentCrowd' }), 0)
-  await copy.setBalance({ address: account.address, value: parseEther('0.0045') })
+  await copy.setBalance({ address: account.address, value: parseEther('0.0031') })
 
   const outputs: string[] = []
   for (let i = 0; i < 11; i++) {

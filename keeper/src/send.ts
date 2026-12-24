@@ -17,11 +17,17 @@ export class NotEnoughGas extends Error {}
 /** Sent, but nobody has seen it in a block yet. It can still get through, so its hash is worth keeping. */
 export class Unconfirmed extends Error {
   readonly hash: Hash
-  constructor(hash: Hash, options?: ErrorOptions) {
+  readonly gasPrice: bigint
+  constructor(hash: Hash, gasPrice: bigint, options?: ErrorOptions) {
     super(`Transaction ${hash} was sent and is not in a block yet.`, options)
     this.hash = hash
+    this.gasPrice = gasPrice
   }
 }
+/** About a fifth of the blocks on BNB testnet take this, never more than half a minute apart when measured on 24 December 2026. */
+export const LOW_GAS_PRICE = parseGwei('0.05')
+/** The price for the transaction that takes the place of this one: the network wants clearly more. */
+export const priceToReplace = (lost: bigint, normal: bigint) => (lost * REPLACE_TIMES > normal ? lost * REPLACE_TIMES : normal)
 /** Nothing is wrong with the call. The same one can work a little later. */
 export class TryLater extends Error {}
 
@@ -40,10 +46,12 @@ export async function gasPriceNow(client: Client): Promise<bigint> {
 
 /**
  * Tries the call without sending it first, so work that somebody else already did costs nothing.
- * `topUp` may bring the wallet the missing fee; without it a short wallet stops here.
+ * `topUp` may bring the wallet the missing fee; without it a short wallet stops here. `first` is the gas price to pay, and
+ * `replacement` the one for taking the place of a transaction that is stuck.
  */
 export async function send(
-  client: Client, wallet: Wallet, call: Call, label: string, topUp?: (missing: bigint) => Promise<void>,
+  client: Client, wallet: Wallet, call: Call, label: string,
+  { topUp, first, replacement }: { topUp?: (missing: bigint) => Promise<void>; first?: bigint; replacement?: bigint } = {},
 ): Promise<Result> {
   const request = { ...call, account: wallet.account }
   const stuck = await stuckNonce(client, wallet)
@@ -58,8 +66,8 @@ export async function send(
     throw error
   }
   gas = (gas * 12n) / 10n
-  const [price, balance] = await Promise.all([gasPriceNow(client), client.getBalance({ address: wallet.account.address })])
-  const gasPrice = stuck === undefined ? price : price * REPLACE_TIMES
+  const [normal, balance] = await Promise.all([gasPriceNow(client), client.getBalance({ address: wallet.account.address })])
+  const gasPrice = stuck === undefined ? first ?? normal : replacement ?? normal * REPLACE_TIMES
   const fee = gas * gasPrice
   if (balance < fee) {
     if (!topUp) throw new NotEnoughGas(`${label} may need ${formatEther(fee)} test BNB. The wallet has ${formatEther(balance)}.`)
@@ -67,7 +75,7 @@ export async function send(
   }
   const hash = await wallet.writeContract({ ...request, gas, gasPrice, nonce: stuck } as never)
   const receipt = await client.waitForTransactionReceipt({ hash, timeout: 120_000, confirmations: confirmationsOn(client.chain) })
-    .catch((cause) => { throw new Unconfirmed(hash, { cause }) })
+    .catch((cause) => { throw new Unconfirmed(hash, gasPrice, { cause }) })
   if (receipt.status !== 'success') return { status: 'failed', reason: `Transaction ${hash} was reverted.` }
   return { status: 'sent', hash, gasUsed: receipt.gasUsed }
 }
