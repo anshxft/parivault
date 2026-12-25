@@ -1,34 +1,34 @@
 {
-  "ranAt": "2026-12-25T11:27:14.758Z",
+  "ranAt": "2026-12-25T11:32:34.450Z",
   "note": "Run by Playwright on a computer. WebKit is not Safari on an iPhone, and the phones are screen sizes, not devices.",
   "browsers": [
     {
       "browser": "Chromium",
-      "passed": 35,
+      "passed": 36,
       "failed": 0,
       "skipped": 0
     },
     {
       "browser": "Firefox",
-      "passed": 33,
+      "passed": 34,
       "failed": 0,
       "skipped": 2
     },
     {
       "browser": "WebKit",
-      "passed": 33,
+      "passed": 34,
       "failed": 0,
       "skipped": 2
     },
     {
       "browser": "Android phone",
-      "passed": 33,
+      "passed": 34,
       "failed": 0,
       "skipped": 2
     },
     {
       "browser": "iPhone",
-      "passed": 33,
+      "passed": 34,
       "failed": 0,
       "skipped": 2
     }
@@ -67,6 +67,7 @@
     "without a wallet the way in explains what is missing",
     "a declined connection sends nothing and says so",
     "a wallet that leaves the network is asked to come back",
+    "header Connect moves keyboard focus to the wallet choice without requesting access",
     "the proof page says so and marks nothing as checked",
     "the fund page says that it could not read the fund"
   ]
