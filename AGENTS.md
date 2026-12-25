@@ -8,7 +8,6 @@ Parivault is a fund with encrypted withdrawals on Zama FHEVM and BNB testnet. Re
 
 ## Never without the owner's clear yes
 
-- **Push or merge to `main`.** Every push to `main` goes live at parivault.vercel.app within minutes, and the repository is public.
 - **Change `contracts/src`, or the compiler settings and dependencies in `contracts`.** The code there is the exact code that is live
   and verified. CI compares its bytecode and fails on any difference. If you find a bug, report it with a failing test.
 - **Send a transaction, deploy, or use a wallet.** That includes `deploy.ps1 -Broadcast` and `npm run shortage` with `--send`.
@@ -17,6 +16,12 @@ Parivault is a fund with encrypted withdrawals on Zama FHEVM and BNB testnet. Re
 
 Never ask for, read, print or commit a password, private key or keystore. Never commit `.env*`, `drafts/`, a personal name, an email
 address or a path from somebody's computer.
+
+## Going live
+
+The owner wants finished work live without another question. Commit to `main` and push it. Every push goes live at
+parivault.vercel.app within minutes, and the repository is public, so push only when the checks below pass. Two agents work here, so
+always run `git pull --rebase` right before the push. If both changed the same lines, keep what each of them was for. Never force push.
 
 ## Keep as it is
 
@@ -49,12 +54,12 @@ what. Change an existing section before adding a new one. When behaviour changes
 
 ## How to work
 
-1. Start from a clean, current `main` on a new branch: `codex/<short-topic>`. One topic per branch.
+1. Work on `main`. Run `git pull --rebase` before the first change.
 2. If `git status` shows changes you did not make, stop and ask. Somebody else may be working here. Never discard, stash or overwrite
    them, never force push, and never rewrite commits that are already there.
 3. Say in a few lines what you will change and which files, then do it.
 4. Run the checks below and commit. Commit messages look like `fix: the round clock stops at zero`.
-5. Leave the branch for review.
+5. Run `git pull --rebase`, push to `main`, wait a minute and look at the live page.
 
 ## Checks
 
