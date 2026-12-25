@@ -66,7 +66,7 @@ export async function tendOnce(fund: Fund, duty: Duty, tries: number, pause: Pau
 }
 
 /**
- * The same, but it stays up to `stayMs` for a job whose time is about to come. A scheduler that comes by every ten minutes,
+ * The same, but it stays up to `stayMs` for a job whose time is about to come. A scheduler that comes by now and then,
  * and often late, would otherwise leave a round open that ended a minute after it left.
  */
 export async function tendFor(fund: Fund, duty: Duty, tries: number, stayMs: number, pause: Pause = nap): Promise<{ failures: number }> {

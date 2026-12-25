@@ -90,6 +90,6 @@ export function describe(job: Job): string {
     case 'startLock': return `Start lock ${job.id + 1}`
     case 'closeRound': return `Close round ${job.round + 1}`
     case 'payHolder': return `Pay ${job.holder}`
-    case 'openTotals': return `Open the totals of round ${job.round + 1}`
+    case 'openTotals': return `Publish the totals of round ${job.round + 1}`
   }
 }

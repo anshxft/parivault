@@ -2,6 +2,7 @@ import { Component, Suspense, useRef, useState, type ReactNode } from 'react'
 import { cn } from '../lib/utils'
 import type { SceneProps } from './VaultCanvas'
 import { useAfterPaint, useOnScreen, useReducedMotion } from '../lib/watch'
+import { HEADER_PICTURE } from './headerPicture'
 
 type Props = { children: (scene: SceneProps) => ReactNode; className?: string; shade?: string }
 
@@ -15,7 +16,7 @@ export function Backdrop({ children, className, shade }: Props) {
   return (
     <div ref={box} aria-hidden="true" className={cn('absolute inset-0 overflow-hidden', className)}>
       {shade === 'header-shade' && (
-        <img src="/vault/dial.webp" alt="" className={cn('absolute inset-0 h-full w-full object-cover transition-opacity duration-1000', ready ? 'opacity-0' : 'opacity-25')} />
+        <img src={HEADER_PICTURE} alt="" fetchPriority="high" className={cn('absolute inset-0 h-full w-full object-cover transition-opacity duration-1000', ready ? 'opacity-0' : 'opacity-25')} />
       )}
       <div className={cn('absolute inset-0 transition-opacity duration-1000', ready ? 'opacity-100' : 'opacity-0')}>
         <SceneGuard>

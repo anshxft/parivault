@@ -122,7 +122,7 @@ function Outcome({ game, round }: { game: Game; round: 0 | 1 }) {
           return (
             <section key={name} aria-label={name} className="border-t-2 border-ink pt-5">
               <h3 className="text-xl font-semibold">{name}</h3>
-              <p className="mt-4 text-ink/80">Paid so far · USDC</p>
+              <p className="mt-4 text-ink/80">Paid so far, in USDC</p>
               <p className="display text-[clamp(2.4rem,4.4vw,3.8rem)] leading-none">{usdc(hand)}</p>
               <div aria-hidden="true" key={round} className="mt-4 flex h-3 gap-0.5 overflow-hidden rounded-xs">
                 <span className="bar-in origin-left bg-emerald" style={{ width: `${(hand / YOURS) * 100}%` }} />
@@ -193,7 +193,7 @@ function Receipt({ game, round }: { game: Game; round: 0 | 1 }) {
     <section aria-labelledby="receipt" className="mt-12 grid gap-8 border-t-2 border-ink pt-6 md:grid-cols-2 md:gap-14">
       <div>
         <h3 id="receipt" className="text-2xl font-semibold">{round ? 'Final value' : 'Value after settlement'}</h3>
-        <p className="mt-2">Simulation · Round {round + 1} of 2 · USDC</p>
+        <p className="mt-2">Simulated round {round + 1} of 2, in USDC</p>
         <p className="display mt-2 text-[clamp(1.8rem,5vw,3.5rem)] leading-tight tabular-nums">{exact(s.value)}</p>
         <p className="mt-2">{exact(s.paid)} paid + {exact(s.inside)} still invested</p>
         <p className="mt-5 max-w-[46ch] leading-relaxed">

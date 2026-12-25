@@ -33,7 +33,7 @@ export default function DemoPage() {
   return (
     <div className="graph min-h-dvh">
       <SiteNav />
-      <VaultHeader label="Simulation · No wallet" bolts={moved} locked={closed}>
+      <VaultHeader label="Simulation without a wallet" bolts={moved} locked={closed}>
         <h1 className="max-w-[12ch] text-[clamp(2.4rem,6vw,5rem)] leading-[0.98]">{shortage > 0 ? 'The fund is short of cash today' : 'The fund has enough cash today'}</h1>
         <p className="mt-5 max-w-[40ch] text-lg leading-relaxed text-paper/90">
           Six people hold {formatUsdc(HELD).replace('.00', '')} USDC each. The cash slider sets how much is available. Every

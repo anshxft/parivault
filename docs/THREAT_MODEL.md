@@ -116,6 +116,12 @@ wallets moved, and then decide.
 and nothing else. Use a wallet that is not on the council. Its key stays in Foundry's encrypted file and is opened in memory with a password. It refuses to run on
 any chain other than BNB testnet or a local one. If it stops, rounds wait until someone closes them, and no money is lost.
 
+## The website
+
+No other site can show ours in a frame, so nobody can lay their own page over our wallet buttons. There is no rule for which scripts may
+run. The encryption starts workers and downloads its keys, and we have not tested such a rule against it. The site loads no script
+from another host, and React escapes the text it shows.
+
 ## Checks run
 
 Everything we run, and how to repeat it, is in [Testing](TESTING.md). The results are in the [evidence folder](../evidence). In short:

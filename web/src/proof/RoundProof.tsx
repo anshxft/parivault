@@ -1,9 +1,11 @@
 import { CheckIcon } from '@phosphor-icons/react/dist/csr/Check'
 import { WarningIcon } from '@phosphor-icons/react/dist/csr/Warning'
 import { formatUsdc } from '../fund/amount'
+import { useDeviceClock } from '../fund/useFund'
 import type { PastRound } from '../fund/useLedger'
 import { cn } from '../lib/utils'
 import { Button } from '../ui/Button'
+import { publishText } from './status'
 import { useAnswer, type Totals } from './useAnswers'
 
 const date = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })
@@ -51,6 +53,7 @@ export function RoundProof({ round, minCrowd }: { round: PastRound; minCrowd: nu
 type TotalsProps = { round: PastRound; minCrowd: number; totals: Totals | undefined; waiting: boolean }
 
 function TotalsShown({ round, minCrowd, totals, waiting }: TotalsProps) {
+  const now = useDeviceClock() / 1000
   if (round.crowd < minCrowd) {
     return (
       <p className="mt-2 leading-relaxed text-ink/85">
@@ -58,7 +61,7 @@ function TotalsShown({ round, minCrowd, totals, waiting }: TotalsProps) {
       </p>
     )
   }
-  if (!round.disclosed) return <p className="mt-2 leading-relaxed text-ink/85">Not published yet. Anyone can publish from {date.format(round.opensAt * 1000)} (local time).</p>
+  if (!round.disclosed) return <p className="mt-2 leading-relaxed text-ink/85">{publishText(round.opensAt, now, date.format(round.opensAt * 1000))}</p>
   if (!totals) return <p className="mt-2 text-ink/85">{waiting ? 'Waiting for Zama.' : 'Not readable yet.'}</p>
   if (totals.requested === 0n) {
     return <p className="mt-2 leading-relaxed text-ink/85">Reads zero, because fewer than {minCrowd} wallets withdrew.</p>

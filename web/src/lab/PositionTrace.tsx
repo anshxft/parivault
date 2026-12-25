@@ -22,7 +22,7 @@ export function PositionTrace({ result, step }: { result: Result; step: StorySte
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 id="trace" className="text-2xl">Follow one investor</h2>
-          <p className="mt-1">Simulated USDC · {step.closed ? `After round ${step.closed}` : 'Before the first payout'}</p>
+          <p className="mt-1">{step.closed ? `After round ${step.closed}` : 'Before the first payout'}, in simulated USDC</p>
         </div>
         <label className="flex w-full max-w-sm flex-wrap items-center justify-between gap-x-4 font-semibold">
           Investor {index + 1} of {result.deposits.length}

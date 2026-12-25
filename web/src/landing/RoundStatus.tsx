@@ -26,7 +26,7 @@ export function RoundStatus() {
   )
 }
 
-const openRound = (round: bigint) => `BNB testnet · Round ${round + 1n}`
+const openRound = (round: bigint) => `Round ${round + 1n} on BNB testnet`
 
 async function readRound(signal: AbortSignal): Promise<bigint> {
   const call = { jsonrpc: '2.0', id: 1, method: 'eth_call', params: [{ to: FUND, data: CURRENT_EPOCH }, 'latest'] }

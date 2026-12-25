@@ -61,7 +61,7 @@ function Eyes() {
   return (
     <PageTop title="Look at one round as somebody else">
       <p className="mt-5 max-w-[56ch] text-lg leading-relaxed text-paper/90">
-        Simulation · Five wallets moved in this round. Choose a role and try to read a hidden field. All amounts are in test USDC.
+        A simulation: five wallets moved in this round. Choose a role and try to read a hidden field. All amounts are in test USDC.
       </p>
       <div className="mt-8 max-w-2xl">
         <Choice name="role" legend="Who you are" options={ROLES} value={role} onChange={look} look="dark" />
@@ -92,7 +92,7 @@ function Line({ fact, role, open, onTry }: { fact: Fact; role: Role; open: boole
         {mayRead && note && <span className="block text-[0.95rem] font-normal text-paper/80">{note}</span>}
       </p>
       <div className="md:w-36 md:text-right">
-        {!mayRead && <Button aria-expanded={open} look="light" className="min-h-11" onClick={onTry} aria-label={`${open ? "Close" : "Try to read"}: ${fact.what}`}>{open ? 'Close' : 'Try to read it'}</Button>}
+        {!mayRead && <Button aria-expanded={open} look="light" className="min-h-11" onClick={onTry} aria-label={`${open ? "Close" : "Try to read it"}: ${fact.what}`}>{open ? 'Close' : 'Try to read it'}</Button>}
       </div>
       {!mayRead && open && (
         <div role="status" className="rounded-2xl bg-pine p-4 md:col-span-3">

@@ -1,5 +1,7 @@
 import { lazy, Suspense, useEffect, useSyncExternalStore } from 'react'
+import { preload } from 'react-dom'
 import { Mark } from './ui/Mark'
+import { HEADER_PICTURE } from './vault/headerPicture'
 
 // Separate downloads: the landing page and the demo open without the wallet and encryption code.
 const PAGES = {
@@ -18,6 +20,9 @@ const subscribe = (onChange: () => void) => {
   return () => window.removeEventListener('hashchange', onChange)
 }
 const currentPage = (): Hash => (window.location.hash in PAGES ? (window.location.hash as Hash) : '')
+
+// Asked for together with the page's code. The browser would otherwise find it only after that code has run.
+if (['#demo', '#challenge', '#proof', '#fund'].includes(currentPage())) preload(HEADER_PICTURE, { as: 'image', fetchPriority: 'high' })
 
 export function Root() {
   const hash = useSyncExternalStore(subscribe, currentPage)

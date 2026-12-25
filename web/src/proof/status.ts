@@ -31,3 +31,9 @@ export function agoText(seconds: number): string {
   if (seconds < 36 * 60 * 60) return `${Math.round(seconds / 3600)} hours ago`
   return `${Math.round(seconds / 86_400)} days ago`
 }
+
+/** When a closed round's totals can be published. Nothing does that by itself, so they can wait for longer than the delay. */
+export function publishText(opensAt: number, now: number, date: string): string {
+  if (now < opensAt) return `Not published yet. Anyone can publish them from ${date} (local time).`
+  return 'Not published yet. Anyone can publish them now, with a wallet on the fund page.'
+}

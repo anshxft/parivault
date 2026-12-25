@@ -18,7 +18,7 @@ const V3_FUND = '0x633a07ba296ae35699914a2fb9f289c1dffa3b83'
 const timestamp = (ms: number) => new Date(ms).toISOString().replace('T', ' ').slice(0, 19) + ' UTC'
 
 const ICONS = { loading: CircleNotchIcon, pending: ClockIcon, verified: CheckCircleIcon, unavailable: QuestionIcon, stale: WarningIcon, failed: WarningIcon }
-const LINK = 'font-medium break-all underline underline-offset-4'
+const LINK = 'inline-block py-0.5 font-medium break-all underline underline-offset-4'
 
 /** What the chain, Sourcify, Zama and the hosted keeper say right now. A check that has no answer says so. */
 export function StatusList({ ledger, failed, minCrowd }: { ledger: Ledger | undefined; failed: boolean; minCrowd: number }) {
@@ -32,7 +32,7 @@ export function StatusList({ ledger, failed, minCrowd }: { ledger: Ledger | unde
       <Row name="Closed rounds" state={failed ? (rounds ? 'stale' : 'unavailable') : rounds ? undefined : 'loading'}>
         {rounds ? (
           <>
-            {last ? String(last.id + 1n) : '0 · Waiting for the first close'} ·{' '}
+            {last ? String(last.id + 1n) : 'None yet'}.{' '}
             <a className={LINK} href={`${EXPLORER}/address/${FUND}#events`}>Inspect settlement events</a>
           </>
         ) : failed ? 'Unable to read the history.' : 'Reading the latest round…'}
@@ -59,11 +59,11 @@ function Row({ name, state, children }: { name: string; state?: State; children:
   return (
     <div className="grid gap-x-10 gap-y-1 border-b border-ink/20 py-4 md:grid-cols-[14rem_1fr_9rem]">
       <dt className="font-semibold">{name}</dt>
-      <dd role={state ? 'status' : undefined} className="min-w-0">{children}</dd>
+      <dd className="min-w-0">{children}</dd>
       {state && Icon && (
         <dd className={cn('flex items-center gap-2 font-semibold md:justify-self-end', state === 'verified' && 'text-emerald', (state === 'failed' || state === 'stale') && 'text-alert')}>
           <Icon aria-hidden="true" weight="bold" className={cn('size-5', state === 'loading' && 'animate-spin motion-reduce:animate-none')} />
-          {STATE_NAMES[state]}
+          <span role="status">{STATE_NAMES[state]}</span>
         </dd>
       )}
     </div>
@@ -88,7 +88,7 @@ function Source() {
   const { data, isError, isFetching, dataUpdatedAt } = useSourceMatch()
   const state: State = data === undefined ? (isError && !isFetching ? 'unavailable' : 'loading') : data ? 'verified' : 'failed'
   return (
-    <Row name={FUND.toLowerCase() === V3_FUND ? 'Contract code · V3' : 'Contract code'} state={state}>
+    <Row name={FUND.toLowerCase() === V3_FUND ? 'Contract code, V3' : 'Contract code'} state={state}>
       <a className={LINK} href={`${EXPLORER}/address/${FUND}`}>{FUND}</a>
       <span className="block text-ink/80">
         {state === 'verified' ? 'Sourcify built the public source and got this code.' : state === 'failed' ? 'Sourcify has no matching source for it.' : state === 'unavailable' ? 'Sourcify does not answer.' : 'Asking Sourcify'}

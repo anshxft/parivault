@@ -70,8 +70,8 @@ test('the keeper carries a shortage from the run to the published totals', { tim
   await pass(60 * 60)
   const last = await keeper('--send')
   assert.match(last, /Return lock 1 to the cash side: done/)
-  assert.match(last, /Open the totals of round 1: done/)
-  assert.match(last, /Open the totals of round 3: done/)
+  assert.match(last, /Publish the totals of round 1: done/)
+  assert.match(last, /Publish the totals of round 3: done/)
   assert.match(await keeper(), /Nothing to do/)
 
   await step('check(address)', fund)

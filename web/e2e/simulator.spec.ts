@@ -40,7 +40,7 @@ test('the story plays by itself only when asked', async ({ page }) => {
 
 test('each role sees what the rules allow, and a refusal says why', async ({ page }) => {
   await page.goto('/#privacy')
-  const refuse = page.getByRole('button', { name: 'Try to read: The amount you asked for' })
+  const refuse = page.getByRole('button', { name: 'Try to read it: The amount you asked for' })
   await refuse.click()
   await expect(page.getByText('Refused')).toBeVisible()
   await expect(page.getByText('The access list for this number has two entries: you and the fund itself.')).toBeVisible()

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { blockState, keeperStatus } from '../src/proof/status.ts'
+import { blockState, keeperStatus, publishText } from '../src/proof/status.ts'
 
 const NOW = 1_800_000_000
 const visit = { at: NOW - 600, succeeded: true, due: [] as string[] }
@@ -11,6 +11,11 @@ test('the keeper is only called checked after a recent visit that worked', () =>
   assert.equal(keeperStatus({ ...visit, succeeded: false }, NOW).state, 'failed')
   assert.equal(keeperStatus({ at: visit.at, succeeded: true }, NOW).state, 'failed', 'without a list nothing is known')
   assert.equal(keeperStatus(null, NOW).state, 'pending')
+})
+
+test('totals that can be published are not announced for a time that has passed', () => {
+  assert.match(publishText(NOW + 60, NOW, '14:12'), /from 14:12/)
+  assert.match(publishText(NOW, NOW, '14:12'), /can publish them now/)
 })
 
 test('what is due is named, and nobody is told that the keeper did it', () => {

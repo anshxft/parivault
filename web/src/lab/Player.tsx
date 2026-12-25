@@ -37,7 +37,7 @@ export function Player({ result, player }: { result: Result; player: ReturnType<
           return (
             <button key={i} type="button" onClick={() => goTo(i)} aria-pressed={at === i}
               className="min-h-11 rounded-lg border border-ink/20 px-3 text-sm font-semibold hover:border-ink aria-pressed:bg-ink aria-pressed:text-paper">
-              {i === 0 ? 'Start' : `Round ${round + 1}`}{maturity && ' · Lock returns'}
+              {i === 0 ? 'Start' : `Round ${round + 1}`}{maturity && ', lock returns'}
             </button>
           )
         })}
@@ -59,7 +59,7 @@ function MoneyBar({ result, step }: { result: Result; step: StoryStep }) {
   ]
   return (
     <div className="mt-6">
-      <p className="mb-2 font-semibold tabular-nums">Parivault · {dollars(all)} simulated USDC at opening</p>
+      <p className="mb-2 font-semibold tabular-nums">Parivault opens with {dollars(all)} simulated USDC</p>
       <div className="flex h-7 gap-0.5 overflow-hidden rounded-md" aria-hidden="true">
         {parts.map(({ name, value, look }) => (
           <span key={name} className={`${look} transition-[flex-grow] duration-500 ease-(--ease-out) motion-reduce:transition-none`} style={{ flexGrow: value / all, flexBasis: 0 }} />
