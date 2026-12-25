@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node src/keeper.ts",
     "shortage": "node src/shortage.ts",
-    "test": "node --test test/plan.test.ts test/keystore.test.ts test/options.test.ts test/shortage.test.ts test/health.test.ts test/service.test.ts test/send.test.ts test/endpoints.test.ts test/history.test.ts test/reconcile.test.ts test/verify-story.test.ts",
+    "test": "node --test test/plan.test.ts test/keystore.test.ts test/options.test.ts test/shortage.test.ts test/health.test.ts test/service.test.ts test/send.test.ts test/endpoints.test.ts test/history.test.ts test/reconcile.test.ts test/verify-story.test.ts test/receipts.test.ts",
     "rehearse": "node --test test/rehearsal.test.ts",
     "rehearse:testnet": "node --test --test-force-exit test/shortage-fork.test.ts",
     "check": "tsc"
