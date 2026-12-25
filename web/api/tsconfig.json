@@ -1,0 +1,6 @@
+{
+  // Vercel turns these files into JavaScript, and their imports have to follow.
+  "extends": "../../keeper/tsconfig.json",
+  "compilerOptions": { "rewriteRelativeImportExtensions": true },
+  "include": ["."]
+}
