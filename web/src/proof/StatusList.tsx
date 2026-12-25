@@ -32,7 +32,7 @@ export function StatusList({ ledger, failed, minCrowd }: { ledger: Ledger | unde
       <Row name="Closed rounds" state={failed ? (rounds ? 'stale' : 'unavailable') : rounds ? undefined : 'loading'}>
         {rounds ? (
           <>
-            {last ? String(last.id + 1n) : 'None yet'}.{' '}
+            {last ? `${last.id + 1n} so far` : 'None yet'}.{' '}
             <a className={LINK} href={`${EXPLORER}/address/${FUND}#events`}>Inspect settlement events</a>
           </>
         ) : failed ? 'Unable to read the history.' : 'Reading the latest round…'}
