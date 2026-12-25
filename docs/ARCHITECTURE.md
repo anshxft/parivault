@@ -58,7 +58,7 @@ sequenceDiagram
 
 - The Challenge, Lab and Demo compute examples locally. Their positions and recovery outcomes belong to the scenario.
 - Privacy combines a role simulation with a separate public access-list query. A handle identifies encrypted data.
-- Proof combines network reads, Sourcify, GitHub workflow status and static evidence. Each has its own clock. A recent
+- Proof combines network reads, Sourcify, the last note of the hosted keeper and static evidence. Each has its own clock. A recent
   workflow run does not certify settlement. Match the network and fund before following a receipt to the explorer.
 - Fund reads wallet and holder data separately. A missing response leaves the position unknown. Only an authorized holder
   can request decryption of their own amounts through the SDK.

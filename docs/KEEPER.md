@@ -8,7 +8,7 @@ anyone, and if it stops, the fund page shows the same buttons to everybody.
 1. Returns locked money whose time is up.
 2. Closes a round whose time is up. It leaves an empty round alone, unless a lock waits to start.
 3. Starts an announced lock. It lapses four round lengths after the round of its announcement closed, which is 20 minutes on
-   testnet. The scheduled keeper on GitHub looks about every ten minutes and is often late, so do not rely on it for this: keep one
+   testnet. The hosted keeper has no wallet, and up to 30 minutes can pass between two looks, so do not rely on it for this: keep one
    running with `--watch`, or press the button on the fund page.
 4. Publishes totals once the delay has passed.
 5. With `--pay-holders`, also collects for everyone who is waiting. That costs one transaction for each of them.
@@ -28,10 +28,20 @@ npm start -- --send --account <wallet name>    # sends it, from a wallet made wi
 npm start -- --help
 ```
 
-## Host it for free on GitHub
+## The hosted one
 
-`.github/workflows/keeper.yml` looks at the fund about every ten minutes. GitHub starts it late when it is busy. With `--wait 8` it
-stays for a job that is due within eight minutes. Without a wallet it only looks and reports. To let it send:
+The site's own host looks at the fund. `web/vercel.json` starts `web/api/keep.ts` every 15 minutes, up to 15 minutes late. It has no
+public address and no wallet, so it can send nothing. It notes when it looked and what was due, and the proof page shows that through
+`/api/keeper`. The note sits in a cache that may forget it. The page then says that there is no record.
+
+Schedules are a beta feature of Vercel. The free plan allows 5,000 runs a month and this uses about 3,000. Past the limit Vercel skips
+runs and charges nothing.
+
+## Send by hand from GitHub
+
+`.github/workflows/keeper.yml` does one round of work when somebody starts it. It used to run on a schedule, which GitHub started
+hours late, and GitHub's terms ask not to use Actions as part of an application. With `--wait 8` it stays for a job that is due within
+eight minutes. Without a wallet it only looks and reports. To let it send:
 
 1. Make a wallet for it that holds only a little test BNB. Do not use one of the council's.
 
@@ -42,8 +52,6 @@ stays for a job that is due within eight minutes. Without a wallet it only looks
 2. In the repository settings, under *Secrets and variables*, *Actions*, add two secrets. `KEEPER_KEYSTORE` is the content of
    `~/.foundry/keystores/keeper`. `KEEPER_PASSWORD` is its password.
 3. Start the workflow *Keeper* once by hand and read its summary.
-
-GitHub is free for public repositories. It turns scheduled runs off after 60 days without a commit.
 
 ## Host it yourself with Docker
 

@@ -1,10 +1,8 @@
-# The keeper, hosted for free. GitHub starts it every ten minutes or so, often later when it is busy.
+# One look by hand, from the Actions tab. The regular looks run on Vercel: see docs/KEEPER.md.
 # Without the two secrets it only looks and reports what is due. How to add them: docs/KEEPER.md
 name: Keeper
 
 on:
-  schedule:
-    - cron: '7/10 * * * *'
   workflow_dispatch:
 
 permissions:

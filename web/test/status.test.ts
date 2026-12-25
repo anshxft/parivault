@@ -3,15 +3,19 @@ import { test } from 'node:test'
 import { blockState, keeperStatus } from '../src/proof/status.ts'
 
 const NOW = 1_800_000_000
-const run = { at: NOW - 600, finished: true, succeeded: true, url: 'https://example.test' }
+const visit = { at: NOW - 600, succeeded: true, due: [] as string[] }
 
 test('the keeper is only called checked after a recent visit that worked', () => {
-  assert.equal(keeperStatus(run, NOW).state, 'verified')
-  assert.equal(keeperStatus({ ...run, at: NOW - 3 * 3600 }, NOW).state, 'stale')
-  assert.equal(keeperStatus({ ...run, succeeded: false }, NOW).state, 'failed')
-  assert.equal(keeperStatus({ ...run, finished: false }, NOW).state, 'loading')
-  assert.equal(keeperStatus('not hosted', NOW).state, 'pending')
-  assert.equal(keeperStatus('never ran', NOW).state, 'pending')
+  assert.equal(keeperStatus(visit, NOW).state, 'verified')
+  assert.equal(keeperStatus({ ...visit, at: NOW - 46 * 60 }, NOW).state, 'stale')
+  assert.equal(keeperStatus({ ...visit, succeeded: false }, NOW).state, 'failed')
+  assert.equal(keeperStatus({ at: visit.at, succeeded: true }, NOW).state, 'failed', 'without a list nothing is known')
+  assert.equal(keeperStatus(null, NOW).state, 'pending')
+})
+
+test('what is due is named, and nobody is told that the keeper did it', () => {
+  assert.match(keeperStatus(visit, NOW).text, /10 minutes ago. Nothing was due/)
+  assert.match(keeperStatus({ ...visit, due: ['Close round 5'] }, NOW).text, /Due then: Close round 5. It has no wallet/)
 })
 
 test('an old block means the page is behind', () => {

@@ -11,7 +11,7 @@ import type { Ledger, PastRound } from '../fund/useLedger'
 import { cn } from '../lib/utils'
 import { blockState, keeperStatus, STATE_NAMES, type State } from './status'
 import { useAnswer, useSourceMatch } from './useAnswers'
-import { useKeeperRun } from './useEvidence'
+import { useKeeperVisit } from './useEvidence'
 
 // Version labels are specific to the addresses recorded in docs/DEPLOYMENT.md.
 const V3_FUND = '0x633a07ba296ae35699914a2fb9f289c1dffa3b83'
@@ -20,7 +20,7 @@ const timestamp = (ms: number) => new Date(ms).toISOString().replace('T', ' ').s
 const ICONS = { loading: CircleNotchIcon, pending: ClockIcon, verified: CheckCircleIcon, unavailable: QuestionIcon, stale: WarningIcon, failed: WarningIcon }
 const LINK = 'font-medium break-all underline underline-offset-4'
 
-/** What the chain, Sourcify, Zama and GitHub say right now. A check that has no answer says so. */
+/** What the chain, Sourcify, Zama and the hosted keeper say right now. A check that has no answer says so. */
 export function StatusList({ ledger, failed, minCrowd }: { ledger: Ledger | undefined; failed: boolean; minCrowd: number }) {
   if (!IS_DEPLOYED) return <p className="mt-10 text-lg font-medium">No fund address is set for this build.</p>
   const rounds = ledger?.rounds
@@ -109,12 +109,10 @@ function LastRound({ round, minCrowd }: { round: PastRound; minCrowd: number }) 
 }
 
 function Keeper() {
-  const { data, isError } = useKeeperRun()
+  const { data, isError } = useKeeperVisit()
   const now = useDeviceClock() / 1000
-  const { state, text, url } = data && !isError ? keeperStatus(data, now) : { state: isError ? 'unavailable' : 'loading', text: isError ? 'GitHub does not answer.' : 'Asking GitHub', url: undefined } as const
+  const { state, text } = data !== undefined && !isError ? keeperStatus(data, now) : { state: isError ? 'unavailable' : 'loading', text: isError ? 'The hosted keeper does not answer.' : 'Asking the hosted keeper' } as const
   return (
-    <Row name="Keeper" state={state}>
-      {text} {url && <a className={LINK} href={url}>Read its log</a>}
-    </Row>
+    <Row name="Keeper" state={state}>{text}</Row>
   )
 }

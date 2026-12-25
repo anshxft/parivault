@@ -5,24 +5,24 @@ export const STATE_NAMES: Record<State, string> = {
 
 /** BNB testnet makes a block about every second. When the newest one is this old, the page is behind. */
 const OLDEST_BLOCK = 60
-/** GitHub starts the keeper every ten minutes, but may be an hour late when it is busy. */
-const OLDEST_VISIT = 2 * 60 * 60
+/** Vercel starts the keeper every 15 minutes, up to 15 minutes late. */
+const OLDEST_VISIT = 45 * 60
 
 export const blockState = (age: number): State => (Math.abs(age) > OLDEST_BLOCK ? 'stale' : 'verified')
 
-export type KeeperRun = { at: number; finished: boolean; succeeded: boolean; url: string }
-export type KeeperStatus = { state: State; text: string; url?: string }
+/** What the hosted keeper noted on its last visit: see keeper/src/visit.ts. `due` is missing when it could not read the fund. */
+export type KeeperVisit = { at: number; succeeded: boolean; due?: string[] }
+export type KeeperStatus = { state: State; text: string }
 
-/** Says what GitHub knows about the hosted keeper, and never more. */
-export function keeperStatus(run: KeeperRun | 'not hosted' | 'never ran', now: number): KeeperStatus {
-  if (run === 'not hosted') return { state: 'pending', text: 'Not hosted yet. Anyone can close a round by hand on the fund page.' }
-  if (run === 'never ran') return { state: 'pending', text: 'Set up, but it has not looked at the fund yet.' }
-  const { at, finished, succeeded, url } = run
+/** Says what the hosted keeper noted, and never more. It has no wallet, so it must not sound as if it did the work. */
+export function keeperStatus(visit: KeeperVisit | null, now: number): KeeperStatus {
+  if (!visit) return { state: 'pending', text: 'Set up, but there is no record of a visit yet.' }
+  const { at, succeeded, due } = visit
   const ago = agoText(now - at)
-  if (!finished) return { state: 'loading', text: 'Looking at the fund right now.', url }
-  if (!succeeded) return { state: 'failed', text: `Its last visit failed, ${ago}.`, url }
-  if (now - at > OLDEST_VISIT) return { state: 'stale', text: `It last looked ${ago}, which is too long.`, url }
-  return { state: 'verified', text: `It last looked at the fund ${ago}.`, url }
+  if (!succeeded || !due) return { state: 'failed', text: `Its last visit failed, ${ago}.` }
+  if (now - at > OLDEST_VISIT) return { state: 'stale', text: `It last looked ${ago}, which is too long.` }
+  const found = due.length === 0 ? 'Nothing was due.' : `Due then: ${due.join(', ')}. It has no wallet, so somebody has to press the button on the fund page.`
+  return { state: 'verified', text: `It last looked at the fund ${ago}. ${found}` }
 }
 
 export function agoText(seconds: number): string {

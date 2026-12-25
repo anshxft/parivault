@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import type { KeeperRun } from './status'
+import type { KeeperVisit } from './status'
 
-const GITHUB = 'https://api.github.com/repos/anshxft/parivault/actions/workflows/keeper.yml/runs?per_page=1&branch=main'
 const KEEPER_REFRESH_MS = 5 * 60_000
 
 export type Kind = 'on-chain' | 'fork test' | 'local test' | 'simulation'
@@ -31,20 +30,18 @@ export function useEvidence<T>(file: string, wanted = true, checksum?: string) {
   })
 }
 
-/** GitHub's own public record of the hosted keeper. */
-export function useKeeperRun() {
+/** What the hosted keeper noted on its last visit. Only the copy on Vercel can answer. */
+export function useKeeperVisit() {
   return useQuery({
     queryKey: ['keeper'],
     refetchInterval: KEEPER_REFRESH_MS,
     retry: 1,
-    queryFn: async (): Promise<KeeperRun | 'not hosted' | 'never ran'> => {
-      const response = await fetch(GITHUB)
-      if (response.status === 404) return 'not hosted'
-      if (!response.ok) throw new Error(`GitHub answered with ${response.status}.`)
-      const { workflow_runs: runs } = (await response.json()) as { workflow_runs: { run_started_at: string; status: string; conclusion: string | null; html_url: string }[] }
-      const run = runs[0]
-      if (!run) return 'never ran'
-      return { at: Date.parse(run.run_started_at) / 1000, finished: run.status === 'completed', succeeded: run.conclusion === 'success', url: run.html_url }
+    queryFn: async (): Promise<KeeperVisit | null> => {
+      const response = await fetch('/api/keeper')
+      if (!response.ok) throw new Error(`The site answered with ${response.status}.`)
+      const { visit } = (await response.json()) as { visit: KeeperVisit | null }
+      if (visit && !Number.isFinite(visit.at)) throw new Error('The answer is not a visit.')
+      return visit
     },
   })
 }

@@ -1,5 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm ci && npm ci --omit=dev --prefix ../keeper",
+  "functions": {
+    "api/keep.ts": { "maxDuration": 60, "experimentalTriggers": [{ "type": "schedule/v1beta" }] },
+    "api/keeper.ts": { "maxDuration": 10 }
+  },
+  "schedules": {
+    "keep": { "schedule": "*/15 * * * *", "function": "api/keep" }
+  },
   "headers": [
     {
       "source": "/(.*)",

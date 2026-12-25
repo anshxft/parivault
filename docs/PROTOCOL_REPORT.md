@@ -11,7 +11,7 @@ fund and no line of `contracts/src` changed.
 | ABI | No change |
 | Rounds on the live fund | Four closed |
 | Three rounds on public testnet | **Done** on 25 December 2026, 35 transactions in blocks 150,499,776 to 150,510,664, all successful |
-| Hosted keeper | **Not proven.** The GitHub workflow runs on its schedule and has no wallet, so it sends nothing |
+| Hosted keeper | Looks only. Vercel starts it every 15 minutes. It has no wallet, so it sends nothing |
 | External audit | None |
 
 ## Addresses
@@ -127,7 +127,8 @@ New:
 
 - An endpoint more than two minutes behind goes to the end of the list. After three failures in a row it chooses again.
 - Finished rounds and locks are read once, so a look does not grow with the history.
-- `--wait 8` lets a scheduled run stay for a job that is due within eight minutes. The GitHub workflow uses it.
+- `--wait 8` lets a single run stay for a job that is due within eight minutes. The GitHub workflow uses it.
+- `src/hosted.ts` looks at the fund from Vercel, and `/api/keeper` tells the proof page what it saw.
 - It warns when its wallet sits on the council. It needs no rights, and anybody can send the same transactions from the fund page.
 
 Status, from a keeper that runs with `--watch --health 8080`: `GET /health` answers 200, or 503 when something is wrong. Any website
@@ -138,9 +139,9 @@ may read it.
 ```
 
 `problem` holds the reason when `ok` is false. A value that is not known is left out. `GET /metrics` has counters for Prometheus.
-Without a hosted `/health`, the site can keep reading GitHub's list of workflow runs, as it does now.
+The site reads `/api/keeper` instead, which says when the hosted keeper last looked and what was due.
 
-GitHub starts scheduled runs late, sometimes by more than the 20 minutes a lock waits. For locks, run `keeper/compose.yml` on a machine
+Up to 30 minutes can pass between two looks of the hosted keeper, and a lock waits only 20. For locks, run `keeper/compose.yml` on a machine
 that is always on, or press the button.
 
 ## What was checked
@@ -149,8 +150,8 @@ that is always on, or press the button.
 |---|---|---|
 | Contracts | 93 passed. The random sequences now also end with everybody leaving in full once the locks are back | local test |
 | Safeguards taken out | 40 of 40 noticed, 13 of them new. One was missed at first: nothing tested that a lock returns only once. `test_aLockComesBackOnce` does now | local test |
-| Keeper | 66 passed | local test |
-| Website logic | 29 passed | local test |
+| Keeper | 69 passed | local test |
+| Website logic | 30 passed | local test |
 | Live code and live tokens | 3 passed: the live fund runs this source, a deposit and a withdrawal with the live token, and closes within the live limits | fork test |
 | All three rounds, 35 transactions, with every receipt checked | Passed, except for reading amounts, which a copy does not allow | fork test |
 | The keeper carries a shortage to the end by itself | Passed | local test |
