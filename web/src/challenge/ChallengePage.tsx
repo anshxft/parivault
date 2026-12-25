@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { EXPLORER, FUND, IS_DEPLOYED } from '../addresses'
 import { cn } from '../lib/utils'
 import type { System } from '../sim/simulate'
@@ -30,20 +30,19 @@ export default function ChallengePage() {
   const [game, setGame] = useState<Game>()
   const outcome = useRef<HTMLHeadingElement>(null)
 
+  // Focus after React commits the new scene, without stealing focus on first load.
+  useLayoutEffect(() => {
+    if (scene !== 'rumour' || attempt > 1) outcome.current?.focus()
+  }, [scene, attempt])
+
   const decide = (decision: Decision) => {
     setGame(play(decision, attempt))
     setScene('closed')
-    // The buttons that were pressed are gone now, so the reader is taken to what came of it.
-    requestAnimationFrame(() => outcome.current?.focus())
-  }
-  const changeScene = (next: Scene) => {
-    setScene(next)
-    requestAnimationFrame(() => outcome.current?.focus())
   }
   const again = () => {
     setAttempt(attempt + 1)
     setGame(undefined)
-    changeScene('rumour')
+    setScene('rumour')
     window.scrollTo(0, 0)
   }
   const moved = game?.result.rounds[0]!.moved.reduce((sum, one) => sum + one, 0) ?? 0
@@ -86,8 +85,8 @@ export default function ChallengePage() {
                 : 'In this simulation the lock matures in round two. The queue pays those still waiting. Both proportional funds pay the outstanding requests when people ask again.'}
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
-              {scene === 'closed' && <Button look="light" className="min-h-13 px-6 text-lg" onClick={() => changeScene('recovered')}>See what happens next</Button>}
-              {scene === 'recovered' && <Button look="quiet" className="min-h-13 border-paper/50 bg-night/80 px-6 text-lg text-paper" onClick={() => changeScene('closed')}>Review first round</Button>}
+              {scene === 'closed' && <Button look="light" className="min-h-13 px-6 text-lg" onClick={() => setScene('recovered')}>See what happens next</Button>}
+              {scene === 'recovered' && <Button look="quiet" className="min-h-13 border-paper/50 bg-night/80 px-6 text-lg text-paper" onClick={() => setScene('closed')}>Review first round</Button>}
               <Button look={scene === 'closed' ? 'quiet' : 'light'} className={cn('min-h-13 px-6 text-lg', scene === 'closed' && 'border-paper/50 bg-night/80 text-paper hover:border-paper')} onClick={again}>
                 Play again
               </Button>
