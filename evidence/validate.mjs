@@ -40,7 +40,10 @@ if (story) {
   expect(story.transactions.every(({ hash, succeeded }) => /^0x[0-9a-f]{64}$/.test(hash) && succeeded), 'testnet-run.json has a transaction that failed or has no hash.')
   expect(story.fund.toLowerCase() === LIVE_FUND.toLowerCase(), 'testnet-run.json is about another fund.')
   problems.push(...problemsInside(story))
-  if (live) problems.push(...await problemsOnChain((await openChain([PUBLIC_RPC, BACKUP_RPC])).client, story))
+  if (live) {
+    const { client, receiptOf } = await openChain([PUBLIC_RPC, BACKUP_RPC])
+    problems.push(...await problemsOnChain(client, receiptOf, story))
+  }
 }
 
 // The documents name tests and link to each other. Both go stale silently.

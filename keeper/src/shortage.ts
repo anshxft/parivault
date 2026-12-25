@@ -9,7 +9,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { parseArgs } from 'node:util'
-import { erc20Abi, formatEther, isAddressEqual, parseAbi, TransactionReceiptNotFoundError, zeroHash, type Address, type Hash } from 'viem'
+import { erc20Abi, formatEther, isAddressEqual, parseAbi, zeroHash, type Address, type Hash } from 'viem'
 import { councilAbi, fundAbi } from '../../web/src/fund/abi.ts'
 import { openChain } from './fund.ts'
 import { BACKUP_RPC, LIVE_FUND, PRIVATE_USDC, PUBLIC_RPC, PUBLIC_USDC } from './options.ts'
@@ -65,7 +65,7 @@ const diaryFile = join(folder, `shortage-${FUND.toLowerCase()}.json`)
 async function main() {
   if (!options.account || !/^[\w-]+$/.test(options.account)) throw new Error('Add --account <wallet name>. It must be on the council of this fund.')
   const key = await unlock(options.account)
-  const { client, walletFor } = await openChain(options.rpc)
+  const { client, walletFor, receiptOf } = await openChain(options.rpc)
   const [first, second, third] = threeAccounts(key).map(walletFor)
   const wallets: Record<Actor, Wallet> = { manager: first!, second: second!, third: third! }
   const council = await client.readContract({ ...fund, functionName: 'manager' })
@@ -75,7 +75,7 @@ async function main() {
       throw new Error(`${account.address} is not on the council of this fund, so it cannot help to lock money.`)
     }
   }
-  const story: Story = { client, wallets, rpc: options.rpc[0]!, fund: FUND, council }
+  const story: Story = { client, receiptOf, wallets, rpc: options.rpc[0]!, fund: FUND, council }
   say(`Wallets: ${EVERYONE.map((who) => wallets[who].account.address).join(', ')}`)
 
   let diary = await openDiary(client, council)
@@ -112,7 +112,7 @@ class Lost extends Error {
 /** One look and at most one step. */
 async function goOn(story: Story, before: Diary): Promise<{ diary: Diary; over?: boolean; refused?: boolean }> {
   const { client, wallets } = story
-  const known = await findLost(client, before) // first, because the look depends on what the diary knows
+  const known = await findLost(story, before) // first, because the look depends on what the diary knows
   const state = await look(client, wallets, known)
   const steps = remaining(state)
   const diary = notePayouts(known, payoutsIn(state))
@@ -147,12 +147,9 @@ async function goOn(story: Story, before: Diary): Promise<{ diary: Diary; over?:
 }
 
 /** Finds out what became of transactions that took too long. */
-async function findLost(client: Client, diary: Diary): Promise<Diary> {
+async function findLost({ receiptOf }: Story, diary: Diary): Promise<Diary> {
   const waiting = diary.unconfirmed ?? []
-  const receipts = await Promise.all(waiting.map(({ hash }) => client.getTransactionReceipt({ hash: hash as Hash }).catch((error) => {
-    if (error instanceof TransactionReceiptNotFoundError) return undefined
-    throw error
-  })))
+  const receipts = await Promise.all(waiting.map(({ hash }) => receiptOf(hash as Hash)))
   const arrived = waiting.filter((_, i) => receipts[i]?.status === 'success')
   return {
     ...diary,

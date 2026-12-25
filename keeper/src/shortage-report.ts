@@ -1,7 +1,7 @@
 import { writeFileSync } from 'node:fs'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { bscTestnet as zama } from '@zama-fhe/sdk/node'
-import { formatUnits, parseAbi, type Address, type Hash, type Hex } from 'viem'
+import { formatUnits, parseAbi, type Address, type Hash, type Hex, type TransactionReceipt } from 'viem'
 import { fundAbi } from '../../web/src/fund/abi.ts'
 import { NOTICE } from './plan.ts'
 import { openPrivacy } from './private.ts'
@@ -14,7 +14,7 @@ const READ_TIME_LIMIT = 90_000
 const aclAbi = parseAbi(['function persistAllowed(bytes32 handle, address account) view returns (bool)'])
 export type Sent = { step: StepName; by: Actor; hash: string }
 type Privacy = ReturnType<typeof openPrivacy>
-export type Story = { client: Client; wallets: Record<Actor, Wallet>; rpc: string; fund: Address; council: Address }
+export type Story = { client: Client; receiptOf: (hash: Hash) => Promise<TransactionReceipt | undefined>; wallets: Record<Actor, Wallet>; rpc: string; fund: Address; council: Address }
 export type Done = { runRound: number; transactions: Sent[]; payouts: Payouts }
 type Amounts = Partial<Record<Actor, bigint>>
 type PlayedRound = {
@@ -53,7 +53,8 @@ export async function report(story: Story, done: Done, file?: string) {
   if (!complete) say('Not every amount could be read. Run the same command again to read them.')
   if (!file) return
   const receipts = await Promise.all(done.transactions.map(async ({ step, by, hash }) => {
-    const receipt = await client.getTransactionReceipt({ hash: hash as Hash })
+    const receipt = await story.receiptOf(hash as Hash)
+    if (!receipt) throw new Error(`${hash} is not on the chain.`)
     return { step, by, what: tell({ name: step, by }), hash, from: receipt.from, to: receipt.to, block: Number(receipt.blockNumber), gasUsed: Number(receipt.gasUsed), succeeded: receipt.status === 'success' }
   }))
   const latest = Object.fromEntries(EVERYONE.flatMap((who) => {

@@ -1,0 +1,477 @@
+{
+  "what": "A normal round, a shortage and a recovery, played by three test wallets of one person",
+  "unit": "One millionth of a USDC.",
+  "chainId": 97,
+  "fund": "0x633a07ba296Ae35699914A2fb9f289c1DfFA3B83",
+  "council": "0xd9D1259D5A570C7437C9CAb45535671D49A0BA2c",
+  "round": 3,
+  "wallets": {
+    "manager": "0xB3be89D4368F99b969e5473e8109C2737421B275",
+    "second": "0x3b21C8fFdb0d1f908B21769385D52d4Fc5731194",
+    "third": "0x7FDa746168779afe4AFC53a4315608dCb29fd603"
+  },
+  "complete": true,
+  "totals": {
+    "requested": "2000015257",
+    "paid": "984382509",
+    "fundHeldEnough": true
+  },
+  "latestPayouts": {
+    "manager": "125065803",
+    "second": "430667347",
+    "third": "430667347"
+  },
+  "rounds": [
+    {
+      "name": "normal",
+      "round": 2,
+      "walletsThatMoved": 1,
+      "closedAt": "2026-12-25T08:17:43.000Z",
+      "fundHeldEnough": true,
+      "whyNoTotals": "Totals open only when at least three wallets moved, and read zero unless three of them withdrew.",
+      "payouts": {
+        "second": "100000000"
+      }
+    },
+    {
+      "name": "shortage",
+      "round": 3,
+      "walletsThatMoved": 3,
+      "closedAt": "2026-12-25T08:23:07.000Z",
+      "fundHeldEnough": true,
+      "totals": {
+        "requested": "2000015257",
+        "paid": "984382509"
+      },
+      "held": {
+        "manager": "250000000",
+        "second": "875000000",
+        "third": "875000000"
+      },
+      "sameShare": true,
+      "payouts": {
+        "manager": "123047813",
+        "second": "430667347",
+        "third": "430667347"
+      }
+    },
+    {
+      "name": "recovery",
+      "round": 4,
+      "walletsThatMoved": 2,
+      "closedAt": "2026-12-25T09:23:51.000Z",
+      "fundHeldEnough": true,
+      "whyNoTotals": "Totals open only when at least three wallets moved, and read zero unless three of them withdrew.",
+      "payouts": {
+        "manager": "125065803"
+      }
+    }
+  ],
+  "books": {
+    "putIn": "2100000000",
+    "received": "1209448310",
+    "receivedInShortage": "984382507",
+    "stillInFund": "875233650",
+    "interestAtMost": "1503491",
+    "difference": "-15318040",
+    "exitCostAtMost": "65625500",
+    "balanced": true,
+    "positions": {
+      "manager": "0",
+      "second": "437730313",
+      "third": "437503337"
+    }
+  },
+  "readBySomeoneElse": {
+    "denied": true,
+    "onAccessList": false,
+    "answer": "Account 0x7FDa746168779afe4AFC53a4315608dCb29fd603 is not entitled to decrypt encrypted value 0xb24689a5fbe9a33db812655cf4478b8c3e7bd94d62ff00000000000000610500 on contract 0x633a07ba296Ae35699914A2fb9f289c1DfFA3B83. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+  },
+  "transactions": [
+    {
+      "step": "mint",
+      "by": "manager",
+      "what": "Wallet 1 takes free play USDC",
+      "hash": "0xb93b1b9058275fce3f17ffd3256f2fd17e6ee1de32736f9b72655bde12cd109d",
+      "from": "0xb3be89d4368f99b969e5473e8109c2737421b275",
+      "to": "0xf468c93b4f9c5fc72698d0674b7c5c61ced124dc",
+      "block": 150499776,
+      "gasUsed": 52587,
+      "succeeded": true
+    },
+    {
+      "step": "approve",
+      "by": "manager",
+      "what": "Wallet 1 allows the private USDC contract to take it",
+      "hash": "0xb9473ea88b517a8238afd1fb04e012c2fc0ca5a877265a8f1f1958d895c058f2",
+      "from": "0xb3be89d4368f99b969e5473e8109c2737421b275",
+      "to": "0xf468c93b4f9c5fc72698d0674b7c5c61ced124dc",
+      "block": 150499792,
+      "gasUsed": 46904,
+      "succeeded": true
+    },
+    {
+      "step": "convert",
+      "by": "manager",
+      "what": "Wallet 1 turns it into private USDC",
+      "hash": "0xdf9d6852b334cac07ec2d1ca7657e5b3248f85e963f8e0ccc64cc7354df2796a",
+      "from": "0xb3be89d4368f99b969e5473e8109c2737421b275",
+      "to": "0xbd875fbc6048461f703691793049da082cef9e78",
+      "block": 150499848,
+      "gasUsed": 349572,
+      "succeeded": true
+    },
+    {
+      "step": "allow",
+      "by": "manager",
+      "what": "Wallet 1 lets the fund take private USDC",
+      "hash": "0x34c8f6040dad8db30f520cb3d264725725f7af96c8b9ae0be768d7e186a6e77c",
+      "from": "0xb3be89d4368f99b969e5473e8109c2737421b275",
+      "to": "0xbd875fbc6048461f703691793049da082cef9e78",
+      "block": 150499864,
+      "gasUsed": 51210,
+      "succeeded": true
+    },
+    {
+      "step": "mint",
+      "by": "second",
+      "what": "Wallet 2 takes free play USDC",
+      "hash": "0x657724729ea9976939a7d1f5a0bd14fb991097e7b7780404b54e5878ef246a56",
+      "from": "0x3b21c8ffdb0d1f908b21769385d52d4fc5731194",
+      "to": "0xf468c93b4f9c5fc72698d0674b7c5c61ced124dc",
+      "block": 150499920,
+      "gasUsed": 52587,
+      "succeeded": true
+    },
+    {
+      "step": "approve",
+      "by": "second",
+      "what": "Wallet 2 allows the private USDC contract to take it",
+      "hash": "0x2011d3d636c3d39d626999697175b405977802407b546c962d42c231f5faaaee",
+      "from": "0x3b21c8ffdb0d1f908b21769385d52d4fc5731194",
+      "to": "0xf468c93b4f9c5fc72698d0674b7c5c61ced124dc",
+      "block": 150499936,
+      "gasUsed": 46904,
+      "succeeded": true
+    },
+    {
+      "step": "convert",
+      "by": "second",
+      "what": "Wallet 2 turns it into private USDC",
+      "hash": "0x34ea699b8eb3b9bc4c4cf849af0158615e1eb27d99b67bea383a60a8c5ca404a",
+      "from": "0x3b21c8ffdb0d1f908b21769385d52d4fc5731194",
+      "to": "0xbd875fbc6048461f703691793049da082cef9e78",
+      "block": 150499992,
+      "gasUsed": 374973,
+      "succeeded": true
+    },
+    {
+      "step": "allow",
+      "by": "second",
+      "what": "Wallet 2 lets the fund take private USDC",
+      "hash": "0x08fe27e0da8c156075fe8d76539191bc4ec197cb53762affa694634235aea809",
+      "from": "0x3b21c8ffdb0d1f908b21769385d52d4fc5731194",
+      "to": "0xbd875fbc6048461f703691793049da082cef9e78",
+      "block": 150500009,
+      "gasUsed": 51210,
+      "succeeded": true
+    },
+    {
+      "step": "mint",
+      "by": "third",
+      "what": "Wallet 3 takes free play USDC",
+      "hash": "0xc34ef58dcf5d03c3d01062c2f5425ffc3c49297b824cdcf118a8015b102c6c4e",
+      "from": "0x7fda746168779afe4afc53a4315608dcb29fd603",
+      "to": "0xf468c93b4f9c5fc72698d0674b7c5c61ced124dc",
+      "block": 150500080,
+      "gasUsed": 52587,
+      "succeeded": true
+    },
+    {
+      "step": "approve",
+      "by": "third",
+      "what": "Wallet 3 allows the private USDC contract to take it",
+      "hash": "0x374a71896c4458047d0e397f1e70b01a69bf6c97cc2cbc7c1dc83a0ea662de1d",
+      "from": "0x7fda746168779afe4afc53a4315608dcb29fd603",
+      "to": "0xf468c93b4f9c5fc72698d0674b7c5c61ced124dc",
+      "block": 150500152,
+      "gasUsed": 46904,
+      "succeeded": true
+    },
+    {
+      "step": "convert",
+      "by": "third",
+      "what": "Wallet 3 turns it into private USDC",
+      "hash": "0xe8b214558ad3d03798b7ba93ac4c77510ad28e5724a3b06b1f5702692428094c",
+      "from": "0x7fda746168779afe4afc53a4315608dcb29fd603",
+      "to": "0xbd875fbc6048461f703691793049da082cef9e78",
+      "block": 150500224,
+      "gasUsed": 374969,
+      "succeeded": true
+    },
+    {
+      "step": "allow",
+      "by": "third",
+      "what": "Wallet 3 lets the fund take private USDC",
+      "hash": "0x8a6adda8a422f4d92f2521c971ea8faea544fd20ce30b45cab66b2c414d8b58d",
+      "from": "0x7fda746168779afe4afc53a4315608dcb29fd603",
+      "to": "0xbd875fbc6048461f703691793049da082cef9e78",
+      "block": 150500296,
+      "gasUsed": 51210,
+      "succeeded": true
+    },
+    {
+      "step": "join",
+      "by": "manager",
+      "what": "Wallet 1 deposits",
+      "hash": "0x62a8f12742e96a37324f63fb7611b4b34b75b1fef14b4d5b39119ba9edf4c90d",
+      "from": "0xb3be89d4368f99b969e5473e8109c2737421b275",
+      "to": "0x633a07ba296ae35699914a2fb9f289c1dffa3b83",
+      "block": 150500365,
+      "gasUsed": 1391594,
+      "succeeded": true
+    },
+    {
+      "step": "join",
+      "by": "second",
+      "what": "Wallet 2 deposits",
+      "hash": "0x0a3a341eb6e9bf74a9f18896507ee7eedcc84a33db405863e2c1d352dad177d3",
+      "from": "0x3b21c8ffdb0d1f908b21769385d52d4fc5731194",
+      "to": "0x633a07ba296ae35699914a2fb9f289c1dffa3b83",
+      "block": 150500386,
+      "gasUsed": 1382086,
+      "succeeded": true
+    },
+    {
+      "step": "join",
+      "by": "third",
+      "what": "Wallet 3 deposits",
+      "hash": "0xd6583c89f150e94c334ce35c18c720c70c964c2c059ee191c8c5f82b40945a50",
+      "from": "0x7fda746168779afe4afc53a4315608dcb29fd603",
+      "to": "0x633a07ba296ae35699914a2fb9f289c1dffa3b83",
+      "block": 150500408,
+      "gasUsed": 1382098,
+      "succeeded": true
+    },
+    {
+      "step": "propose",
+      "by": "manager",
+      "what": "Wallet 1 asks the council to lock half the money",
+      "hash": "0xd1f509bd007639f7cdce620b005d8e443f5677ad44fe468de4a47d8c23955bff",
+      "from": "0xb3be89d4368f99b969e5473e8109c2737421b275",
+      "to": "0xd9d1259d5a570c7437c9cab45535671d49a0ba2c",
+      "block": 150500447,
+      "gasUsed": 416756,
+      "succeeded": true
+    },
+    {
+      "step": "announce",
+      "by": "second",
+      "what": "Wallet 2 agrees, which announces the lock",
+      "hash": "0x371af03445eec36c489f777fe9875deb6d2a2fcfc3eddb5fb5c7e108963be570",
+      "from": "0x3b21c8ffdb0d1f908b21769385d52d4fc5731194",
+      "to": "0xd9d1259d5a570c7437c9cab45535671d49a0ba2c",
+      "block": 150500512,
+      "gasUsed": 156174,
+      "succeeded": true
+    },
+    {
+      "step": "closeQuiet",
+      "by": "manager",
+      "what": "Wallet 1 closes the round of the deposits",
+      "hash": "0x23bb242b08d99f2edbbe2fe284cf6ddc39fe0f53bf3459a018c4ed84ccea382d",
+      "from": "0xb3be89d4368f99b969e5473e8109c2737421b275",
+      "to": "0x633a07ba296ae35699914a2fb9f289c1dffa3b83",
+      "block": 150501072,
+      "gasUsed": 4152891,
+      "succeeded": true
+    },
+    {
+      "step": "takeSome",
+      "by": "second",
+      "what": "Wallet 2 asks for 100 USDC on a normal day",
+      "hash": "0xf22868fbd6c12390f5721abc5d3db5f276aea1ea54f5190a7f14550968097775",
+      "from": "0x3b21c8ffdb0d1f908b21769385d52d4fc5731194",
+      "to": "0x633a07ba296ae35699914a2fb9f289c1dffa3b83",
+      "block": 150501088,
+      "gasUsed": 2121749,
+      "succeeded": true
+    },
+    {
+      "step": "closeNotice",
+      "by": "manager",
+      "what": "Wallet 1 closes the normal round, which was also the notice",
+      "hash": "0xdfdeae6f9967b24dbb95bbc561bc45a31ee8feaee89a71b95eb14c663f720796",
+      "from": "0xb3be89d4368f99b969e5473e8109c2737421b275",
+      "to": "0x633a07ba296ae35699914a2fb9f289c1dffa3b83",
+      "block": 150501792,
+      "gasUsed": 4156895,
+      "succeeded": true
+    },
+    {
+      "step": "startLock",
+      "by": "manager",
+      "what": "Wallet 1 starts the lock",
+      "hash": "0x733e9228d6a75132a194d167cb58dba192b49c58f63c14eac26cb65d3770cb92",
+      "from": "0xb3be89d4368f99b969e5473e8109c2737421b275",
+      "to": "0x633a07ba296ae35699914a2fb9f289c1dffa3b83",
+      "block": 150501808,
+      "gasUsed": 357645,
+      "succeeded": true
+    },
+    {
+      "step": "collectSome",
+      "by": "second",
+      "what": "Wallet 2 collects its 100 USDC in full",
+      "hash": "0x306eb911e6069bd085dd3f0e02ac699bbe7c39d66d3840187a709acb8d80eb97",
+      "from": "0x3b21c8ffdb0d1f908b21769385d52d4fc5731194",
+      "to": "0x633a07ba296ae35699914a2fb9f289c1dffa3b83",
+      "block": 150501864,
+      "gasUsed": 903475,
+      "succeeded": true
+    },
+    {
+      "step": "leave",
+      "by": "manager",
+      "what": "Wallet 1 asks for everything back",
+      "hash": "0x05dca163d4bce8d5fc74fb2ca7283e49e13ac50e8c1d4aaa6453239abad9bc42",
+      "from": "0xb3be89d4368f99b969e5473e8109c2737421b275",
+      "to": "0x633a07ba296ae35699914a2fb9f289c1dffa3b83",
+      "block": 150501917,
+      "gasUsed": 2316711,
+      "succeeded": true
+    },
+    {
+      "step": "leave",
+      "by": "second",
+      "what": "Wallet 2 asks for everything back",
+      "hash": "0x0b5753393b6f9171a2319ad55290461adde95a79f4769c2f6c2acfef3da5b3ad",
+      "from": "0x3b21c8ffdb0d1f908b21769385d52d4fc5731194",
+      "to": "0x633a07ba296ae35699914a2fb9f289c1dffa3b83",
+      "block": 150501938,
+      "gasUsed": 1531479,
+      "succeeded": true
+    },
+    {
+      "step": "leave",
+      "by": "third",
+      "what": "Wallet 3 asks for everything back",
+      "hash": "0xc4c535aba6e5ca4d665f3f243692ffdc29845aa7f733af493eca029e0aaef8ab",
+      "from": "0x7fda746168779afe4afc53a4315608dcb29fd603",
+      "to": "0x633a07ba296ae35699914a2fb9f289c1dffa3b83",
+      "block": 150501959,
+      "gasUsed": 2126733,
+      "succeeded": true
+    },
+    {
+      "step": "closeRun",
+      "by": "manager",
+      "what": "Wallet 1 closes the round with the run",
+      "hash": "0xfc8613eca3bbde01ff25fb391a7612698ad8f2529ff12b760d1a086263117d45",
+      "from": "0xb3be89d4368f99b969e5473e8109c2737421b275",
+      "to": "0x633a07ba296ae35699914a2fb9f289c1dffa3b83",
+      "block": 150502512,
+      "gasUsed": 4345049,
+      "succeeded": true
+    },
+    {
+      "step": "collect",
+      "by": "manager",
+      "what": "Wallet 1 collects its share",
+      "hash": "0x80d7c506f6b2f3a4e29f0ca07721da1dcea5db0338a6937ebe49443ee10fb2d5",
+      "from": "0xb3be89d4368f99b969e5473e8109c2737421b275",
+      "to": "0x633a07ba296ae35699914a2fb9f289c1dffa3b83",
+      "block": 150502529,
+      "gasUsed": 903475,
+      "succeeded": true
+    },
+    {
+      "step": "collect",
+      "by": "second",
+      "what": "Wallet 2 collects its share",
+      "hash": "0x435900a2685f074d02079a5eb4a1ae3177182f081a8383a15daf9e1a915fc368",
+      "from": "0x3b21c8ffdb0d1f908b21769385d52d4fc5731194",
+      "to": "0x633a07ba296ae35699914a2fb9f289c1dffa3b83",
+      "block": 150502584,
+      "gasUsed": 903475,
+      "succeeded": true
+    },
+    {
+      "step": "collect",
+      "by": "third",
+      "what": "Wallet 3 collects its share",
+      "hash": "0xcf490c30cc1f0b53ed6e5a21dac45869c311c593e7360964f28440fa43dc18ad",
+      "from": "0x7fda746168779afe4afc53a4315608dcb29fd603",
+      "to": "0x633a07ba296ae35699914a2fb9f289c1dffa3b83",
+      "block": 150502606,
+      "gasUsed": 903475,
+      "succeeded": true
+    },
+    {
+      "step": "openTotals",
+      "by": "manager",
+      "what": "Wallet 1 opens the totals of the run",
+      "hash": "0x95a260a184f08272fdc2b81c6c750e8d974837fcf4aaff29270f9a3412ce8fd1",
+      "from": "0xb3be89d4368f99b969e5473e8109c2737421b275",
+      "to": "0x633a07ba296ae35699914a2fb9f289c1dffa3b83",
+      "block": 150506630,
+      "gasUsed": 118532,
+      "succeeded": true
+    },
+    {
+      "step": "returnLock",
+      "by": "manager",
+      "what": "Wallet 1 returns the locked money",
+      "hash": "0x54f4d11d9c8ac85f56efa3771e5869bfd9b28927d4128d6f4af30547d4cb5b5e",
+      "from": "0xb3be89d4368f99b969e5473e8109c2737421b275",
+      "to": "0x633a07ba296ae35699914a2fb9f289c1dffa3b83",
+      "block": 150509848,
+      "gasUsed": 125178,
+      "succeeded": true
+    },
+    {
+      "step": "leaveRest",
+      "by": "manager",
+      "what": "Wallet 1 asks for the rest",
+      "hash": "0x6b0ac69c15dc04f212f548a236653a923065bb728292a257f260ea4e79921419",
+      "from": "0xb3be89d4368f99b969e5473e8109c2737421b275",
+      "to": "0x633a07ba296ae35699914a2fb9f289c1dffa3b83",
+      "block": 150509921,
+      "gasUsed": 1719963,
+      "succeeded": true
+    },
+    {
+      "step": "blank",
+      "by": "second",
+      "what": "Wallet 2 sends a blank move",
+      "hash": "0x644ad963d3cafbeab4c4d79871f8909c550558775168f8ff90c26f94756c6bcd",
+      "from": "0x3b21c8ffdb0d1f908b21769385d52d4fc5731194",
+      "to": "0x633a07ba296ae35699914a2fb9f289c1dffa3b83",
+      "block": 150509938,
+      "gasUsed": 1530495,
+      "succeeded": true
+    },
+    {
+      "step": "closeRecovery",
+      "by": "manager",
+      "what": "Wallet 1 closes the recovery round",
+      "hash": "0x88dcb5c18af1ba285c5189a25c94d9c5ed7c39795e7a6f78d8fce668241d2526",
+      "from": "0xb3be89d4368f99b969e5473e8109c2737421b275",
+      "to": "0x633a07ba296ae35699914a2fb9f289c1dffa3b83",
+      "block": 150510598,
+      "gasUsed": 4156895,
+      "succeeded": true
+    },
+    {
+      "step": "collectRest",
+      "by": "manager",
+      "what": "Wallet 1 collects the rest",
+      "hash": "0xefa6ad5800990c63c6b87133b1ee9b3375435c69a9936ac01454252c7b7e73e8",
+      "from": "0xb3be89d4368f99b969e5473e8109c2737421b275",
+      "to": "0x633a07ba296ae35699914a2fb9f289c1dffa3b83",
+      "block": 150510664,
+      "gasUsed": 903475,
+      "succeeded": true
+    }
+  ]
+}

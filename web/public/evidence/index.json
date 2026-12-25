@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T19:01:08.851Z",
+  "generatedAt": "2026-12-25T09:26:20.609Z",
   "contractSource": "f88cdff423031017d36306628898cd0b738ecaca083642dfc9ec4bee6e1fca00",
   "files": [
     {
@@ -8,14 +8,15 @@
       "kind": "on-chain",
       "what": "Addresses, code and whether Sourcify matches the source.",
       "status": "ready",
-      "sha256": "df2f690dae9215dc60f11dbcae221dd3f0fa77e2a1125662bc453618843e0ad9"
+      "sha256": "88813b8ad6647bc59b8222be3cb80ae5f0de5756d5be9ad0fba3879957c6089b"
     },
     {
       "file": "testnet-run.json",
       "title": "Three rounds on BNB testnet",
       "kind": "on-chain",
       "what": "A normal round, a shortage and a recovery: every transaction, what each round paid, and whether the books add up.",
-      "status": "pending"
+      "status": "ready",
+      "sha256": "91e2375cf0dbaf45d0c55fb548f403ff5b8d954ef519d1f22a78724acb4ebd7f"
     },
     {
       "file": "benchmarks.json",

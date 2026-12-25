@@ -18,6 +18,7 @@ import { openChain } from '../src/fund.ts'
 import { openKeystore } from '../src/keystore.ts'
 import { PUBLIC_RPC } from '../src/options.ts'
 import { send, type Call } from '../src/send.ts'
+import { findReceipt } from '../src/receipts.ts'
 import { problemsOnChain, type StoryFile } from '../src/verify-story.ts'
 import { threeAccounts } from '../src/wallets.ts'
 
@@ -122,7 +123,7 @@ test('three wallets run on a fund that has locked half its money', { timeout: 90
   const first = readFileSync(evidence, 'utf8')
   assert.match((await shortage()).out, /The story is over/)
   assert.equal(readFileSync(evidence, 'utf8'), first)
-  assert.deepEqual(await problemsOnChain(client, written), [])
+  assert.deepEqual(await problemsOnChain(client, (hash) => findReceipt([client], hash), written), [])
   if (process.env.SHOW) console.table(written.transactions)
 })
 

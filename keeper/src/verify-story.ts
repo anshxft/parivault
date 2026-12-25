@@ -1,4 +1,4 @@
-import { isAddressEqual, parseEventLogs, type Address, type Hash, type Hex, type Log } from 'viem'
+import { isAddressEqual, parseEventLogs, type Address, type Hash, type Log } from 'viem'
 import { councilAbi, fundAbi } from '../../web/src/fund/abi.ts'
 import { PRIVATE_USDC, PUBLIC_USDC } from './options.ts'
 import { reconcile, sameShare } from './reconcile.ts'
@@ -102,12 +102,9 @@ export function problemsWithRound({ name, walletsThatMoved, closedAt, totals }: 
 }
 
 /** The file against BNB testnet: each receipt with its event, and each round. */
-export async function problemsOnChain(client: Client, story: StoryFile): Promise<string[]> {
+export async function problemsOnChain(client: Client, receiptOf: (hash: Hash) => Promise<Receipt | undefined>, story: StoryFile): Promise<string[]> {
   const receipts = story.transactions.map(async (said) => {
-    const receipt = await client.getTransactionReceipt({ hash: said.hash as Hex }).catch((error: unknown) => {
-      if (error instanceof Error && error.name === 'TransactionReceiptNotFoundError') return undefined
-      throw error
-    })
+    const receipt = await receiptOf(said.hash)
     return receipt ? problemsWithReceipt(story, said, receipt) : [`${said.hash} is not on the chain.`]
   })
   const rounds = story.rounds.map(async (round) => {

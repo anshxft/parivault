@@ -1,10 +1,11 @@
-import { createPublicClient, createWalletClient, defineChain, fallback, http, isAddressEqual, type Account, type Address } from 'viem'
+import { createPublicClient, createWalletClient, defineChain, fallback, http, isAddressEqual, type Account, type Address, type Hash } from 'viem'
 import { bscTestnet } from 'viem/chains'
 // The website's copy, generated from the compiled contract by `npm run abi`.
 import { councilAbi, fundAbi } from '../../web/src/fund/abi.ts'
 import { bestEndpoints, tooOld } from './endpoints.ts'
 import { rememberWhenOver } from './history.ts'
 import { describe, NOTICE, type Job, type Snapshot } from './plan.ts'
+import { findReceipt } from './receipts.ts'
 import { gasPriceNow, send, type Client, type Result } from './send.ts'
 
 /** The public endpoint refuses wider log queries: some of its servers stop at 10,000 blocks, others at 50,000. */
@@ -35,7 +36,9 @@ export async function openChain(rpcs: string[]) {
   const chain = id === bscTestnet.id ? bscTestnet : defineChain({ ...bscTestnet, id, name: 'Local' })
   const client: Client = createPublicClient({ chain, transport })
   const walletFor = (account: Account) => createWalletClient({ chain, transport, account })
-  return { client, walletFor }
+  const each = urls.map((url) => createPublicClient({ chain, transport: http(url, { batch: true, retryCount: 3 }) }))
+  const receiptOf = (hash: Hash) => findReceipt(each, hash)
+  return { client, walletFor, receiptOf }
 }
 
 export async function connect(rpcs: string[], address: Address, account?: Account) {
