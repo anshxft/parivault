@@ -9,7 +9,7 @@ import { Button } from './Button'
 const TEST_AMOUNT = 1_000_000_000n
 const PERMISSION_SECONDS = 30 * 24 * 60 * 60
 
-/** Three transactions a new wallet needs once. They happen in order, so they are numbered. */
+/** Three steps a new wallet needs once. They happen in order, so they are numbered. */
 export function WalletSteps({ ready }: { ready: Readiness }) {
   const action = useAction()
   const { mint, makePrivate, allowFund } = useFundWrites()
@@ -26,7 +26,7 @@ export function WalletSteps({ ready }: { ready: Readiness }) {
     {
       done: ready.hasPrivate,
       label: `Make ${formatUsdc(publicUnits)} USDC private`,
-      detail: 'This amount is public. What you do with it afterwards is not.',
+      detail: 'Approval and wrapping are two transactions. The wrapped amount is public. Later fund moves encrypt the amounts.',
       finished: 'Your test USDC is private.',
       work: (stage: Stage) => makePrivate(publicUnits, stage),
     },

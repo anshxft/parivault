@@ -14,9 +14,9 @@ export function PrivateAmounts({ rows, unlockLabel }: Props) {
     <>
       <dl className="mt-4 divide-y divide-ink/15">
         {rows.map((row) => (
-          <div key={row.label} className="flex items-baseline justify-between gap-6 py-3">
+          <div key={row.label} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3">
             <dt>{row.label}</dt>
-            <dd className="flex min-w-28 justify-end text-xl font-semibold">{shown(amounts.show(row.handle))}</dd>
+            <dd className="ml-auto min-w-28 break-all text-right text-xl font-semibold tabular-nums">{shown(amounts.show(row.handle))}</dd>
           </div>
         ))}
       </dl>

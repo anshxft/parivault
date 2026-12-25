@@ -10,6 +10,7 @@ test.describe('when nothing outside answers', () => {
   test('the fund page says that it could not read the fund', async ({ page }) => {
     await page.goto('/#fund')
     await expect(page.getByText(/The fund could not be read/)).toBeVisible({ timeout: 40_000 })
+    await expect(page.getByRole('button', { name: 'Retry fund data' })).toBeVisible()
   })
 })
 
@@ -36,4 +37,10 @@ test('a wallet that leaves the network is asked to come back', async ({ page }) 
   await expect(change).toBeVisible()
   await change.click()
   await expect(change).toHaveCount(0)
+})
+
+test('header Connect moves keyboard focus to the wallet choice without requesting access', async ({ page }) => {
+  await page.goto('/#fund')
+  await page.getByRole('button', { name: 'Connect', exact: true }).press('Enter')
+  await expect(page.getByRole('button', { name: 'Connect wallet' })).toBeFocused()
 })

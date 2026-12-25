@@ -12,8 +12,8 @@ export function Welcome({ connected }: { connected: boolean }) {
       <div className="max-w-[60ch]">
         <h2 className="text-[clamp(2rem,4vw,3.2rem)] leading-[1.05]">Connect to join the round</h2>
         <p className="mt-4 text-lg leading-relaxed">
-          In an open fund you can watch other people leave, so you leave too. Here every amount is encrypted before it
-          reaches the chain, and a deposit looks the same as a withdrawal. If the fund is short, nobody gains by being
+          Use test tokens only on BNB testnet (chain 97). Your wallet address and timing are public. Each move amount is encrypted before it
+          reaches the chain, and a deposit looks the same as a withdrawal. Within a round, no request earns a larger share by arriving
           first.
         </p>
         <WayIn connected={connected} />

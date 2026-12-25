@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { parseUsdc } from '../fund/amount'
+import { formatUsdc, parseUsdc } from '../fund/amount'
 import { useAction } from '../fund/useAction'
 import { useFundWrites } from '../fund/useFundWrites'
 import { cn } from '../lib/utils'
@@ -11,11 +11,11 @@ type Direction = 'deposit' | 'withdraw'
 /** MAX_DEPOSIT in Parivault.sol. A larger deposit would go through on chain but move nothing. */
 const MAX_DEPOSIT = 1n << 37n
 const COPY = {
-  deposit: { tab: 'Deposit', submit: 'Deposit', done: 'Deposit sent. On chain it looks like any other move.' },
+  deposit: { tab: 'Deposit', submit: 'Deposit', done: 'Move confirmed. Show your private amounts to check the deposit.' },
   withdraw: {
     tab: 'Withdraw',
     submit: 'Request withdrawal',
-    done: 'Withdrawal requested. It is paid after this round closes.',
+    done: 'Move confirmed. Check your private request and collect after the round closes.',
   },
 } as const
 const DIRECTIONS = (['deposit', 'withdraw'] as const).map((value) => ({ value, label: COPY[value].tab }))
@@ -40,7 +40,7 @@ export function MoveForm({ over, onMoved }: { over: boolean; onMoved: () => Prom
     const amount = parseUsdc(text)
     if (!amount.ok) return setProblem(amount.reason)
     const isDeposit = direction === 'deposit'
-    if (isDeposit && amount.units > MAX_DEPOSIT) return setProblem('One deposit can be at most 137,438 USDC. Split it into several.')
+    if (isDeposit && amount.units > MAX_DEPOSIT) return setProblem(`One deposit can be at most ${formatUsdc(MAX_DEPOSIT)} USDC. Split it into several.`)
     setProblem(undefined)
     void send(isDeposit ? amount.units : 0n, isDeposit ? 0n : amount.units, COPY[direction].done)
   }
@@ -72,7 +72,7 @@ export function MoveForm({ over, onMoved }: { over: boolean; onMoved: () => Prom
             {problem ??
               (direction === 'deposit'
                 ? 'If your wallet holds less than this, nothing moves.'
-                : 'Asking for more than you have withdraws everything.')}
+                : 'Your request is capped at your position. A short round can pay less.')}
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
             <Button type="submit">{COPY[direction].submit}</Button>
@@ -84,7 +84,7 @@ export function MoveForm({ over, onMoved }: { over: boolean; onMoved: () => Prom
       </form>
       <ActionNote {...action} className="mt-3" />
       <p className="mt-2 max-w-[52ch] text-ink/80">
-        A blank move throws a bolt on the door and moves no money. On chain nobody can tell it from a withdrawal, so
+        A blank move requests no new transfer. It uses the same encrypted call as a withdrawal, so
         people who are leaving stand out less.
       </p>
     </section>

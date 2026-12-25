@@ -29,7 +29,7 @@ export function RoundHeader({ state, now, canWrite, onChange }: Props) {
   return (
     <>
       <VaultHeader label="Current round" bolts={state.crowd} locked={ready && !empty}>
-        <h1 className="max-w-[11ch] text-[clamp(2.4rem,6vw,5rem)] leading-[0.98]">Move without being watched</h1>
+        <h1 className="max-w-[11ch] text-[clamp(2.4rem,6vw,5rem)] leading-[0.98]">Move with encrypted amounts</h1>
         <p className="mt-5 max-w-[38ch] text-lg leading-relaxed text-paper/90">{crowdLine(state)}</p>
       </VaultHeader>
       <section data-dark aria-label="Round status" className="on-dark mx-2 rounded-b-[1.75rem] bg-ink text-paper sm:mx-3">
@@ -37,7 +37,7 @@ export function RoundHeader({ state, now, canWrite, onChange }: Props) {
           <div className="grid gap-x-12 gap-y-7 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.2fr]">
             <div>
               <p className="text-paper/80">Round {String(state.round + 1n)}</p>
-              <p className="text-3xl font-semibold">{!ready ? `Closes in ${clock(left)}` : empty ? 'Open for the first move' : 'Ready to close'}</p>
+              <p className="text-3xl font-semibold">{now === undefined ? 'Reading chain time…' : !ready ? `Closes in ${clock(left)}` : empty ? 'Open for the first move' : 'Ready to close'}</p>
               {ready && (
                 <>
                   <p className="text-[0.95rem] text-paper/80">{empty

@@ -4,7 +4,6 @@ import { cn } from '../lib/utils'
 import { gsap } from '../motion/scroll'
 import { cutFor, LAST, openFilm, SHUT } from './film'
 
-const MAX_DPR = 1.5
 const OPEN = 1
 
 /**
@@ -27,16 +26,6 @@ export function VaultFilm({ track }: { track: RefObject<HTMLElement | null> }) {
   useEffect(() => {
     const [target, section] = [canvas.current, track.current]
     if (still || !target || !section) return
-    const fit = () => {
-      const dpr = Math.min(window.devicePixelRatio, MAX_DPR)
-      const width = Math.round(target.clientWidth * dpr)
-      const height = Math.round(target.clientHeight * dpr)
-      if (target.width === width && target.height === height) return false
-      target.width = width
-      target.height = height
-      return true
-    }
-    fit()
     const film = openFilm(target, cutFor(portrait), () => setReady(true))
     const head = { frame: OPEN }
     const show = () => film.show(head.frame)
@@ -56,13 +45,8 @@ export function VaultFilm({ track }: { track: RefObject<HTMLElement | null> }) {
 
     const near = new IntersectionObserver(([entry]) => film.setNear(entry!.isIntersecting), { rootMargin: '100% 0px' })
     near.observe(section)
-    const size = new ResizeObserver(() => {
-      if (fit()) film.redraw()
-    })
-    size.observe(target)
     return () => {
       near.disconnect()
-      size.disconnect()
       story.scrollTrigger?.kill()
       story.kill()
       film.close()
@@ -73,7 +57,7 @@ export function VaultFilm({ track }: { track: RefObject<HTMLElement | null> }) {
   return (
     <div aria-hidden="true" className="absolute inset-0 overflow-hidden bg-night">
       <img src={`/vault/${cut}/${still ? '0097' : '0001'}.webp`} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
-      <canvas ref={canvas} className={cn('absolute inset-0 size-full motion-reduce:hidden', !ready && 'opacity-0')} />
+      <canvas ref={canvas} className={cn('absolute inset-0 size-full object-cover motion-reduce:hidden', !ready && 'opacity-0')} />
       <div className="chapter-shade absolute inset-0" />
     </div>
   )

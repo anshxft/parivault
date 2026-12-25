@@ -106,8 +106,8 @@ const tellStory: Build = (track, find) => {
   const pills = find('[data-pill]')
   gsap.fromTo(
     find('[data-frame]'),
-    { clipPath: 'inset(0% 2.5% round 28px)' },
-    { clipPath: 'inset(0% 0% round 0px)', ease: 'none', scrollTrigger: { trigger: track, start: 'top 80%', end: 'top top', scrub: true } },
+    { scale: 0.95, transformOrigin: '50% 0%' },
+    { scale: 1, ease: 'none', scrollTrigger: { trigger: track, start: 'top 80%', end: 'top top', scrub: true } },
   )
   const story = gsap.timeline({
     defaults: { ease: 'power2.out', duration: 0.06 },

@@ -58,7 +58,7 @@ export function useFund() {
         : undefined,
   }
   const refresh = async () => {
-    await Promise.all([base.refetch(), sealed.refetch()])
+    await Promise.all([base.refetch(), previous !== undefined && sealed.refetch()])
   }
   return { state, error: base.error, refresh }
 }

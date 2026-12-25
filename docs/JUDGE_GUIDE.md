@@ -26,6 +26,19 @@ To run the tests yourself: [Testing](TESTING.md).
 
 ## Questions we expect
 
+**Who would try this first?** An administrator of a tokenized private credit fund that already accepts redemption requests
+in windows. The administrator needs to reconcile each close. Investors want to check their own payout without announcing
+their cash needs. A fund promising instant withdrawals would be a poor fit.
+
+**How would you test adoption?** Run a parallel trial with synthetic requests and test tokens. Have an administrator
+calculate one oversubscribed window independently. Ask holders to check their own payout, identify the amount still invested
+and explain when they must request it again. Record reconciliation errors, time to collect and abandoned attempts.
+Treat unexplained differences as a reason to stop. This is a proposed pilot. We have no adoption results to report.
+
+**What risk remains?** Proportional settlement allocates available cash. It cannot replace a defaulted loan. A holder who
+needs cash urgently bears the same exit cost as everyone else in that round. Delayed aggregates may also be too late for
+a manager who needs intraday demand forecasts. These trade-offs matter before considering a live fund.
+
 **What does FHE add?** Public batching already removes the advantage of being first within a round. Both proportional
 columns use the same payout rule. FHE lets the fund total encrypted requests and divide by encrypted demand without
 exposing the individual requests. The comparison holds user behavior constant. It cannot prove people will panic less.

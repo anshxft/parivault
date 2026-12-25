@@ -13,7 +13,7 @@ const AHEAD = 3 // frames kept decoded on both sides, so drawing never waits
 
 const name = (frame: number) => String(frame).padStart(4, '0')
 
-export type Film = { show: (frame: number) => void; redraw: () => void; setNear: (near: boolean) => void; close: () => void }
+export type Film = { show: (frame: number) => void; setNear: (near: boolean) => void; close: () => void }
 
 /** Draws the nearest frame that has arrived. Holds the compressed pictures only: 144 decoded ones would fill a phone. */
 export function openFilm(canvas: HTMLCanvasElement, { folder, step }: Cut, onFirst: () => void): Film {
@@ -39,57 +39,67 @@ export function openFilm(canvas: HTMLCanvasElement, { folder, step }: Cut, onFir
   const draw = () => {
     const picture = nearest()
     if (!picture || picture === drawn) return
+    // Keep one source pixel per canvas pixel. CSS covers the viewport, including on resize.
+    if (canvas.width !== picture.naturalWidth || canvas.height !== picture.naturalHeight) {
+      canvas.width = picture.naturalWidth
+      canvas.height = picture.naturalHeight
+    }
+    canvas.getContext('2d', { alpha: false })?.drawImage(picture, 0, 0)
     if (!shown) onFirst()
     shown = true
     drawn = picture
-    const scale = Math.max(canvas.width / picture.naturalWidth, canvas.height / picture.naturalHeight)
-    const [width, height] = [picture.naturalWidth * scale, picture.naturalHeight * scale]
-    canvas.getContext('2d')?.drawImage(picture, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height)
   }
-  const next = async (): Promise<void> => {
+  let tick = 0
+  const schedule = () => {
+    if (tick || !near || closed) return
+    tick = requestAnimationFrame(() => {
+      tick = 0
+      if (near && !closed) draw()
+    })
+  }
+  const next = () => {
     if (closed || !near) return
     const i = queue.shift()
     if (i === undefined) return
     const picture = new Image()
     pending.add(picture)
-    picture.src = `${folder}/${name(i * step + 1)}.webp`
-    try {
-      await picture.decode()
-      if (closed) return
-      frames[i] = picture
-      draw()
-    } catch {
-      // One missing frame only means its neighbour is shown instead.
-    } finally {
+    // Download the whole sequence progressively, but only request decoded pixels near the playhead.
+    picture.decoding = 'async'
+    picture.onload = picture.onerror = () => {
       pending.delete(picture)
+      if (closed) return
+      if (picture.naturalWidth) {
+        frames[i] = picture
+        if (Math.abs(i - wanted) <= AHEAD) void picture.decode().catch(() => undefined)
+        if (frames[wanted] !== drawn || !drawn) schedule()
+      }
+      next()
     }
-    void next()
+    picture.src = `${folder}/${name(i * step + 1)}.webp`
   }
   return {
     show(frame) {
       const index = Math.min(count - 1, Math.max(0, Math.round((frame - 1) / step)))
       // ScrollTrigger may tick many times within the same rendered frame.
       if (wanted === index) return
+      const previous = wanted
       wanted = index
-      for (let away = 1; away <= AHEAD; away++) {
-        for (const i of [wanted - away, wanted + away]) frames[i]?.decode().catch(() => undefined)
+      for (let i = index - AHEAD; i <= index + AHEAD; i++) {
+        if (Math.abs(i - previous) > AHEAD) void frames[i]?.decode().catch(() => undefined)
       }
-      draw()
-    },
-    /** After the canvas changes size, which also clears it. */
-    redraw() {
-      drawn = undefined
-      draw()
+      schedule()
     },
     setNear(value) {
       if (closed || near === value) return
       near = value
       // Keep completed frames for reverse scrolling. Finish only in-flight requests when far away.
       if (!near) return
+      schedule()
       for (let i = pending.size; i < AT_ONCE; i++) void next()
     },
     close() {
       closed = true
+      cancelAnimationFrame(tick)
       for (const picture of pending) picture.removeAttribute('src')
       pending.clear()
       drawn = undefined
