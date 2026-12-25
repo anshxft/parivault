@@ -151,7 +151,7 @@ that is always on, or press the button.
 | Contracts | 93 passed. The random sequences now also end with everybody leaving in full once the locks are back | local test |
 | Safeguards taken out | 40 of 40 noticed, 13 of them new. One was missed at first: nothing tested that a lock returns only once. `test_aLockComesBackOnce` does now | local test |
 | Keeper | 69 passed | local test |
-| Website logic | 30 passed | local test |
+| Website logic | 31 passed | local test |
 | Live code and live tokens | 3 passed: the live fund runs this source, a deposit and a withdrawal with the live token, and closes within the live limits | fork test |
 | All three rounds, 35 transactions, with every receipt checked | Passed, except for reading amounts, which a copy does not allow | fork test |
 | The keeper carries a shortage to the end by itself | Passed | local test |

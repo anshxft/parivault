@@ -60,6 +60,8 @@ another suite. Keep frontend captures separate from the shared evidence snapshot
 including simulated wallet rejection, network switching and endpoint failure cases. A browser profile cannot establish real
 hardware-wallet support or native phone performance.
 
+`web/e2e/access.spec.ts` runs axe on all seven pages. It finds faults in the markup, not everything that makes a page hard to use.
+
 ### Frontend captures and profiling
 
 Run `npm run preview -- --port 5177 --strictPort` after building. In a second terminal in `web`, run

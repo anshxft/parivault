@@ -36,7 +36,8 @@ export function App() {
         <RoundHeader state={state} now={now} canWrite={canWrite} onChange={refreshAll} />
       ) : (
         <VaultHeader label="Fund status" bolts={0}>
-          <p className="max-w-[30ch] text-2xl font-semibold">
+          <h1 className="title max-w-[16ch]">The live fund</h1>
+          <p role="status" className="mt-6 max-w-[42ch] text-lg leading-relaxed">
             {!IS_DEPLOYED
               ? 'No fund address is set for this build. Add VITE_FUND_ADDRESS and rebuild.'
               : error
