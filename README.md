@@ -11,6 +11,7 @@ requests.
 | **Check it** | [What the chain says right now](https://parivault.vercel.app/#proof), [who can see what](https://parivault.vercel.app/#privacy), [evidence files](evidence) |
 | **Fund on BNB testnet** | [`0x633a07ba296Ae35699914A2fb9f289c1DfFA3B83`](https://testnet.bscscan.com/address/0x633a07ba296Ae35699914A2fb9f289c1DfFA3B83), [verified source](https://repo.sourcify.dev/97/0x633a07ba296Ae35699914A2fb9f289c1DfFA3B83) |
 | [User guide](docs/USER_GUIDE.md) | Walk through the simulation, inspect permissions and read the live status |
+| [HackQuest draft](docs/HACKQUEST.md) | Project summary, intended users, pilot and evidence links |
 | [Demo and submission kit](docs/DEMO_KIT.md) | Three-minute recording script, checklist and draft copy |
 | [Judge guide](docs/JUDGE_GUIDE.md) | 60 seconds, or three minutes for engineers |
 
@@ -23,8 +24,12 @@ Seeing others leave can accelerate a run. On 9 March 2023 Silicon Valley Bank
 [lost over $40 billion in deposits](https://www.federalreserve.gov/publications/2023-April-SVB-Executive-Summary.htm) in
 one day. In a public first-come, first-served queue, everyone can watch withdrawal requests arrive. Early requests can exhaust the cash.
 
-A fund that holds slow assets, such as loans or treasury bills, will sometimes have less cash than people ask for.
-Parivault is about that day.
+Consider a tokenized private credit fund. Investors can request cash on Friday, but borrowers repay next month.
+If Friday’s requests exceed the cash reserve, who gets paid? Parivault lets the fund split available cash across
+that window without showing each investor’s request to the market.
+
+This is a proposed use case. V3 models loans with time locks and uses test tokens. It cannot make a borrower repay
+or guarantee liquidity. [See how a fund administrator could test it](docs/JUDGE_GUIDE.md#questions-we-expect).
 
 ## How a round works
 
@@ -128,6 +133,7 @@ hosted for free.
 | | |
 |---|---|
 | [User guide](docs/USER_GUIDE.md) | Walk through the simulation, inspect permissions and read the live status |
+| [HackQuest draft](docs/HACKQUEST.md) | Project summary, intended users, pilot and evidence links |
 | [Demo and submission kit](docs/DEMO_KIT.md) | Three-minute recording script, checklist and draft copy |
 | [Judge guide](docs/JUDGE_GUIDE.md) | The short way through, and the questions we expect |
 | [Architecture](docs/ARCHITECTURE.md), [Design](docs/DESIGN.md) | The parts, and why they are built this way |

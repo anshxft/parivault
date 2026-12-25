@@ -32,11 +32,16 @@ block with the evidence snapshot's block. Open Sourcify for source matching and 
 succeed without a settlement. Before the first close there is no round solvency result to inspect. If a read fails, retry it
 before drawing conclusions. Never count a fork or a missing receipt as a public settlement.
 
+A live round can appear before its saved report. Compare the round number and fund address before following a receipt.
+A missing report leaves that part of the demo unconfirmed.
+
 ## Understand the Live Fund
 
 The [Fund](https://parivault.vercel.app/#fund) uses BNB testnet and test tokens. Keep real funds out. If your wallet is on
 another network, verify the network name and chain ID before switching. No site needs your recovery phrase or private key.
 
+- Use a decimal point and up to six fractional digits. Enter 1.5 for one and a half USDC. Commas only group thousands.
+- Use **Retry fund data** if the network read fails. This refreshes the display without submitting a transaction.
 - Public test USDC and confidential USDC are separate balances. Wrapping a public token exposes the amount. A decryption
   permission signature is distinct from a transaction. Review the site, account and contract scope before signing.
 - **Show my amounts** requests access to your own values. Hidden, loading and stale data have different meanings. Refresh a

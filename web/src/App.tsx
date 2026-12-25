@@ -44,9 +44,19 @@ export function App() {
                 ? `The fund could not be read. ${explain(error)}`
                 : 'Reading the fund…'}
           </p>
+          {IS_DEPLOYED && error && (
+            <button type="button" className="mt-4 min-h-11 self-start rounded-full bg-paper px-5 font-semibold text-ink"
+              onClick={() => void refresh()}>Retry fund data</button>
+          )}
         </VaultHeader>
       )}
       <main tabIndex={-1} className="mx-auto max-w-7xl px-5 py-16 sm:px-8 md:py-24">
+        {state && error && (
+          <p role="status" className="mb-6 font-medium text-alert">
+            The fund could not refresh. Check the round before making a move.{' '}
+            <button type="button" className="min-h-11 underline" onClick={() => void refresh()}>Retry fund data</button>
+          </p>
+        )}
         {canWrite && <RecentTransactions key={address} account={address} />}
         {canWrite ? (
           state && <Desk key={address} account={address} state={state} ledger={ledger} now={now} refreshFund={refreshAll} />
