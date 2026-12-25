@@ -17,7 +17,7 @@ export default function FundPage() {
 function Opening() {
   return (
     <div className="min-h-dvh">
-      <SiteNav action={<GoToConnect disabled />} />
+      <SiteNav action={<GoToConnect />} />
       <FundTop>Reading the fund…</FundTop>
       <main tabIndex={-1} className="min-h-[150vh]" />
     </div>

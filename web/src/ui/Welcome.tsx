@@ -1,12 +1,14 @@
+import { useEffect } from 'react'
 import { useConnect, useSwitchChain } from 'wagmi'
 import { CHAIN_ID } from '../config'
-import { CONNECT_ID } from '../lib/connect'
+import { answerConnect, CONNECT_ID } from '../lib/connect'
 import { explain } from '../fund/errors'
 import { Button } from './Button'
 
 
 /** For visitors without a wallet on the right chain: what this is, what they need, and the way in. */
 export function Welcome({ connected }: { connected: boolean }) {
+  useEffect(answerConnect, [])
   return (
     <section id={CONNECT_ID} className="grid scroll-mt-28 gap-x-20 gap-y-14 lg:grid-cols-[1.2fr_1fr]">
       <div className="max-w-[60ch]">

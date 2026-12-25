@@ -18,13 +18,12 @@ export function FundTop({ bolts, children, action }: { bolts?: number; children:
   )
 }
 
-export function GoToConnect({ disabled = false }: { disabled?: boolean }) {
+export function GoToConnect() {
   return (
     <button
       type="button"
-      disabled={disabled}
       onClick={goToConnect}
-      className="min-h-11 cursor-pointer rounded-full bg-ink px-5 font-semibold text-paper transition-transform duration-160 press disabled:cursor-wait in-[.on-dark]:bg-paper in-[.on-dark]:text-ink"
+      className="min-h-11 cursor-pointer rounded-full bg-ink px-5 font-semibold text-paper transition-transform duration-160 press in-[.on-dark]:bg-paper in-[.on-dark]:text-ink"
     >
       Connect
     </button>
