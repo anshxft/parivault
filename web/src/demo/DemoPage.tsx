@@ -33,10 +33,10 @@ export default function DemoPage() {
   return (
     <div className="graph min-h-dvh">
       <SiteNav />
-      <VaultHeader label="The scene" bolts={moved} locked={closed}>
+      <VaultHeader label="Simulation · No wallet" bolts={moved} locked={closed}>
         <h1 className="max-w-[12ch] text-[clamp(2.4rem,6vw,5rem)] leading-[0.98]">{shortage > 0 ? 'The fund is short of cash today' : 'The fund has enough cash today'}</h1>
         <p className="mt-5 max-w-[40ch] text-lg leading-relaxed text-paper/90">
-          Six people hold {formatUsdc(HELD).replace('.00', '')} USDC each. Most of it is locked in slow assets. Every
+          Six people hold {formatUsdc(HELD).replace('.00', '')} USDC each. The cash slider sets how much is available. Every
           wallet that moves throws one bolt on the door, whichever way its money goes.
         </p>
       </VaultHeader>
@@ -76,12 +76,13 @@ export default function DemoPage() {
               Parivault
             </h2>
             <p className="mt-2 max-w-[48ch] text-ink/85">
-              Amounts are encrypted. Everyone who withdraws in the round is paid the same share.
+              Proportional settlement gives everyone the same share of their request. On chain, FHE keeps the requests encrypted.
             </p>
             {closed ? <Payouts people={people} pick={(person) => person.fair} /> : <Moved people={people} />}
           </section>
         </div>
         {closed && <WhoSees people={people} />}
+        {closed && <a href="#lab" className="mt-6 inline-block py-3 font-semibold underline underline-offset-4">Explore recovery over several rounds in the lab</a>}
         <ExitCost />
         <p className="mt-16 max-w-[70ch] border-t border-ink/20 pt-6 text-ink/85">
           This page is a simulation. It runs the contract's arithmetic in your browser on invented people, so nothing here
@@ -89,7 +90,7 @@ export default function DemoPage() {
           everyone with money still in the fund earns a part of the exit cost.{' '}
           {IS_DEPLOYED && (
             <a className="underline underline-offset-4" href={`${EXPLORER}/address/${FUND}`}>
-              See real rounds on BNB testnet
+              Inspect the fund on BNB testnet
             </a>
           )}
         </p>

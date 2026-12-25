@@ -14,6 +14,12 @@
 | Zama | We trust its coprocessor, key network and relayer | The same, with a plan for the day it stops |
 | Law | Not looked at | A fund with investors is regulated almost everywhere |
 
+## What the public rehearsal leaves open
+
+A normal round, a shortage and a recovery have run on the [public testnet](../evidence/testnet-run.json), played by one person who
+opened the amounts of their own three test wallets. That leaves
+asset valuation, operator independence and service failures open. A solvent round can still be short of liquid cash.
+
 ## The interest reserve
 
 **This part of the design does not carry over to real money.** Before it pays interest, the fund checks that enough was put in for the

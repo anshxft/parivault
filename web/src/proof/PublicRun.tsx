@@ -1,6 +1,8 @@
-import { EXPLORER } from '../addresses'
+import { CHAIN_ID } from '../config'
+import { EXPLORER, FUND } from '../addresses'
 import { formatUsdc } from '../fund/amount'
 import { cn } from '../lib/utils'
+import { Button } from '../ui/Button'
 import { sharesOf, WALLETS, type PlayedRound, type Share, type TestnetRun, type Who } from './run'
 import { useEvidence, type EvidenceIndex } from './useEvidence'
 
@@ -11,9 +13,10 @@ const usdc = (text: string) => `${formatUsdc(BigInt(text))} USDC`
 /** The one story played on the public network. The page says nothing about it until the file is there. */
 export function PublicRun() {
   const { data: index } = useEvidence<EvidenceIndex>('index.json')
-  const ready = index?.files.some(({ file, status }) => file === 'testnet-run.json' && status === 'ready') ?? false
-  const { data: run, isError } = useEvidence<TestnetRun>('testnet-run.json', ready)
-  if (!ready) return null
+  const entry = index?.files.find(({ file, status }) => file === 'testnet-run.json' && status === 'ready')
+  const { data: run, isError, refetch } = useEvidence<TestnetRun>('testnet-run.json', Boolean(entry?.sha256), entry?.sha256)
+  if (!entry?.sha256) return null
+  const ours = run?.chainId === CHAIN_ID && run.fund.toLowerCase() === FUND.toLowerCase()
   return (
     <section aria-labelledby="public-run" className="mt-24 md:mt-32">
       <h2 id="public-run" className="title max-w-[18ch]">A run on BNB testnet, from start to end</h2>
@@ -21,7 +24,12 @@ export function PublicRun() {
         One person played three wallets. It shows that the contract does this with real encryption, and not how strangers would
         behave. On the chain the payouts are encrypted. We opened our own to show them here.
       </p>
-      {run ? <Played run={run} /> : <p role="status" className="mt-8 text-lg font-medium">{isError ? 'The run could not be loaded.' : 'Loading the run…'}</p>}
+      {run && ours ? <Played run={run} /> : (
+        <p role="status" className="mt-8 text-lg font-medium">
+          {run ? 'The file is about another fund, so it is not shown.' : isError ? 'The run could not be loaded, or the file does not match the list below.' : 'Loading the run…'}
+        </p>
+      )}
+      {isError && <Button className="mt-4" onClick={() => void refetch()}>Try again</Button>}
     </section>
   )
 }
@@ -128,9 +136,9 @@ function Receipts({ transactions }: Pick<TestnetRun, 'transactions'>) {
         All {transactions.length} transactions
       </summary>
       <ol className="mt-3 max-w-4xl divide-y divide-ink/15 border-y border-ink/15">
-        {transactions.map(({ what, hash, block, gasUsed }) => (
+        {transactions.map(({ what, hash, block, gasUsed, succeeded }) => (
           <li key={hash} className="flex flex-wrap items-center justify-between gap-x-8 py-2">
-            <span>{what}</span>
+            <span>{what}{!succeeded && <strong className="text-alert">, failed</strong>}</span>
             <a href={`${EXPLORER}/tx/${hash}`} className="inline-flex min-h-11 items-center font-medium underline underline-offset-4">
               Block {block.toLocaleString('en-US')}, {(gasUsed / 1e6).toFixed(2)}M gas
             </a>

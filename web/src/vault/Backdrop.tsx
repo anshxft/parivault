@@ -14,6 +14,9 @@ export function Backdrop({ children, className, shade }: Props) {
   const [ready, setReady] = useState(false)
   return (
     <div ref={box} aria-hidden="true" className={cn('absolute inset-0 overflow-hidden', className)}>
+      {shade === 'header-shade' && (
+        <img src="/vault/dial.webp" alt="" className={cn('absolute inset-0 h-full w-full object-cover transition-opacity duration-1000', ready ? 'opacity-0' : 'opacity-25')} />
+      )}
       <div className={cn('absolute inset-0 transition-opacity duration-1000', ready ? 'opacity-100' : 'opacity-0')}>
         <SceneGuard>
           <Suspense fallback={null}>{wordsShown && children({ still, visible, onReady: () => setReady(true) })}</Suspense>

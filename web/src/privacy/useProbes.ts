@@ -11,10 +11,10 @@ const listAbi = parseAbi([
   'function persistAllowed(bytes32 handle, address account) view returns (bool)',
   'function isAllowedForDecryption(bytes32 handle) view returns (bool)',
 ])
-const STRANGER: Address = '0x000000000000000000000000000000000000dEaD'
+export const STRANGER: Address = '0x000000000000000000000000000000000000dEaD'
 
 export type Probe = { who: string; allowed: boolean; expected: boolean }
-export type Probes = { handle: Hex; block: bigint; probes: Probe[] }
+export type Probes = { handle: Hex; council: Address; block: bigint; probes: Probe[] }
 
 /** Asks the live chain, at one block, who may read the fund's cash. No wallet and no encryption code needed. */
 export function useProbes() {
@@ -25,7 +25,9 @@ export function useProbes() {
     queryFn: async (): Promise<Probes> => {
       const client = createPublicClient({ chain: bscTestnet, transport: http(RPC, { batch: true }) })
       // A little behind the tip, because the servers behind the endpoint are not all at the same block.
-      const blockNumber = (await client.getBlockNumber()) - 5n
+      const [chainId, latest] = await Promise.all([client.getChainId(), client.getBlockNumber()])
+      if (chainId !== bscTestnet.id) throw new Error('Unexpected network')
+      const blockNumber = latest - 5n
       const [handle, council] = await Promise.all([
         client.readContract({ address: FUND, abi: fundAbi, functionName: 'liquid', blockNumber }),
         client.readContract({ address: FUND, abi: fundAbi, functionName: 'manager', blockNumber }),
@@ -36,7 +38,7 @@ export function useProbes() {
         mayRead(FUND), mayRead(council), mayRead(STRANGER), client.readContract({ ...list, functionName: 'isAllowedForDecryption', args: [handle] }),
       ])
       return {
-        handle, block: blockNumber,
+        handle, council, block: blockNumber,
         probes: [
           { who: 'The fund itself, to calculate with it', allowed: fund, expected: true },
           { who: 'The council', allowed: manager, expected: false },

@@ -1,7 +1,7 @@
 import { Disc } from './Hero'
 
 const STATEMENT =
-  'A run starts when people can watch others leave. Parivault encrypts every amount, so there is nothing to watch and nothing to win by leaving first.'
+  'Visible withdrawals can fuel a run. Encryption hides the amounts. Settling requests together removes the advantage of being first in a round.'
 const MOVES = [
   { text: '+400', color: 'bg-sage rounded-full' },
   { text: '−1,200', color: 'bg-silver' },

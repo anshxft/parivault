@@ -9,9 +9,9 @@ fund and no line of `contracts/src` changed.
 |---|---|
 | Live contracts | Current, verified on Sourcify, same bytecode as this repository |
 | ABI | No change |
-| Rounds on the live fund | None yet |
-| Three rounds on public testnet | **Not run.** The wallet has too little test BNB. Rehearsed in full on a private copy of testnet |
-| Hosted keeper | **Not proven.** The GitHub workflow has never run and has no wallet |
+| Rounds on the live fund | Four closed |
+| Three rounds on public testnet | **Done** on 25 December 2026, 35 transactions in blocks 150,499,776 to 150,510,664, all successful |
+| Hosted keeper | **Not proven.** The GitHub workflow runs on its schedule and has no wallet, so it sends nothing |
 | External audit | None |
 
 ## Addresses
@@ -63,7 +63,7 @@ delay, only for rounds with three or more wallets, and read zero unless three of
 
 ## The testnet run
 
-One command plays 35 transactions with three test wallets of one person:
+One command played 35 transactions with three test wallets of one person:
 
 ```sh
 cd keeper
@@ -89,12 +89,22 @@ npm run shortage -- --account breakwater --send --stay --recovery --low-fees --e
   because one of the three rounds is missing.
 - Totals of the normal and the recovery round stay closed, since fewer than three wallets move in them. That is the privacy rule at work.
 
-What a true run looks like is tested with readable amounts: `test_theBooksOfTheTestnetStoryBalance` pays 1,209.44 USDC, leaves 875.23,
-and the missing 15.33 is exit cost not credited yet.
+What came out, in `testnet-run.json`:
+
+- The normal round paid 100 USDC of 100.
+- In the shortage the three wallets held 250, 875 and 875 USDC and were paid 123.05, 430.67 and 430.67. That is 49.2% for each.
+- After the lock came back wallet 1 was paid another 125.07, and has nothing left in the fund.
+- 2,100 USDC went in, 1,209.45 was paid out and 875.23 is still there. The missing 15.32 is exit cost not credited yet. That is what
+  `test_theBooksOfTheTestnetStoryBalance` expects, apart from a cent of interest.
+- The fund held what it owed at all three closes. Wallet 3 asked to read a payout of wallet 2 and was refused.
+- It used 39.6M gas in all, and 4.35M for the close of the shortage. 28 of the 35 transactions paid the low fee of 0.05 gwei.
+
+The public endpoint forgets receipts after about 10,000 blocks. `keeper/src/receipts.ts` therefore asks every endpoint before it calls
+a transaction missing.
 
 ## Evidence files
 
-`evidence/index.json` lists them. Its form did not change. `testnet-run.json` is still `pending`.
+`evidence/index.json` lists them. Its form did not change. All are `ready`.
 
 `testnet-run.json` keeps every earlier field. New ones:
 
@@ -139,8 +149,8 @@ that is always on, or press the button.
 |---|---|---|
 | Contracts | 93 passed. The random sequences now also end with everybody leaving in full once the locks are back | local test |
 | Safeguards taken out | 40 of 40 noticed, 13 of them new. One was missed at first: nothing tested that a lock returns only once. `test_aLockComesBackOnce` does now | local test |
-| Keeper | 64 passed | local test |
-| Website logic | 27 passed | local test |
+| Keeper | 66 passed | local test |
+| Website logic | 29 passed | local test |
 | Live code and live tokens | 3 passed: the live fund runs this source, a deposit and a withdrawal with the live token, and closes within the live limits | fork test |
 | All three rounds, 35 transactions, with every receipt checked | Passed, except for reading amounts, which a copy does not allow | fork test |
 | The keeper carries a shortage to the end by itself | Passed | local test |
@@ -150,8 +160,8 @@ The cost did not change, because the live code did not. Making a close cheaper n
 
 ## For the website
 
-The proof page is ready for the public run. `web/src/proof/PublicRun.tsx` shows the three rounds, each wallet's share, the books and
-every receipt as soon as `index.json` calls `testnet-run.json` ready, and nothing before that. An amount that could not be read is
+`web/src/proof/PublicRun.tsx` shows the three rounds, each wallet's share, the books and every receipt. It first checks the file against
+the checksum in `index.json`, and that it is about this fund. An amount that could not be read is
 called unreadable.
 
 `node evidence/publish.mjs` refreshes `web/public/evidence`, which `generate.mjs` no longer touches. Run it after every
@@ -159,8 +169,7 @@ called unreadable.
 
 ## Limits that remain
 
-- No round has run on the live fund. Until `testnet-run.json` is ready, call the three rounds a rehearsal on a copy.
-- Zama's service cannot decrypt what exists only in a copy, so reading real payouts is untested until the public run.
+- The public run was played once. It shows no behaviour of independent people.
 - One person holds all three council wallets, and all three wallets of the run.
 - The keeper needs its own funded wallet and a place to run.
 - Interest is play money, nothing is audited, and there is no mainnet version.

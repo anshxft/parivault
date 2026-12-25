@@ -7,17 +7,17 @@ const QUESTIONS: Question[] = [
   {
     ask: 'Can the people who run it take my money?',
     answer:
-      'No. A council of three can lock cash for a fixed time, and two of them have to agree. They have to announce it two rounds ahead, and a lock cannot take cash below a quarter of what the fund owes. The money never leaves the contract, and when the time is up anyone can return it to cash. The council can also read the totals of a closed round. It cannot move, take or freeze your money.',
+      'No. Two of three council wallets must approve a temporary lock. One operator controls all three on testnet. They have to announce it two rounds ahead, and a lock cannot take cash below a quarter of what the fund owes. The money never leaves the contract, and when the time is up anyone can return it to cash. The council can read eligible totals after a round closes. It cannot withdraw your money.',
   },
   {
     ask: 'What does leaving cost?',
     answer:
-      'Nothing when there is enough cash for everyone. In a short round a part of what you are paid goes to the people who stay: 1.6% when half can be paid, and about 6% when there is almost no cash. It makes running a little less attractive.',
+      'A fully funded round has no exit cost. At half funding, about 1.6% of your gross payout stays in the fund. The maximum is about 6.1% of the gross payout. Later rounds credit that amount to active positions. Network fees are separate.',
   },
   {
     ask: 'What if I am the only one leaving?',
     answer:
-      'The total for that round reads zero, so it does not show your amount. People can still see that your wallet moved, and blank moves from others give you company. In a very quiet round that is short of cash, a large holder may be able to estimate a lone deposit from their own payout.',
+      'With fewer than three withdrawing wallets, the contract masks the requested and paid totals as zero. People can still see that your wallet moved, and blank moves from others give you company. In a very quiet round that is short of cash, a large holder may be able to estimate a lone deposit from their own payout.',
   },
   {
     ask: 'Is the interest real?',

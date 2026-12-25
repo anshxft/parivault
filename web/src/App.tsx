@@ -7,6 +7,7 @@ import { useLedger, type Ledger } from './fund/useLedger'
 import { useReadiness } from './fund/useReadiness'
 import { useWarmEncryption } from './fund/useWarmEncryption'
 import { CouncilDesk } from './ui/CouncilDesk'
+import { RecentTransactions } from './ui/RecentTransactions'
 import { History } from './ui/History'
 import { Holdings } from './ui/Holdings'
 import { MoveForm } from './ui/MoveForm'
@@ -45,6 +46,7 @@ export function App() {
         </VaultHeader>
       )}
       <main tabIndex={-1} className="mx-auto max-w-7xl px-5 py-16 sm:px-8 md:py-24">
+        {canWrite && <RecentTransactions key={address} account={address} />}
         {canWrite ? (
           state && <Desk key={address} account={address} state={state} ledger={ledger} now={now} refreshFund={refreshAll} />
         ) : (
@@ -94,11 +96,23 @@ function Desk({ account, state, ledger, now, refreshFund }: DeskProps) {
     await Promise.all([refreshFund(), ready.refresh(), holder.refresh()])
   }
   const closesIn = now === undefined ? 0 : state.startedAt + state.roundLength - now
-  if (!ready.loaded) {
-    return <p className="text-lg">{ready.error ? explain(ready.error) : 'Reading your wallet…'}</p>
+  const readError = ready.error ?? holder.error
+  if (!ready.loaded || !holder.loaded) {
+    return (
+      <div role="status" className="text-lg">
+        <p>{readError ? explain(readError) : ready.loaded ? 'Reading your position…' : 'Reading your wallet…'}</p>
+        {readError && <button type="button" className="min-h-11 underline" onClick={refresh}>Retry wallet and position</button>}
+      </div>
+    )
   }
   return (
     <>
+      {readError && (
+        <p role="status" className="mb-4 font-medium text-alert">
+          Refresh failed. These are your last known balances.{' '}
+          <button type="button" className="min-h-11 underline" onClick={refresh}>Refresh balances</button>
+        </p>
+      )}
       <div className="grid gap-x-16 gap-y-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <div className="rounded-[1.75rem] bg-white p-6 sm:p-9">
           {ready.complete ? <MoveForm over={closesIn <= 0 && now !== undefined && state.crowd > 0} onMoved={refresh} /> : <WalletSteps ready={ready} />}

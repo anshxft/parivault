@@ -5,22 +5,28 @@ const GITHUB = 'https://api.github.com/repos/anshxft/parivault/actions/workflows
 const KEEPER_REFRESH_MS = 5 * 60_000
 
 export type Kind = 'on-chain' | 'fork test' | 'local test' | 'simulation'
-export type EvidenceFile = { file: string; title: string; kind: Kind; what: string; status: 'ready' | 'pending' }
+export type EvidenceFile = { file: string; title: string; kind: Kind; what: string; status: 'ready' | 'pending'; sha256?: string }
 export type EvidenceIndex = { generatedAt: string; files: EvidenceFile[] }
 export type Cost = { total: number; depth: number }
 export type Benchmarks = { limits: Cost; before: { cost: Record<string, Cost> }; after: { cost: Record<string, Cost> } }
 
 /** A file from the evidence folder of the repository, served as it is. */
-export function useEvidence<T>(file: string, wanted = true) {
+export function useEvidence<T>(file: string, wanted = true, checksum?: string) {
   return useQuery({
-    queryKey: ['evidence', file],
+    queryKey: ['evidence', file, checksum],
     enabled: wanted,
-    staleTime: Infinity,
+    staleTime: 60_000,
     retry: 1,
-    queryFn: async (): Promise<T> => {
-      const response = await fetch(`/evidence/${file}`)
+    queryFn: async ({ signal }): Promise<T> => {
+      const response = await fetch(`/evidence/${file}`, { signal, cache: 'no-cache' })
       if (!response.ok) throw new Error(`The site answered with ${response.status}.`)
-      return (await response.json()) as T
+      const text = (await response.text()).replaceAll('\r\n', '\n')
+      if (checksum) {
+        const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
+        const hex = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')
+        if (hex !== checksum) throw new Error('The file does not match the evidence index.')
+      }
+      return JSON.parse(text) as T
     },
   })
 }

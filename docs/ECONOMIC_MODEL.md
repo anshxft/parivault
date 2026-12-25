@@ -32,13 +32,34 @@ While at least a third of the requests can be paid, the fund keeps `(1 − share
 |---|---|---|---|---|---|---|---|
 | Kept from a payout | 0% | 0.8% | 1.6% | 2.1% | 3.1% | 4.9% | 5.0% |
 
-The formula tends to 6.25%. Because amounts round down in steps of 1/4096, the most anyone can lose is 6.06% of the payout. Measured
+The continuous formula tends to 6.25%. At the supported fill steps, the maximum cost ratio is about 6.1% of the gross allocation. Measured
 against what was asked for it is never more than about 0.8%, because little is paid when the rate is high.
 
 It goes to the people who stay, through an index, so nobody has to be paid one by one. One close credits at most 1/64 of a position,
 and the rest waits for later closes. Anyone who deposits between a short round and the next close shares in it.
 
 The cost also falls on people who really need their money that day. That is a choice, and the reason it stays small.
+
+## One simulated withdrawal
+
+On a fresh [Challenge](https://parivault.vercel.app/#challenge), choose **Take out everything**. The first seeded scenario
+uses micro-USDC precision. Replay changes the crowd. The [regression test](../web/test/challenge.test.ts) checks both closes.
+
+| First close | USDC |
+|---|---:|
+| Initial position and request | 100,000.000000 |
+| Gross allocation | 49,194.335937 |
+| Exit cost included in gross | 756.835937 |
+| Net paid to the holder | 48,437.500000 |
+| Unfilled amount back in the position | 50,805.664062 |
+| Integer rounding | 0.000001 |
+
+The holder receives the net amount and retains the unfilled position. Together these equal 99,243.164062 USDC.
+The other 756.835938 consists of the exit cost plus one micro-USDC of rounding. Do not add gross and net together.
+
+In this example the lock matures and the holder requests the unfilled amount again. The second close pays 50,805.664062.
+The holder kept no active balance for credits, so the final value is 99,243.164062. For a partial request, add the credits
+earned on the retained position once. Actual recovery depends on available cash and a new request.
 
 ## Locks
 

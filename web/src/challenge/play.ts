@@ -59,8 +59,8 @@ export function verdict(game: Game): string {
   const { decision, place, leavers, paidInFull } = game
   const share = Math.round(game.result.rounds[0]!.pay * 100)
   if (decision === 'stay' || decision === 'blank') {
-    const extra = decision === 'blank' ? ' Your blank move looked like everyone else’s, so nobody could tell that you stayed.' : ''
-    return `You kept your nerve while ${leavers} others asked for their money. The open queue left ${leavers - paidInFull} of them short. Parivault paid each of them ${share}%, and a part of that cost went to you.${extra}`
+    const extra = decision === 'blank' ? ' Your wallet was visible, but the move did not reveal an amount.' : ''
+    return `You kept your nerve while ${leavers} others asked for their money. The open queue left ${leavers - paidInFull} of them short. Parivault paid each of them ${share}%, and your position earns a share of the exit cost at the next close.${extra}`
   }
   const hand = yours(game, 0, 'queue').hand
   const line = `You were number ${place} of ${leavers} in the open queue.`
@@ -69,4 +69,23 @@ export function verdict(game: Game): string {
   }
   if (hand === 0) return `${line} The cash ran out before your turn, so you got nothing. In Parivault you got ${share}%, the same share as everyone who asked.`
   return `${line} The cash ran out on your turn. In Parivault you got ${share}%, the same share as everyone who asked.`
+}
+
+/** Reconcile the two simulated closes in integer micro-USDC. Recovery re-requests
+ * the unfilled amount. Only the position kept active earns the next credit. */
+export function statement(game: Game, round: 0 | 1) {
+  const first = game.result.rounds[0]!
+  const start = game.result.deposits[YOU]!
+  const requested = wanted(game.decision) * UNIT
+  const gross = Math.floor(requested * first.fill)
+  const cost = Math.floor(requested * (first.fill - first.pay))
+  const net = first.frames.shared.received[YOU]!
+  const left = first.frames.shared.inside[YOU]!
+  const rounding = start - net - left - cost
+  const current = game.result.rounds[round]!.frames.shared
+  const paid = current.received[YOU]!
+  const inside = current.inside[YOU]!
+  const recovery = paid - net
+  const credits = round === 0 ? 0 : inside - (start - requested)
+  return { start, requested, gross, cost, net, left, rounding, recovery, credits, paid, inside, value: paid + inside }
 }

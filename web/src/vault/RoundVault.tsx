@@ -118,10 +118,8 @@ const BOLT_SPEED = 5
 const STAGGER = 0.12 // seconds between two bolts
 
 const at = new Vector3()
-const turn = new Quaternion()
 const size = new Vector3(1, 1, 1)
 const pose = new Matrix4()
-const outward = new Vector3()
 
 const BAND_OFF = new Color('#3d4542')
 const BAND_ON = new Color(EMERALD)
@@ -132,11 +130,19 @@ const BAND = new MeshStandardMaterial({ roughness: 0.3 })
 /** Bolts are thrown from the upper left round, where the words leave the door in view. */
 const angleOf = (i: number) => (2 * Math.PI * (((i * 7 + 9) % COUNT) + 0.5)) / COUNT
 
+const orientations = Array.from({ length: COUNT }, (_, i) => {
+  const angle = angleOf(i)
+  return {
+    outward: new Vector3(Math.cos(angle), Math.sin(angle), 0),
+    turn: new Quaternion().setFromEuler(new Euler(0, Math.PI / 2, angle, 'ZYX')),
+  }
+})
+
 const isBand = (material: Material) => material.name === 'Emerald'
 
 function Bolts({ parts, thrown, still }: { parts: Part[]; thrown: number; still: boolean }) {
   const meshes = useRef<(InstancedMesh | null)[]>([])
-  const out = useRef<number[]>(Array.from({ length: COUNT }, () => 0))
+  const out = useRef<number[]>([])
   const since = useRef(0)
   const drawn = useRef(false)
   useEffect(() => {
@@ -146,28 +152,29 @@ function Bolts({ parts, thrown, still }: { parts: Part[]; thrown: number; still:
   useFrame((_, delta) => {
     const step = Math.min(delta, 0.05)
     since.current += step
-    const next = out.current.map((value, i) => {
+    const ease = still ? 1 : 1 - Math.exp(-BOLT_SPEED * step)
+    let changed = false
+    for (let i = 0; i < COUNT; i++) {
+      const previous = out.current[i] ?? 0
       const goal = i < thrown ? 1 : 0
-      if (still) return goal
-      if (since.current < i * STAGGER) return value
-      const moved = value + (goal - value) * (1 - Math.exp(-BOLT_SPEED * step))
-      return Math.abs(goal - moved) < 0.001 ? goal : moved
-    })
-    if (drawn.current && next.every((value, i) => value === out.current[i])) return
-    out.current = next
-    next.forEach((value, i) => {
-      const angle = angleOf(i)
-      outward.set(Math.cos(angle), Math.sin(angle), 0)
+      const waiting = !still && since.current < i * STAGGER
+      const moved = waiting ? previous : previous + (goal - previous) * ease
+      const value = Math.abs(goal - moved) < 0.001 ? goal : moved
+      if (drawn.current && previous === value) continue
+      changed = true
+      out.current[i] = value
+      const { outward, turn } = orientations[i]!
       at.copy(outward).multiplyScalar(HOME + THROW * value)
       at.z = 0.36
-      turn.setFromEuler(new Euler(0, Math.PI / 2, angle, 'ZYX'))
       pose.compose(at, turn, size)
       band.copy(BAND_OFF).lerp(BAND_ON, value)
-      parts.forEach(({ material }, k) => {
-        meshes.current[k]?.setMatrixAt(i, pose)
-        if (isBand(material)) meshes.current[k]?.setColorAt(i, band)
-      })
-    })
+      for (let k = 0; k < parts.length; k++) {
+        const mesh = meshes.current[k]
+        mesh?.setMatrixAt(i, pose)
+        if (isBand(parts[k]!.material)) mesh?.setColorAt(i, band)
+      }
+    }
+    if (!changed) return
     for (const mesh of meshes.current) {
       if (!mesh) continue
       mesh.instanceMatrix.needsUpdate = true
@@ -195,7 +202,8 @@ function Rig({ still }: { still: boolean }) {
   useEffect(() => {
     if (still || !window.matchMedia('(hover: hover)').matches) return
     const follow = (event: PointerEvent) => {
-      pointer.current = { x: event.clientX / window.innerWidth - 0.5, y: event.clientY / window.innerHeight - 0.5 }
+      pointer.current.x = event.clientX / window.innerWidth - 0.5
+      pointer.current.y = event.clientY / window.innerHeight - 0.5
     }
     window.addEventListener('pointermove', follow, { passive: true })
     return () => window.removeEventListener('pointermove', follow)
@@ -206,7 +214,8 @@ function Rig({ still }: { still: boolean }) {
     const wide = aspect > WIDE
     const ease = 1 - Math.exp(-2.5 * Math.min(delta, 0.05))
     const { x, y } = lean.current
-    lean.current = { x: x + (pointer.current.x - x) * ease, y: y + (pointer.current.y - y) * ease }
+    lean.current.x += (pointer.current.x - x) * ease
+    lean.current.y += (pointer.current.y - y) * ease
     const drift = still ? 0 : Math.sin(clock.elapsedTime * 0.25) * 0.18
     const shift = wide ? -Math.min(3.6, aspect * 1.75) : 0
     const away = wide ? 11.4 : 20

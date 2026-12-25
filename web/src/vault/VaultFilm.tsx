@@ -29,8 +29,12 @@ export function VaultFilm({ track }: { track: RefObject<HTMLElement | null> }) {
     if (still || !target || !section) return
     const fit = () => {
       const dpr = Math.min(window.devicePixelRatio, MAX_DPR)
-      target.width = Math.round(target.clientWidth * dpr)
-      target.height = Math.round(target.clientHeight * dpr)
+      const width = Math.round(target.clientWidth * dpr)
+      const height = Math.round(target.clientHeight * dpr)
+      if (target.width === width && target.height === height) return false
+      target.width = width
+      target.height = height
+      return true
     }
     fit()
     const film = openFilm(target, cutFor(portrait), () => setReady(true))
@@ -50,11 +54,10 @@ export function VaultFilm({ track }: { track: RefObject<HTMLElement | null> }) {
       .set({}, {}, 1)
     show()
 
-    const near = new IntersectionObserver(([entry]) => entry!.isIntersecting && film.load(), { rootMargin: '100% 0px' })
+    const near = new IntersectionObserver(([entry]) => film.setNear(entry!.isIntersecting), { rootMargin: '100% 0px' })
     near.observe(section)
     const size = new ResizeObserver(() => {
-      fit()
-      film.redraw()
+      if (fit()) film.redraw()
     })
     size.observe(target)
     return () => {

@@ -2,6 +2,7 @@ import { useCallback } from 'react'
 import { useAccount, usePublicClient, useWriteContract } from 'wagmi'
 import { BaseError, formatEther, isAddressEqual, UnauthorizedProviderError, type Abi, type Address, type EIP1193Provider } from 'viem'
 import { CHAIN_ID } from '../config'
+import { remember } from './recent'
 import type { Stage } from './useAction'
 
 export type Call = { address: Address; abi: Abi; functionName: string; args?: readonly unknown[] }
@@ -44,9 +45,14 @@ export function useSend() {
         stage(prompt, 'confirm')
         return write()
       })
+      remember(address, hash)
       stage('Sent. Waiting for BNB testnet to confirm', 'chain', hash)
       let replaced = false
       const receipt = await client.waitForTransactionReceipt({ hash, onReplaced: ({ reason }) => { replaced = reason !== 'repriced' } })
+      if (receipt.transactionHash !== hash) {
+        remember(address, receipt.transactionHash)
+        stage('Replacement received', 'chain', receipt.transactionHash)
+      }
       if (replaced) throw new PlainError('You cancelled or replaced this in your wallet, so it did not happen.')
       if (receipt.status !== 'success') throw new PlainError('The transaction failed on chain. Nothing moved.')
     },

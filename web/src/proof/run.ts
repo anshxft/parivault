@@ -14,10 +14,12 @@ export type PlayedRound = {
   payouts: Partial<Record<Who, string>>
 }
 export type TestnetRun = {
+  chainId: number
+  fund: string
   rounds?: PlayedRound[]
   books?: { putIn: string; received: string; stillInFund: string; balanced: boolean }
   readBySomeoneElse?: { denied: boolean }
-  transactions: { what: string; hash: string; block: number; gasUsed: number }[]
+  transactions: { what: string; hash: string; block: number; gasUsed: number; succeeded: boolean }[]
 }
 export type Share = { who: Who; wallet: string; held?: bigint; paid?: bigint; percent?: number }
 

@@ -28,27 +28,27 @@ const CORNERS = [
 export function Hero() {
   return (
     <section aria-labelledby="hero-title" className="relative overflow-x-clip pt-28 pb-16 md:pt-30">
-      <div className="mx-auto grid max-w-[90rem] items-end gap-x-12 gap-y-6 px-5 sm:px-8 md:grid-cols-[1.75fr_1fr]">
-        <h1 id="hero-title" className="text-[clamp(2.75rem,6.3vw,5.9rem)] leading-[0.98]">
-          <span className="sr-only">Nobody can see your withdrawal, your deposit or your balance</span>
+      <div className="mx-auto grid max-w-[90rem] items-center gap-x-10 gap-y-6 px-5 sm:px-8 lg:grid-cols-[1.55fr_1fr]">
+        <h1 id="hero-title" className="text-[clamp(2rem,10.2vw,5rem)] leading-[1.01] lg:text-[clamp(3rem,6.2vw,5.65rem)]">
+          <span className="sr-only">Parivault encrypts your withdrawal, your deposit or your balance</span>
           <span aria-hidden="true">
-            Nobody can see
+            Parivault encrypts
             <br />
-            your <Secret />
+            your <span className="text-emerald"><Secret /></span>
           </span>
         </h1>
         <div className="md:pb-2">
-          <p className="max-w-[36ch] text-lg leading-snug font-medium lg:text-xl">
-            Parivault is a fund with encrypted amounts. If cash runs short, everyone who leaves is paid the same share.
+          <p className="max-w-[48ch] text-lg leading-snug font-medium text-pretty lg:text-xl">
+            Zama FHE keeps requests encrypted. If the fund runs short, each withdrawal gets the same percentage in that round.
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1">
             <PillLink href="#challenge">Take the bank run challenge</PillLink>
             <RoundStatus />
           </div>
-          <ul className="mt-2 flex flex-wrap gap-x-5 font-medium">
+          <ul className="mt-2 flex flex-wrap gap-x-5 text-[0.95rem] font-medium">
             {MORE.map(({ href, label }) => (
               <li key={href}>
-                <a href={href} className="inline-flex min-h-11 items-center underline underline-offset-4">{label}</a>
+                <a href={href} className="inline-flex min-h-11 items-center underline decoration-ink/35 underline-offset-4 hover:text-emerald hover:decoration-current">{label}</a>
               </li>
             ))}
           </ul>
@@ -149,7 +149,11 @@ function useTurningTiles(box: React.RefObject<HTMLDivElement | null>) {
       turns.set(art, next)
       art.style.transform = `rotate(${next}deg)`
     }
-    const point = ({ target }: PointerEvent) => turn((target as Element).closest('.tile')?.querySelector<SVGElement>('.tile-art'))
+    const point = ({ target, relatedTarget }: PointerEvent) => {
+      const tile = target instanceof Element && target.closest('.tile')
+      if (!tile || (relatedTarget instanceof Node && tile.contains(relatedTarget))) return
+      turn(tile.querySelector<SVGElement>('.tile-art'))
+    }
 
     let left = OPENING_TURNS
     const timer = window.setInterval(() => {

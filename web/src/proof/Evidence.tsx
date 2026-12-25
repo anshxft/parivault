@@ -37,7 +37,7 @@ export function Evidence() {
                       <li key={file} className="flex flex-wrap items-center justify-between gap-x-8 gap-y-1 py-3 first:pt-0">
                         <span className="max-w-[48ch]"><span className="block font-semibold">{title}</span>{about}</span>
                         {status === 'ready' ? (
-                          <a href={`/evidence/${file}`} download={`parivault-${file}`} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Download</a>
+                          <a href={`/evidence/${file}`} aria-label={`Download ${title}`} download={`parivault-${file}`} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Download</a>
                         ) : (
                           <span className="text-ink/80">Not done yet</span>
                         )}

@@ -38,20 +38,20 @@ export function CardStack() {
           index={1}
           clip="glass"
           title="Even the council can't read your amounts"
-          text="Its three members can read a closed round's total, to plan the cash. They never see yours."
+          text="After closing, members can read eligible totals to plan liquidity. They cannot decrypt individual requests."
         >
           <SightTable dense labelledBy="sealed" viewers={VIEWERS} rows={ROWS} />
         </Card>
         <Card
           index={2}
           clip="scale"
-          title="It proves it can pay, without showing its books"
+          title="Is there enough to cover every claim?"
           text="At each close the contract weighs what it holds against what it owes, both encrypted. Anyone can have the answer revealed, and only the answer."
         >
           <dl className="grid gap-y-3 text-lg">
             <Sum name="What the fund holds"><Hidden /></Sum>
             <Sum name="What the fund owes"><Hidden /></Sum>
-            <Sum name="Does it hold enough?"><span className="display text-5xl text-emerald">Yes</span></Sum>
+            <Sum name="Illustrative result"><span className="display text-5xl text-emerald">Yes</span></Sum>
           </dl>
         </Card>
         <CrowdCard index={3} />
@@ -72,7 +72,7 @@ function CrowdCard({ index }: { index: number }) {
       index={index}
       clip="bolts"
       title="A crowd too small to hide in stays hidden"
-      text="With one or two people leaving, the round's total would point at them. Below three, the contract publishes zero."
+      text="Try a simulated withdrawal round. With fewer than three withdrawing wallets, the requested total reads zero."
     >
       <label className="block">
         <span className="flex items-baseline justify-between font-semibold">

@@ -6,8 +6,10 @@
    click shows what your decision does in three funds: an open queue, public equal shares, and Parivault.
 2. [Look at a round as somebody else](https://parivault.vercel.app/#privacy). Try to read an amount as a stranger. Further down,
    your browser asks the live chain who may decrypt the fund's cash.
-3. [Check the fund](https://parivault.vercel.app/#proof). Block, source, solvency and keeper, each with its real state. What has
-   not happened yet says "Not yet".
+3. [Check the fund](https://parivault.vercel.app/#proof). Match the V3 address on BNB testnet. Separate the
+   latest block from the snapshot date and open the receipts of the run that was played there: three rounds, 35 transactions.
+
+For a narrated walkthrough, see the [three-minute script](DEMO_KIT.md) and [user guide](USER_GUIDE.md).
 
 ## In three minutes, for engineers
 
@@ -24,28 +26,33 @@ To run the tests yourself: [Testing](TESTING.md).
 
 ## Questions we expect
 
-**Why not just pay everyone the same share in public?** That fixes the race and nothing else. Each request is still visible as it
-arrives, and seeing others leave is what makes people leave. The lab puts both next to each other: the payouts are the same, and
-only what others can see differs.
+**What does FHE add?** Public batching already removes the advantage of being first within a round. Both proportional
+columns use the same payout rule. FHE lets the fund total encrypted requests and divide by encrypted demand without
+exposing the individual requests. The comparison holds user behavior constant. It cannot prove people will panic less.
 
-**Would a commit and reveal scheme do?** The amounts would become public at the reveal, and the contract could only add them up
-after that. Someone who does not reveal would hold up the round.
+**Where did the missing money go?** In the first simulated full request, the exit cost is 756.835937 USDC and rounding
+accounts for another 0.000001. The [worked example](ECONOMIC_MODEL.md#one-simulated-withdrawal) reconciles the payout,
+position and recovery. The maximum exit cost is about 6.1% of gross allocation.
 
-**Would zero-knowledge proofs do?** They can prove a sum that somebody knows. Here nobody should know it. The fund has to add up
-and divide numbers that belong to different people.
+**What is independently checkable?** Inspect the deployed source, block and address, then open individual receipts where
+available. A matching file checksum establishes consistency with the index. It cannot establish that a transaction succeeded.
+An encrypted payout's amount remains private even when the transaction succeeds.
 
-**Who can decrypt?** Only addresses on Zama's access list for that number. For your balance that is you. The key itself is split
-among the operators of Zama's key network, and we trust them not to work together.
+**Why avoid a public reveal?** A public reveal exposes requests. A proof of a calculation still needs a way to compute over
+inputs from multiple holders. Here the coprocessor performs the encrypted calculation directly.
 
-**What does the council know?** The totals of a round in which at least three wallets withdrew or deposited, and the amount it
-suggested to lock. Not the cash there is now, not what was really locked, and nobody's amounts.
+**Who can decrypt?** Zama's access control grants permission per encrypted handle. The holder can read their own request and
+payout. The fund can compute on them. The system relies on Zama's coprocessor, key network and relayer.
 
 **Is the interest real?** No, it is play money at one public rate. The rate says nothing about how much is locked, and the reserve
 behind it would be [too expensive with real money](MAINNET_READINESS.md#the-interest-reserve).
 
-**Can somebody measure the share by withdrawing a cent?** Yes. We say so in the threat model. Acting on it costs up to 6% of the
-payout, which goes to those who stay.
+**What does the council know?** After close, anyone can call `shareTotals` to grant members access to masked aggregates.
+Requested and paid totals require three withdrawing wallets. Closing liquidity requires three depositing wallets. Members can
+read proposed lock amounts. The live cash balance and actual locked amount remain restricted.
 
-**Is this Silicon Valley Bank on a chain?** No. It is the same mechanism, without a bank, deposit insurance or a central bank.
+**Can someone infer a shortage?** A withdrawal can reveal the approximate net rate to its holder. The exit cost can reach about 6.1% of the gross payout. Three wallets can also
+belong to one person. Read the [threat model](THREAT_MODEL.md) before interpreting any privacy claim.
 
-**Is it ready for real money?** No. [Mainnet readiness](MAINNET_READINESS.md) lists what is missing, an outside audit first.
+**Is it ready for real money?** No. [Mainnet readiness](MAINNET_READINESS.md) covers independent review, governance,
+asset valuation and service outages.

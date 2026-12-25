@@ -7,7 +7,7 @@ import { dollars, tell, type StoryStep } from './steps'
 import type { usePlayer } from './usePlayer'
 
 export function Player({ result, player }: { result: Result; player: ReturnType<typeof usePlayer> }) {
-  const { at, last, playing, step, toggle, goTo } = player
+  const { at, last, playing, step, toggle, goTo, story } = player
   const Icon = playing ? PauseIcon : at === last ? ArrowCounterClockwiseIcon : PlayIcon
   return (
     <div>
@@ -30,6 +30,18 @@ export function Player({ result, player }: { result: Result; player: ReturnType<
           className="h-11 w-full cursor-pointer accent-emerald"
         />
       </div>
+      <div role="group" aria-label="Jump to a settlement" className="mt-4 flex flex-wrap gap-1">
+        {story.map(({ stage, round }, i) => {
+          if (stage !== 'opens' && stage !== 'closes') return null
+          const maturity = stage === 'closes' && result.rounds[round]!.unlocked && result.start.locked > 0
+          return (
+            <button key={i} type="button" onClick={() => goTo(i)} aria-pressed={at === i}
+              className="min-h-11 rounded-lg border border-ink/20 px-3 text-sm font-semibold hover:border-ink aria-pressed:bg-ink aria-pressed:text-paper">
+              {i === 0 ? 'Start' : `Round ${round + 1}`}{maturity && ' · Lock returns'}
+            </button>
+          )
+        })}
+      </div>
       <MoneyBar result={result} step={step} />
     </div>
   )
@@ -41,12 +53,13 @@ function MoneyBar({ result, step }: { result: Result; step: StoryStep }) {
   const all = result.start.cash + result.start.locked
   const back = step.stage === 'unlocks' || (step.stage === 'asks' && result.rounds[step.round]!.unlocked) ? frame.locked : 0
   const parts = [
-    { name: 'Paid out', value: all - frame.cash - frame.locked, look: 'bg-emerald' },
+    { name: 'Allocated to payouts', value: all - frame.cash - frame.locked, look: 'bg-emerald' },
     { name: 'Cash', value: frame.cash + back, look: 'bg-sage' },
     { name: 'Locked', value: frame.locked - back, look: 'bg-ink' },
   ]
   return (
     <div className="mt-6">
+      <p className="mb-2 font-semibold tabular-nums">Parivault · {dollars(all)} simulated USDC at opening</p>
       <div className="flex h-7 gap-0.5 overflow-hidden rounded-md" aria-hidden="true">
         {parts.map(({ name, value, look }) => (
           <span key={name} className={`${look} transition-[flex-grow] duration-500 ease-(--ease-out) motion-reduce:transition-none`} style={{ flexGrow: value / all, flexBasis: 0 }} />

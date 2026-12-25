@@ -51,8 +51,17 @@ sequenceDiagram
   Fund->>You: Private USDC, the same share as everyone
   You->>Browser: Show my amounts (one free signature)
   Browser->>Zama: Asks for your numbers only
-  Zama-->>Browser: 400 asked, 196 paid
+  Zama-->>Browser: Your request and payout
 ```
+
+## Reading the site
+
+- The Challenge, Lab and Demo compute examples locally. Their positions and recovery outcomes belong to the scenario.
+- Privacy combines a role simulation with a separate public access-list query. A handle identifies encrypted data.
+- Proof combines network reads, Sourcify, GitHub workflow status and static evidence. Each has its own clock. A recent
+  workflow run does not certify settlement. Match the network and fund before following a receipt to the explorer.
+- Fund reads wallet and holder data separately. A missing response leaves the position unknown. Only an authorized holder
+  can request decryption of their own amounts through the SDK.
 
 ## Folders
 

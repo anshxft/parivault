@@ -18,12 +18,12 @@ const STEPS: { title: string; clip: ClipName; points: string[] }[] = [
   {
     title: 'Everyone collects',
     clip: 'drawers',
-    points: ['Each person is paid the same share in private USDC.', 'What was not paid goes back to work in the fund.'],
+    points: ['Each person is paid the same share in private USDC.', 'The unfilled part stays in your position. The exit cost comes out of your allocation.'],
   },
   {
     title: 'The totals open',
     clip: 'clock',
-    points: ['After 30 minutes anyone can publish what was asked for and what was paid.', 'The council cannot stop it.'],
+    points: ['After 30 minutes anyone can publish the round totals.', 'With fewer than three withdrawing wallets, requested and paid totals read zero.'],
   },
 ]
 

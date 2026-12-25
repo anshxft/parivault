@@ -1,8 +1,11 @@
+import { createHash } from 'node:crypto'
 import type { Page } from '@playwright/test'
 import { expect, test } from './setup'
 
 /** Invented, in the shape that the keeper writes. It exists only inside these tests. */
 const RUN = {
+  chainId: 97,
+  fund: '0x633a07ba296Ae35699914A2fb9f289c1DfFA3B83',
   rounds: [
     { name: 'normal', round: 2, walletsThatMoved: 1, closedAt: '2027-01-01T10:05:00.000Z', fundHeldEnough: true, payouts: { second: '100000000' } },
     {
@@ -13,16 +16,17 @@ const RUN = {
   ],
   books: { putIn: '2100000000', received: '1212374999', stillInFund: '890000000', balanced: true },
   readBySomeoneElse: { denied: true },
-  transactions: [{ what: 'Wallet 1 deposits', hash: `0x${'a'.repeat(64)}`, block: 150400000, gasUsed: 1400000 }],
+  transactions: [{ what: 'Wallet 1 deposits', hash: `0x${'a'.repeat(64)}`, block: 150400000, gasUsed: 1400000, succeeded: true }],
 }
 
-async function openWith(page: Page, run: object, status = 'ready') {
+async function openWith(page: Page, run: object, status = 'ready', served = JSON.stringify(run)) {
+  const sha256 = createHash('sha256').update(JSON.stringify(run)).digest('hex')
   await page.route('**/evidence/index.json', async (route) => {
     const index = await (await route.fetch()).json()
-    const files = index.files.map((file: { file: string }) => (file.file === 'testnet-run.json' ? { ...file, status } : file))
+    const files = index.files.map((file: { file: string }) => (file.file === 'testnet-run.json' ? { ...file, status, sha256 } : file))
     await route.fulfill({ json: { ...index, files } })
   })
-  await page.route('**/evidence/testnet-run.json', (route) => route.fulfill({ json: run }))
+  await page.route('**/evidence/testnet-run.json', (route) => route.fulfill({ contentType: 'application/json', body: served }))
   await page.goto('/#proof')
   return page.getByRole('region', { name: 'A run on BNB testnet, from start to end' })
 }
@@ -40,10 +44,20 @@ test('the public run shows an equal share, the books and every receipt', async (
 
 test('what could not be read is said, and nothing is claimed from it', async ({ page }) => {
   const rounds = RUN.rounds.map((round) => ({ ...round, fundHeldEnough: undefined, sameShare: undefined, payouts: {} }))
-  const run = await openWith(page, { rounds, transactions: RUN.transactions })
+  const run = await openWith(page, { chainId: RUN.chainId, fund: RUN.fund, rounds, transactions: RUN.transactions })
   await expect(run.getByText('Not readable yet', { exact: true })).toHaveCount(3, { timeout: 20_000 })
   await expect(run.getByText('Not every amount could be read yet.')).toBeVisible()
   await expect(run.getByText(/same share/)).toHaveCount(0)
+})
+
+test('a changed file or one about another fund is not shown', async ({ page }) => {
+  const changed = await openWith(page, RUN, 'ready', JSON.stringify(RUN).replace('984375000', '999999999'))
+  await expect(changed.getByText(/does not match the list below/)).toBeVisible({ timeout: 20_000 })
+  await expect(changed.getByText(/same share/)).toHaveCount(0)
+  await page.goto('about:blank')
+  const other = await openWith(page, { ...RUN, fund: `0x${'1'.repeat(40)}` })
+  await expect(other.getByText(/about another fund/)).toBeVisible({ timeout: 20_000 })
+  await expect(other.getByText(/same share/)).toHaveCount(0)
 })
 
 test('without a public run the page claims none', async ({ page }) => {

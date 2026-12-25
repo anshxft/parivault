@@ -5,12 +5,12 @@ const CLOSE = '0x7b8f0ed12242f1d78ca8014ecee3e30a97ecb2e7fd23b1a1c4fd7e027c32f0b
 const SHOWN = [
   {
     title: 'A deposit you cannot read',
-    body: 'This transaction put money into the version of the fund before this one. Open it and look for the amount. The chain only has two encrypted values and a proof.',
+    body: 'This transaction put money into an older version of the fund. Open it and look for the amount. The chain only has two encrypted values and a proof.',
     link: { href: `${EXPLORER}/tx/${DEPOSIT}`, label: 'Open the deposit' },
   },
   {
     title: 'A round anyone could close',
-    body: 'Also from the version before. Closing works out one price for everybody, on encrypted totals, in a single transaction.',
+    body: 'Also from an earlier version. Closing sets one proportional share for everybody, on encrypted totals, in a single transaction.',
     link: { href: `${EXPLORER}/tx/${CLOSE}`, label: 'Open the close' },
   },
 ]
@@ -27,7 +27,7 @@ export function TryItYourself() {
     <div className="mt-24 grid gap-x-16 gap-y-16 md:mt-32 md:grid-cols-2">
       <section aria-labelledby="transactions">
         <h2 id="transactions" className="text-3xl">
-          Look at real transactions
+          Earlier deployments
         </h2>
         {SHOWN.map(({ title, body, link }) => (
           <div key={title} className="mt-8">

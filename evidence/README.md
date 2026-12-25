@@ -22,7 +22,7 @@ Three files come from runs of their own:
 | `testnet-run.json` | `cd keeper && npm run shortage -- --account <name> --send --stay --recovery --low-fees --evidence ../evidence/testnet-run.json` |
 
 `testnet-run.json` has one entry in `rounds` for each of three rounds, and `books` with everything put in against everything paid out
-and still there. `validate.mjs` recalculates the books and, with `--live`, checks that each transaction came from the wallet and went
+and still there. `validate.mjs` recalculates the books and, with `--live`, checks on the chain that each transaction came from the wallet and went
 to the contract it names, and that the fund announced that very step in it.
 
 `inputs/cost-v2.json` was measured once, on the commit it names.

@@ -31,3 +31,45 @@ Run `npm ci` in each folder first, and `forge soldeer install` in `contracts`. T
 
 WebKit in Playwright is not Safari on an iPhone, and the phone tests run on a computer. No test uses a real wallet extension: ours
 stands in for one. And a test only finds what somebody thought of asking.
+
+## Reproduce browser coverage
+
+From the repository root, use Node 24. Configure the public V3 address and deployment block as in the [README](../README.md#run-it)
+before building. The preview server uses port 5193.
+
+```sh
+cd web
+npm ci
+npx playwright install
+npm run lint
+npm test
+npm run build
+npm run e2e
+```
+
+The [live suite](../web/e2e/live.spec.ts) checks the chain and Sourcify, then the access list. By default it runs only on
+desktop Chromium to limit requests to third parties. The same two checks across Firefox, WebKit, Android and iPhone account
+for the eight skips in the earlier report. To explicitly exercise those reads across the matrix, run this from `web`:
+
+```sh
+FULL_LIVE_MATRIX=1 npm run e2e -- live.spec.ts
+```
+
+A failed endpoint check remains a failed check. Save the JSON report from `web/test-results/results.json` before running
+another suite. Keep frontend captures separate from the shared evidence snapshot. The remaining tests block outside requests,
+including simulated wallet rejection, network switching and endpoint failure cases. A browser profile cannot establish real
+hardware-wallet support or native phone performance.
+
+### Frontend captures and profiling
+
+Run `npm run preview -- --port 5177 --strictPort` after building. In a second terminal in `web`, run
+`node scripts/review.mjs` and `node scripts/profile.mjs`. Both use Playwright Chromium and block outside servers.
+The first saves seven routes at four widths, with reduced motion and the first simulated decision already made.
+The second scrolls the animated vault with normal motion and samples frame gaps. Its narrow run adds 150 ms of latency
+and limits downloads to 200,000 bytes per second. Run it separately from the test matrix for comparable timings.
+The ignored `web/qa-local/` folder keeps these captures away from the published evidence. The script byte counts are
+decoded sizes at the time of sampling. Browser heap counters are estimates and exclude GPU memory.
+
+For separate review reports, give each test run a distinct port, for example
+`PARIVAULT_TEST_PORT=5194 npm run e2e`. This writes to `web/qa-local/run-5194/`. Without the variable the original
+port 5193 and `web/test-results/` still apply. Stop any other preview first. Keep the build unchanged during a run.
