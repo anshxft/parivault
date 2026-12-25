@@ -12,12 +12,11 @@ import { History } from './ui/History'
 import { Holdings } from './ui/Holdings'
 import { MoveForm } from './ui/MoveForm'
 import { RoundHeader } from './ui/RoundHeader'
-import { VaultHeader } from './ui/VaultHeader'
+import { FundTop, GoToConnect } from './ui/FundTop'
 import { SiteFooter } from './ui/SiteFooter'
 import { SiteNav } from './ui/SiteNav'
 import { WalletSteps } from './ui/WalletSteps'
 import { Welcome } from './ui/Welcome'
-import { goToConnect } from './lib/connect'
 
 export function App() {
   const { address, chainId } = useAccount()
@@ -35,20 +34,19 @@ export function App() {
       {state ? (
         <RoundHeader state={state} now={now} canWrite={canWrite} onChange={refreshAll} />
       ) : (
-        <VaultHeader label="Fund status" bolts={0}>
-          <h1 className="title max-w-[16ch]">The live fund</h1>
-          <p role="status" className="mt-6 max-w-[42ch] text-lg leading-relaxed">
-            {!IS_DEPLOYED
-              ? 'No fund address is set for this build. Add VITE_FUND_ADDRESS and rebuild.'
-              : error
-                ? `The fund could not be read. ${explain(error)}`
-                : 'Reading the fund…'}
-          </p>
-          {IS_DEPLOYED && error && (
+        <FundTop
+          bolts={0}
+          action={IS_DEPLOYED && error && (
             <button type="button" className="mt-4 min-h-11 self-start rounded-full bg-paper px-5 font-semibold text-ink"
               onClick={() => void refresh()}>Retry fund data</button>
           )}
-        </VaultHeader>
+        >
+          {!IS_DEPLOYED
+            ? 'No fund address is set for this build. Add VITE_FUND_ADDRESS and rebuild.'
+            : error
+              ? `The fund could not be read. ${explain(error)}`
+              : 'Reading the fund…'}
+        </FundTop>
       )}
       <main tabIndex={-1} className="mx-auto max-w-7xl px-5 py-16 sm:px-8 md:py-24">
         {state && error && (
@@ -67,18 +65,6 @@ export function App() {
       </main>
       <SiteFooter />
     </div>
-  )
-}
-
-function GoToConnect() {
-  return (
-    <button
-      type="button"
-      onClick={goToConnect}
-      className="min-h-11 cursor-pointer rounded-full bg-ink px-5 font-semibold text-paper transition-transform duration-160 press in-[.on-dark]:bg-paper in-[.on-dark]:text-ink"
-    >
-      Connect
-    </button>
   )
 }
 

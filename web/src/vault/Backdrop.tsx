@@ -4,7 +4,7 @@ import type { SceneProps } from './VaultCanvas'
 import { useAfterPaint, useOnScreen, useReducedMotion } from '../lib/watch'
 import { HEADER_PICTURE } from './headerPicture'
 
-type Props = { children: (scene: SceneProps) => ReactNode; className?: string; shade?: string }
+type Props = { children: false | ((scene: SceneProps) => ReactNode); className?: string; shade?: string }
 
 /** Holds a 3D scene behind words: fades it in when ready, stops it off screen, and does without it if WebGL fails. */
 export function Backdrop({ children, className, shade }: Props) {
@@ -20,7 +20,7 @@ export function Backdrop({ children, className, shade }: Props) {
       )}
       <div className={cn('absolute inset-0 transition-opacity duration-1000', ready ? 'opacity-100' : 'opacity-0')}>
         <SceneGuard>
-          <Suspense fallback={null}>{wordsShown && children({ still, visible, onReady: () => setReady(true) })}</Suspense>
+          <Suspense fallback={null}>{wordsShown && children && children({ still, visible, onReady: () => setReady(true) })}</Suspense>
         </SceneGuard>
       </div>
       <div className={cn('absolute inset-0', shade)} />

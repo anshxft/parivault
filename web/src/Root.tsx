@@ -11,7 +11,7 @@ const PAGES = {
   '#lab': { title: 'Parivault, the bank run lab', Page: lazy(() => import('./lab/LabPage')) },
   '#privacy': { title: 'Parivault, who can see what', Page: lazy(() => import('./privacy/PrivacyPage')) },
   '#proof': { title: 'Parivault, check the fund yourself', Page: lazy(() => import('./proof/ProofPage')) },
-  '#fund': { title: 'Parivault, the live fund', Page: lazy(() => import('./Live')) },
+  '#fund': { title: 'Parivault, the live fund', Page: lazy(() => import('./FundPage')) },
 }
 type Hash = keyof typeof PAGES
 

@@ -6,6 +6,7 @@ import { goToConnect } from '../lib/connect'
 import { ActionNote } from './ActionNote'
 import { Button } from './Button'
 import { Solvency } from './Solvency'
+import { FundHeading } from './FundTop'
 import { VaultHeader } from './VaultHeader'
 
 type Props = { state: FundState; now: number | undefined; canWrite: boolean; onChange: () => Promise<void> }
@@ -29,7 +30,7 @@ export function RoundHeader({ state, now, canWrite, onChange }: Props) {
   return (
     <>
       <VaultHeader label="Current round" bolts={state.crowd} locked={ready && !empty}>
-        <h1 className="max-w-[11ch] text-[clamp(2.4rem,6vw,5rem)] leading-[0.98]">Move with encrypted amounts</h1>
+        <FundHeading />
         <p className="mt-5 max-w-[38ch] text-lg leading-relaxed text-paper/90">{crowdLine(state)}</p>
       </VaultHeader>
       <section data-dark aria-label="Round status" className="on-dark mx-2 rounded-b-[1.75rem] bg-ink text-paper sm:mx-3">

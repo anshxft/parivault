@@ -44,3 +44,18 @@ test('header Connect moves keyboard focus to the wallet choice without requestin
   await page.getByRole('button', { name: 'Connect', exact: true }).press('Enter')
   await expect(page.getByRole('button', { name: 'Connect wallet' })).toBeFocused()
 })
+
+test('the top of the fund page does not wait for the wallet code', async ({ page }) => {
+  let release = () => {}
+  const held = new Promise<void>((resolve) => { release = resolve })
+  await page.route(/\/assets\/Live-/, async (route) => {
+    await held
+    await route.continue()
+  })
+  await page.goto('/#fund', { waitUntil: 'commit' })
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Move with encrypted amounts')
+  await expect(page.getByRole('button', { name: 'Connect', exact: true })).toBeDisabled()
+  release()
+  await expect(page.getByRole('button', { name: 'Connect wallet' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Move with encrypted amounts')
+})
