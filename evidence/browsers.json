@@ -1,39 +1,46 @@
 {
-  "ranAt": "2026-12-25T10:24:07.056Z",
+  "ranAt": "2026-12-25T11:27:14.758Z",
   "note": "Run by Playwright on a computer. WebKit is not Safari on an iPhone, and the phones are screen sizes, not devices.",
   "browsers": [
     {
       "browser": "Chromium",
-      "passed": 28,
+      "passed": 35,
       "failed": 0,
       "skipped": 0
     },
     {
       "browser": "Firefox",
-      "passed": 26,
+      "passed": 33,
       "failed": 0,
       "skipped": 2
     },
     {
       "browser": "WebKit",
-      "passed": 26,
+      "passed": 33,
       "failed": 0,
       "skipped": 2
     },
     {
       "browser": "Android phone",
-      "passed": 26,
+      "passed": 33,
       "failed": 0,
       "skipped": 2
     },
     {
       "browser": "iPhone",
-      "passed": 26,
+      "passed": 33,
       "failed": 0,
       "skipped": 2
     }
   ],
   "checks": [
+    "axe finds no accessibility problem on the landing page",
+    "axe finds no accessibility problem on #demo",
+    "axe finds no accessibility problem on #challenge",
+    "axe finds no accessibility problem on #lab",
+    "axe finds no accessibility problem on #privacy",
+    "axe finds no accessibility problem on #proof",
+    "axe finds no accessibility problem on #fund",
     "the proof page reads the chain and Sourcify",
     "the live access list refuses everyone but the fund",
     "landing opens and fits the screen",
