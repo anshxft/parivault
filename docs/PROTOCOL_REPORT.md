@@ -92,10 +92,10 @@ npm run shortage -- --account breakwater --send --stay --recovery --low-fees --e
 What came out, in `testnet-run.json`:
 
 - The normal round paid 100 USDC of 100.
-- In the shortage the three wallets held 250, 875 and 875 USDC and were paid 123.05, 430.67 and 430.67. That is 49.2% for each.
-- After the lock came back wallet 1 was paid another 125.07, and has nothing left in the fund.
-- 2,100 USDC went in, 1,209.45 was paid out and 875.23 is still there. The missing 15.32 is exit cost not credited yet. That is what
-  `test_theBooksOfTheTestnetStoryBalance` expects, apart from a cent of interest.
+- In the shortage the three wallets held 250, 875 and 875 USDC and were paid 123.04, 430.66 and 430.66. That is 49.2% for each.
+- After the lock came back wallet 1 was paid another 125.06, and has nothing left in the fund.
+- 2,100 USDC went in, 1,209.44 was paid out and 875.23 is still there. The missing 15.31 is exit cost not credited yet. That is what
+  `test_theBooksOfTheTestnetStoryBalance` expects, apart from a little interest. Amounts here are cut after two decimals.
 - The fund held what it owed at all three closes. Wallet 3 asked to read a payout of wallet 2 and was refused.
 - It used 39.6M gas in all, and 4.35M for the close of the shortage. 28 of the 35 transactions paid the low fee of 0.05 gwei.
 
