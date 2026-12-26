@@ -66,7 +66,7 @@ function MoneyBar({ result, step }: { result: Result; step: StoryStep }) {
       <p className="mb-2 font-semibold tabular-nums">Parivault opens with {dollars(all)} simulated USDC</p>
       <div className="flex h-7 gap-0.5 overflow-hidden rounded-md" aria-hidden="true">
         {parts.map(({ name, value, look }) => (
-          <span key={name} className={`${look} transition-[flex-grow] duration-500 ease-(--ease-out) motion-reduce:transition-none`} style={{ flexGrow: value / all, flexBasis: 0 }} />
+          <span key={name} className={`${look} transition-[flex-grow] duration-400 ease-(--ease-out) motion-reduce:transition-none`} style={{ flexGrow: value / all, flexBasis: 0 }} />
         ))}
       </div>
       <dl className="mt-3 flex flex-wrap gap-x-8 gap-y-1">

@@ -4,7 +4,7 @@ import { expect, openLanding, test } from './setup'
 /** What visitors do on the site, from the menu to the last figure. */
 const fitsTheScreen = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
 const ROUTES = ['', '#challenge', '#demo', '#lab', '#privacy', '#proof', '#fund']
-const SIZES = [[320, 568], [360, 800], [375, 812], [390, 844], [402, 874], [430, 932], [768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1080]] as const
+const SIZES = [[320, 568], [360, 800], [375, 812], [390, 844], [402, 874], [430, 932], [440, 956], [768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1080]] as const
 
 for (const hash of ROUTES) {
   test(`${hash || 'the landing page'} fits eleven screens, and cuts nothing off`, async ({ page, browserName, hasTouch }) => {
@@ -146,5 +146,43 @@ test('every slider has a name', async ({ page }) => {
     // A label names the first control inside it, so a readout in <output> takes the name away from the slider.
     const unnamed = await page.evaluate(() => [...document.querySelectorAll<HTMLInputElement>('input[type="range"]')].filter((one) => !one.getAttribute('aria-label') && !one.labels?.length).map((one) => one.parentElement?.textContent))
     expect(unnamed, hash).toEqual([])
+  }
+})
+
+test('the foot of each page leads through the tour, without a wallet', async ({ page }) => {
+  await page.goto('/#challenge')
+  for (const [link, title] of [
+    ['See what the blockchain reveals', 'Parivault, who can see what'],
+    ['Verify a real settlement', 'Parivault, check the fund yourself'],
+    ['Explore the live fund', 'Parivault, the live fund'],
+  ]) {
+    await page.getByRole('contentinfo').getByRole('link', { name: link }).click()
+    await expect(page).toHaveTitle(title!)
+    await expect(page.getByRole('heading', { level: 1 })).toBeInViewport()
+  }
+  await expect(page.getByRole('contentinfo').locator('a[aria-current="page"][href="#fund"]')).toHaveCount(1)
+})
+
+test('one request is followed from the browser to the payout, and only its owner sees amounts', async ({ page }) => {
+  await openLanding(page)
+  const section = page.getByRole('region', { name: 'One request, and three views of it' })
+  const steps = section.getByRole('group', { name: 'Steps of a request' }).getByRole('button')
+  await expect(steps).toHaveCount(4)
+  const view = (name: string) => section.locator('h3', { hasText: name }).locator('..')
+  for (let i = 0; i < 4; i++) {
+    await steps.nth(i).click()
+    await expect(steps.nth(i)).toHaveAttribute('aria-pressed', 'true')
+    for (const name of ['What the contract works with', 'What everyone else sees']) expect(await view(name).innerText()).not.toMatch(/\d\.\d\d/)
+  }
+  await expect(view('What you know')).toContainText('Paid 492.19 USDC, 49.22% of your request')
+  await expect(section).toContainText('None of it creates cash.')
+})
+
+test('a phone does not zoom in on a field', async ({ page }) => {
+  for (const hash of ['', '#demo', '#lab', '#fund']) {
+    await page.goto(`/${hash}`)
+    await expect(page.getByRole('contentinfo')).toBeAttached({ timeout: 20_000 })
+    const small = await page.evaluate(() => [...document.querySelectorAll('input:not([type="range"], [type="radio"]), select, textarea')].filter((one) => parseFloat(getComputedStyle(one).fontSize) < 16).length)
+    expect(small, hash).toBe(0)
   }
 })

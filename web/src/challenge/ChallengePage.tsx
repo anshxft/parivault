@@ -7,6 +7,7 @@ import type { System } from '../sim/simulate'
 import { Button } from '../ui/Button'
 import { PillLink } from '../ui/PillLink'
 import { SightTable } from '../ui/SightTable'
+import { AFTER } from '../lib/places'
 import { SiteFooter } from '../ui/SiteFooter'
 import { SiteNav } from '../ui/SiteNav'
 import { VaultHeader } from '../ui/VaultHeader'
@@ -57,8 +58,10 @@ export default function ChallengePage() {
         {scene === 'rumour' || !game ? (
           <>
             <h1 ref={outcome} tabIndex={-1} className="max-w-[13ch] text-[clamp(2.4rem,5.4vw,4.5rem)] leading-[1.05]">Your fund is in trouble. What do you do?</h1>
-            <p className="mt-5 max-w-[42ch] text-lg leading-relaxed text-paper/90">
-              You have 100,000 USDC in a fund with {PEOPLE} other people, and people are starting to leave.
+            <p className="mt-6 text-lg text-paper/90">Your money in it</p>
+            <p className="display text-[clamp(2.4rem,5vw,3.75rem)] leading-tight">{whole(micro(YOURS * USDC))} <span className="text-xl tracking-normal">USDC</span></p>
+            <p className="mt-2 max-w-[42ch] text-lg leading-relaxed text-paper/90">
+              {PEOPLE} other people have money in the same fund, and some of them are starting to leave.
             </p>
             <Liquidity />
             <ul className="mt-7 grid max-w-xl gap-2.5 sm:grid-cols-2">
@@ -100,7 +103,7 @@ export default function ChallengePage() {
       <main tabIndex={-1} className="mx-auto max-w-7xl px-5 py-14 sm:px-8 md:py-20">
         {game && scene !== 'rumour' ? <Outcome game={game} round={scene === 'closed' ? 0 : 1} /> : <Rules />}
       </main>
-      <SiteFooter onDemo />
+      <SiteFooter next={AFTER.challenge} />
     </div>
   )
 }
@@ -133,7 +136,8 @@ function Outcome({ game, round }: { game: Game; round: 0 | 1 }) {
     <section aria-labelledby="yours">
       <h2 id="yours" className="title max-w-[18ch]">{round === 0 ? 'Your 100,000, after the first day' : 'Your 100,000, in the end'}</h2>
       <p className="mt-5 max-w-[58ch] text-lg leading-relaxed font-medium">{personal(game, round)}</p>
-      <div className="mt-10 grid gap-x-12 gap-y-10 md:grid-cols-3">
+      <Payout game={game} round={round} />
+      <div className="mt-14 grid gap-x-12 gap-y-10 md:grid-cols-3">
         {FUNDS.map(({ name, system, who }) => {
           const { hand, inside } = yours(game, round, system)
           return (
@@ -182,6 +186,38 @@ function Outcome({ game, round }: { game: Game; round: 0 | 1 }) {
   )
 }
 
+/** What became of your request in Parivault: the payout first, then where the rest of it went. */
+function Payout({ game, round }: { game: Game; round: 0 | 1 }) {
+  const s = statement(game, round)
+  if (s.requested === 0) return null
+  const waiting = s.requested - s.paid - s.cost
+  const parts = [
+    { name: 'Paid to you', value: s.paid, look: 'bg-cobalt' },
+    { name: 'Exit cost', value: s.cost, look: 'bg-ink' },
+    ...(round === 0 ? [{ name: 'Not paid, still invested', value: waiting, look: 'bg-sky' }] : []),
+  ]
+  return (
+    <div className="mt-9 border-t-2 border-ink pt-5">
+      <p className="text-lg">Paid to you by Parivault, in USDC</p>
+      <p className="flex flex-wrap items-baseline gap-x-6">
+        <span className="display text-[clamp(3rem,9vw,7rem)] leading-none tabular-nums">{money(micro(s.paid))}</span>
+        <span className="text-xl font-semibold text-cobalt">{share(micro(s.paid), micro(s.requested))} of the {whole(micro(s.requested))} you asked for</span>
+      </p>
+      <div aria-hidden="true" key={round} className="bar-in mt-6 flex h-6 origin-left gap-0.5 overflow-hidden rounded-xs">
+        {parts.map(({ name, value, look }) => value > 0 && <span key={name} className={look} style={{ flexGrow: value / s.requested, flexBasis: 0 }} />)}
+      </div>
+      <dl className="mt-3 flex flex-wrap gap-x-10 gap-y-2">
+        {parts.map(({ name, value, look }) => (
+          <div key={name}>
+            <dt className="flex items-center gap-2"><span aria-hidden="true" className={cn('size-3 rounded-sm', look)} /> {name}</dt>
+            <dd className="text-xl font-semibold tabular-nums">{money(micro(value))}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  )
+}
+
 /** Your own result in Parivault, in two sentences that add up. */
 function personal(game: Game, round: 0 | 1): string {
   const s = statement(game, round)
@@ -209,7 +245,8 @@ function SideBySide({ game, round }: { game: Game; round: 0 | 1 }) {
   const rows = [
     { what: 'You asked for', cells: [requested, ...both(requested)] },
     { what: 'Paid to you so far', cells: [money(micro(queue.hand * USDC)), ...both(money(micro(s.paid)))] },
-    { what: 'Share of your request', cells: [of(queue.hand * USDC), ...both(of(s.paid))] },
+    ...(asked > 0 && round === 0 ? [{ what: 'Your part of the cash, before the exit cost', cells: [of(queue.hand * USDC), ...both(of(s.gross))] }] : []),
+    { what: 'Your payout, as a share of your request', cells: [of(queue.hand * USDC), ...both(of(s.paid))] },
     { what: 'Exit cost', cells: ['0.00', ...both(cost)] },
     { what: 'Still in the fund', cells: [money(micro(queue.inside * USDC)), ...both(money(micro(s.inside)))] },
     ...(game.place ? [{ what: 'Your place', cells: [`${game.place} of ${game.leavers}`, ...both('No order')] }] : []),

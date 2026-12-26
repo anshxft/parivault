@@ -42,7 +42,7 @@ test('each role sees what the rules allow, and a refusal says why', async ({ pag
   await page.goto('/#privacy')
   const refuse = page.getByRole('button', { name: 'Try to read it: The amount you asked for' })
   await refuse.click()
-  await expect(page.getByText('Refused')).toBeVisible()
+  await expect(page.getByText('Refused', { exact: true })).toBeVisible()
   await expect(page.getByText('The access list for this number has two entries: you and the fund itself.')).toBeVisible()
   await page.getByRole('radio', { name: 'You', exact: true }).check({ force: true })
   await expect(page.getByText('400.00')).toBeVisible()

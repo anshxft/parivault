@@ -9,6 +9,8 @@
 3. [Check the fund](https://parivault.vercel.app/#proof). Match the V3 address on BNB testnet. Separate the
    latest block from the snapshot date and open the receipts of the run that was played there: three rounds, 35 transactions.
 
+The foot of each page leads to the next of these stops, and the last one is the live fund. Nothing on the way needs a wallet.
+
 For a narrated walkthrough, see the [three-minute script](DEMO_KIT.md) and [user guide](USER_GUIDE.md).
 
 ## In three minutes, for engineers

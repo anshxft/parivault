@@ -8,6 +8,7 @@ import { Button } from '../ui/Button'
 import { Choice } from '../ui/Choice'
 import { PageTop } from '../ui/PageTop'
 import { SightTable, type SightRow } from '../ui/SightTable'
+import { AFTER } from '../lib/places'
 import { SiteFooter } from '../ui/SiteFooter'
 import { SiteNav } from '../ui/SiteNav'
 import { Waiting } from '../ui/Waiting'
@@ -52,7 +53,7 @@ export default function LabPage() {
           <div className="min-h-[150vh]"><Waiting>Working out the first story…</Waiting></div>
         )}
       </main>
-      <SiteFooter onDemo />
+      <SiteFooter next={AFTER.lab} />
     </div>
   )
 }

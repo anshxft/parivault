@@ -64,9 +64,13 @@ hardware-wallet support or native phone performance.
 `web/e2e/access.spec.ts` runs axe on all seven pages. It finds faults in the markup, not everything that makes a page hard to use.
 
 `web/e2e/journeys.spec.ts` follows a visitor: the menu, a reload, back and forward, the phone menu, the home comparison, the demo,
-10,000 people in the lab, every role on the privacy page and a service that fails. It also opens each page at eleven screen
+10,000 people in the lab, every role on the privacy page and a service that fails. It also opens each page at twelve screen
 sizes, from 320 to 1920 px wide. The sizes run in desktop Chromium only, which accounts for 28 skips. Tests for touch screens
 are skipped on desktop.
+
+`web/e2e/outage.spec.ts` takes away the chain, Sourcify and Zama in turn on the proof page, then the whole connection, and goes quickly from page
+to page while nothing answers. Each check has to fail on its own, with its own words. `web/test/tour.test.ts` holds the figures of a
+40,000 USDC request in the challenge, which must add up to the last decimal, and the states on the privacy page.
 
 ### Frontend captures and profiling
 

@@ -96,7 +96,7 @@
 
   .site-bar {
     transition:
-      max-width 700ms var(--ease-in-out),
+      max-width 400ms var(--ease-in-out),
       background-color 300ms ease,
       border-color 300ms ease,
       color 300ms ease;
@@ -114,6 +114,26 @@
   .nav-link[aria-current],
   .nav-link:focus-visible {
     background-size: 100% 1.5px;
+  }
+  /* What a page is for, under its link, for whoever points at it or tabs to it. */
+  .nav-about {
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, -0.25rem);
+    transition:
+      opacity 160ms ease,
+      transform 160ms var(--ease-out);
+  }
+  .nav-link:focus-visible + .nav-about {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .nav-link:hover + .nav-about {
+      opacity: 1;
+      transform: translate(-50%, 0);
+      transition-delay: 120ms;
+    }
   }
   .site-menu a[aria-current]::after {
     content: '';
@@ -150,7 +170,7 @@
     clip-path: inset(0);
     visibility: visible;
     transition:
-      clip-path 500ms var(--ease-in-out),
+      clip-path 380ms var(--ease-in-out),
       visibility 0s;
   }
   .site-menu li {
@@ -161,9 +181,9 @@
     opacity: 1;
     transform: none;
     transition:
-      opacity 400ms var(--ease-out),
-      transform 500ms var(--ease-out);
-    transition-delay: calc(200ms + sibling-index() * 50ms);
+      opacity 300ms var(--ease-out),
+      transform 380ms var(--ease-out);
+    transition-delay: calc(100ms + sibling-index() * 35ms);
   }
 
   .pill-link {
@@ -211,10 +231,10 @@
     background: radial-gradient(circle, var(--color-ink) 45%, transparent 50%) 0 50% / 0.5rem 0.25rem repeat-x;
   }
   .tile-art {
-    transition: transform 900ms var(--ease-in-out);
+    transition: transform 600ms var(--ease-in-out);
   }
   .tile {
-    animation: tile-in 700ms var(--ease-out) backwards;
+    animation: tile-in 600ms var(--ease-out) backwards;
   }
   .swap-word {
     transition:
@@ -232,6 +252,11 @@
   }
   .answer[open]::details-content {
     height: auto;
+  }
+  /* A line of an answer that somebody just asked for. */
+  .settle-in {
+    animation: rise 260ms var(--ease-out) backwards;
+    animation-delay: calc(var(--i) * 40ms);
   }
   .bar-in {
     animation: grow 600ms cubic-bezier(0.2, 0.9, 0.25, 1) both;
@@ -290,7 +315,7 @@
 
   /* Letters arrive in pink, cool to blue and dry as ink. */
   .letter {
-    animation: write 900ms linear backwards;
+    animation: write 800ms linear backwards;
     animation-delay: calc(var(--i) * 26ms);
   }
   /* On phones the whole heading rises instead: that runs beside the scroll, where a change of colour would repaint the page. */
@@ -302,7 +327,7 @@
   .afloat {
     mix-blend-mode: multiply;
     filter: brightness(1.1);
-    animation: place-in 1100ms var(--ease-out) backwards;
+    animation: place-in 900ms var(--ease-out) backwards;
   }
   /* The same object on a phone: a picture that rises and sinks over its own shadow. It rests while it is out of sight. */
   .floating::before {
@@ -406,6 +431,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .bar-in,
+  .settle-in,
   .letter,
   .rise,
   .afloat,

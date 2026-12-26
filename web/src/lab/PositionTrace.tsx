@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { fraction, micro, money } from '../lib/money'
+import { fraction, micro, money, ratio } from '../lib/money'
 import type { Result, System } from '../sim/simulate'
 import { Exact } from '../ui/Exact'
 import type { StoryStep } from './steps'
@@ -49,7 +49,7 @@ export function PositionTrace({ result, step }: { result: Result; step: StorySte
             <div key={system}>
               <h3 className="font-semibold">{label}</h3>
               <div aria-hidden="true" className="my-3 h-3 overflow-hidden rounded-sm bg-ink/20">
-                <span className="block h-full origin-left bg-cobalt transition-transform duration-500 motion-reduce:transition-none"
+                <span className="block h-full origin-left bg-cobalt transition-transform duration-400 motion-reduce:transition-none"
                   style={{ transform: `scaleX(${paid + left ? paid / (paid + left) : 0})` }} />
               </div>
               <dl className="flex flex-wrap justify-between gap-x-6 gap-y-2">
@@ -63,7 +63,7 @@ export function PositionTrace({ result, step }: { result: Result; step: StorySte
       </div>
       <p className="mt-5 max-w-[78ch]">
         {round && cost !== undefined && round.fill < 1
-          ? `Round ${step.closed} deducted ${fraction(cost)} of the gross allocation in both proportional funds. `
+          ? `In round ${step.closed} the cash covered ${ratio(round.fill)} of what people asked for, which is the gross share. The exit cost took ${fraction(cost)} of that, so both proportional funds paid ${ratio(round.pay)}, which is the net share. `
           : ''}
         Exit costs, later credits and rounding can change the total. On chain, Zama hides individual amounts from other investors.
       </p>

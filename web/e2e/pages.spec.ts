@@ -1,7 +1,7 @@
 import { expect, openLanding, test } from './setup'
 
 const PAGES = [
-  { hash: '', title: 'Parivault', heading: /Private withdrawals, deposits and balances\. Fair settlement\./ },
+  { hash: '', title: 'Parivault, private withdrawals and fair settlement', heading: /Private withdrawals, deposits and balances\. Fair settlement\./ },
   { hash: '#demo', title: 'Parivault, try a run without a wallet', heading: undefined },
   { hash: '#challenge', title: 'Parivault, the bank run challenge', heading: 'Your fund is in trouble. What do you do?' },
   { hash: '#lab', title: 'Parivault, the bank run lab', heading: 'Run on the fund as often as you like' },

@@ -1,16 +1,10 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { CHALLENGE, DEMO, HOW, LAB, LIVE, PRIVACY, PROOF } from '../lib/places'
 import { cn } from '../lib/utils'
 import { PillLink } from './PillLink'
 import { Mark } from './Mark'
 
-const LINKS = [
-  { href: '#how', label: 'How it works', about: 'One round, step by step' },
-  { href: '#challenge', label: 'Challenge', about: 'Make a withdrawal decision' },
-  { href: '#demo', label: 'Demo', about: 'Explore settlement calculations' },
-  { href: '#lab', label: 'Lab', about: 'Simulate multiple rounds' },
-  { href: '#privacy', label: 'Privacy', about: 'Who can see what' },
-  { href: '#proof', label: 'Proof', about: 'Check the live contract' },
-]
+const LINKS = [HOW, CHALLENGE, DEMO, LAB, PRIVACY, PROOF]
 const COMPACT_AFTER = 80
 const BAR_MIDDLE = 44
 const READ_MS = 100
@@ -39,7 +33,7 @@ export function SiteNav({ action }: { action?: ReactNode }) {
       </button>
       <div id="site-menu" data-lenis-prevent inert={!open} data-open={open} className="site-menu on-dark fixed inset-0 overflow-y-auto overscroll-contain bg-night px-6 pt-20 pb-10 text-paper md:hidden">
         <ul>
-          {LINKS.map(({ href, label, about }) => (
+          {[...LINKS, LIVE].map(({ href, label, about }) => (
             <li key={href} className="border-b border-paper/15">
               <a href={href} aria-current={current === href ? 'page' : undefined} onClick={() => setOpen(false)} className="flex min-h-18 items-center py-3">
                 <span>
@@ -65,10 +59,13 @@ export function SiteNav({ action }: { action?: ReactNode }) {
         </a>
         <ul className="hidden items-center gap-4 text-[0.98rem] font-medium whitespace-nowrap md:flex lg:gap-7">
           {LINKS.map(({ href, label, about }) => (
-            <li key={href}>
-              <a href={href} title={about} aria-current={current === href ? 'page' : undefined} className="nav-link flex min-h-11 items-center">
+            <li key={href} className="relative">
+              <a href={href} aria-describedby={`about-${label}`} aria-current={current === href ? 'page' : undefined} className="nav-link flex min-h-11 items-center">
                 {label}
               </a>
+              <span id={`about-${label}`} aria-hidden="true" className="nav-about absolute top-full left-1/2 mt-3 rounded-full bg-ink px-4 py-1.5 text-[0.95rem] text-paper">
+                {about}
+              </span>
             </li>
           ))}
         </ul>

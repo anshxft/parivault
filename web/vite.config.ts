@@ -30,7 +30,7 @@ function sharePicture(site: string | undefined): Plugin {
         { tag: 'meta', attrs: { property: 'og:image', content: picture } },
         { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
         { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
-        { tag: 'meta', attrs: { property: 'og:image:alt', content: 'A smooth navy vault door, and the words: Nobody can watch the exit' } },
+        { tag: 'meta', attrs: { property: 'og:image:alt', content: 'Two bars of blue glass in the shape of an equals sign, and the words: Private withdrawals. Fair settlement.' } },
         { tag: 'meta', attrs: { name: 'twitter:image', content: picture } },
       ]
     },

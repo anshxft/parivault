@@ -1,8 +1,9 @@
-import { FUND } from '../addresses'
+import { EXPLORER, FUND } from '../addresses'
 import { money, share } from '../lib/money'
 import { Written } from '../motion/Written'
 import { sharesOf } from '../proof/run'
 import { PillLink } from '../ui/PillLink'
+import { LIVE_VERSION } from './findings'
 
 const RUN = __EVIDENCE__.run
 
@@ -18,7 +19,7 @@ export function PublicRound() {
         <div>
           <h2 id="run-title" className="title max-w-[14ch]"><Written>It has already paid a shortage</Written></h2>
           <p className="mt-5 max-w-[48ch] text-lg leading-relaxed">
-            On {day}, three test wallets of one person asked for everything back while half of the cash was locked. This is what
+            Recorded on {day}: three test wallets of one person asked for everything back while half of the cash was locked. This is what
             the contract did on BNB testnet.
           </p>
           <p className="mt-4 max-w-[48ch] text-lg leading-relaxed">
@@ -46,7 +47,7 @@ export function PublicRound() {
             )}
           </ul>
           {shortage.totals && (
-            <dl className="mt-8 grid grid-cols-2 gap-x-8 border-t-2 border-ink pt-5">
+            <dl className="mt-8 grid grid-cols-2 items-end gap-x-8 border-t-2 border-ink pt-5">
               <div><dt className="text-ink/85">Requested in the round</dt><dd className="display text-3xl sm:text-4xl">{money(BigInt(shortage.totals.requested))}</dd></div>
               <div><dt className="text-ink/85">Net allocation</dt><dd className="display text-3xl sm:text-4xl">{money(BigInt(shortage.totals.paid))}</dd></div>
             </dl>
@@ -54,6 +55,28 @@ export function PublicRound() {
           <p className="mt-4 max-w-[60ch] text-ink/85">In play USDC. The part that was not paid stayed in each position, less the exit cost.</p>
         </div>
       </div>
+      <Kinds round={shortage.round} heldEnough={shortage.fundHeldEnough} />
     </section>
+  )
+}
+
+/** What kind of evidence each claim rests on, because they are not worth the same. Only the first two come from the network. */
+function Kinds({ round, heldEnough }: { round: number; heldEnough: boolean | undefined }) {
+  const source = `${EXPLORER}/address/${FUND}#code`
+  const kinds = [
+    { kind: 'Recorded on the chain', what: `${heldEnough ? `When round ${round} closed, the fund held everything it owed. ` : ''}That is one moment in the past. Every close is checked again.` },
+    { kind: 'Live, as you watch', what: 'The proof page asks BNB testnet, Zama and Sourcify when you open it, and says when one does not answer.' },
+    { kind: 'Source code', what: <>The code of <a href={source} className="underline underline-offset-4">{LIVE_VERSION}</a> is published and matches the contract. That shows what runs, and not that it is safe.</> },
+    { kind: 'Outside audit', what: 'None so far. All tests are our own.' },
+  ]
+  return (
+    <dl className="mx-auto mt-16 grid max-w-[84rem] gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+      {kinds.map(({ kind, what }) => (
+        <div key={kind} className="border-t border-ink/30 pt-3">
+          <dt className="font-semibold">{kind}</dt>
+          <dd className="mt-1 max-w-[42ch] leading-relaxed text-ink/90">{what}</dd>
+        </div>
+      ))}
+    </dl>
   )
 }

@@ -84,7 +84,7 @@ export function CouncilLock() {
               <li key={name}>
                 <span aria-hidden="true" className="block h-1.5 overflow-hidden rounded-full bg-deep">
                   <span
-                    className={cn('block h-full origin-left rounded-full bg-sky transition-transform duration-500 ease-(--ease-out) motion-reduce:transition-none', announced ? 'scale-x-100' : 'scale-x-0')}
+                    className={cn('block h-full origin-left rounded-full bg-sky transition-transform duration-400 ease-(--ease-out) motion-reduce:transition-none', announced ? 'scale-x-100' : 'scale-x-0')}
                     style={{ transitionDelay: announced ? `${i * 350}ms` : '0ms' }}
                   />
                 </span>

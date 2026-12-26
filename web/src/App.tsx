@@ -13,6 +13,7 @@ import { Holdings } from './ui/Holdings'
 import { MoveForm } from './ui/MoveForm'
 import { RoundHeader } from './ui/RoundHeader'
 import { FundTop, GoToConnect } from './ui/FundTop'
+import { AFTER } from './lib/places'
 import { SiteFooter } from './ui/SiteFooter'
 import { SiteNav } from './ui/SiteNav'
 import { Waiting } from './ui/Waiting'
@@ -64,7 +65,7 @@ export function App() {
         )}
         {state && ledger && <History ledger={ledger} problem={ledgerError ? explain(ledgerError) : undefined} round={state.round} roundLength={state.roundLength} minCrowd={state.minCrowd} now={now} canWrite={canWrite} onChange={refreshAll} />}
       </main>
-      <SiteFooter />
+      <SiteFooter next={AFTER.fund} />
     </div>
   )
 }

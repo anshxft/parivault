@@ -6,6 +6,7 @@ import { Button } from '../ui/Button'
 import { Exact } from '../ui/Exact'
 import { Hidden } from '../ui/Hidden'
 import { VaultHeader } from '../ui/VaultHeader'
+import { AFTER } from '../lib/places'
 import { SiteFooter } from '../ui/SiteFooter'
 import { SiteNav } from '../ui/SiteNav'
 import { Controls } from './Controls'
@@ -106,7 +107,7 @@ export default function DemoPage() {
           )}
         </p>
       </main>
-      <SiteFooter onDemo />
+      <SiteFooter next={AFTER.demo} />
     </div>
   )
 }

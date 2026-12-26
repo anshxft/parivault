@@ -54,3 +54,20 @@ export function whoElse({ readers, masked }: Fact): string {
   if (readers.includes('council')) return 'The three council members can read it as soon as it is suggested. It is never opened to anybody else.'
   return 'Only you can read it. That does not change when the round closes or its totals are published.'
 }
+
+/** The same in words for one person looking at one line. A value behind a rule is never called missing or zero. */
+export function stateOf(fact: Fact, role: Role): string {
+  const sight = sightOf(fact, role)
+  if (sight === null) return fact.readers.length === 0 ? 'Hidden from everybody' : fact.readers.includes('you') ? 'Private to the investor' : 'Council only'
+  if (sight === 'Reads zero') return 'Reads zero for everybody'
+  if (sight === 'Only you' || sight === 'Council only') return `Private, and open to ${role === 'you' ? 'you' : 'the council'}`
+  if (sight === 'Public') return 'Public'
+  return `Opens ${sight.toLowerCase()}`
+}
+
+/** Of everything on the list, how much this person may read at once, later or never. */
+export function tally(role: Role): { now: number; later: number; never: number } {
+  const later = FACTS.filter((fact) => !fact.masked && fact.readers.includes(role) && fact.when?.[role]).length
+  const all = FACTS.filter((fact) => !fact.masked && fact.readers.includes(role)).length
+  return { now: all - later, later, never: FACTS.length - all }
+}

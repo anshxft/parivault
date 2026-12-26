@@ -10,9 +10,10 @@ import { Choice } from '../ui/Choice'
 import { Hidden } from '../ui/Hidden'
 import { PageTop } from '../ui/PageTop'
 import { SightTable } from '../ui/SightTable'
+import { AFTER } from '../lib/places'
 import { SiteFooter } from '../ui/SiteFooter'
 import { SiteNav } from '../ui/SiteNav'
-import { FACTS, ROLES, sightOf, whoElse, type Fact, type Role } from './rules'
+import { FACTS, ROLES, sightOf, stateOf, tally, whoElse, type Fact, type Role } from './rules'
 import { ACCESS_LIST, STRANGER, useProbes } from './useProbes'
 
 const queries = new QueryClient()
@@ -50,7 +51,7 @@ export default function PrivacyPage() {
           </section>
           <Limits />
         </main>
-        <SiteFooter />
+        <SiteFooter next={AFTER.privacy} />
       </div>
     </QueryClientProvider>
   )
@@ -71,7 +72,10 @@ function Eyes() {
       <div className="mt-8 max-w-2xl">
         <Choice name="role" legend="Who you are" options={ROLES} value={role} onChange={look} look="dark" />
       </div>
-      <p role="status" className="mt-4 max-w-[62ch] text-lg font-medium">{TOP[role]}</p>
+      <div role="status" className="mt-5 grid items-end gap-x-12 gap-y-4 md:grid-cols-[1fr_auto]">
+        <p className="max-w-[62ch] text-lg font-medium">{TOP[role]}</p>
+        <Tally role={role} />
+      </div>
       <ul className="mt-6 divide-y divide-paper/15 border-t border-paper/15">
         {FACTS.map((fact) => (
           <Line key={fact.what} fact={fact} role={role} open={tried === fact.what} onTry={() => setTried(tried === fact.what ? undefined : fact.what)} />
@@ -81,12 +85,30 @@ function Eyes() {
   )
 }
 
+/** How much of the round is open to this pair of eyes. It changes at once when you become somebody else. */
+function Tally({ role }: { role: Role }) {
+  const { now, later, never } = tally(role)
+  return (
+    <dl className="flex gap-8">
+      {[['Open now', now], ['Opens later', later], ['Stays hidden', never]].map(([when, count]) => (
+        <div key={when}>
+          <dt className="text-paper/85">{when}</dt>
+          <dd key={count} className="settle-in display text-4xl leading-none">{count}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
 function Line({ fact, role, open, onTry }: { fact: Fact; role: Role; open: boolean; onTry: () => void }) {
   const mayRead = fact.readers.includes(role)
   const note = fact.when?.[role]
   return (
     <li className="grid items-center gap-x-8 gap-y-2 py-3.5 md:grid-cols-[1.25fr_1fr_auto]">
-      <p>{fact.what}</p>
+      <p>
+        {fact.what}
+        <span className="mt-0.5 block text-[0.95rem] font-semibold text-cobalt">{stateOf(fact, role)}</span>
+      </p>
       <p className="font-semibold">
         {mayRead ? fact.value : <Hidden />}
         {mayRead && note && <span className="block text-[0.95rem] font-normal text-paper/80">{note}</span>}
@@ -96,7 +118,7 @@ function Line({ fact, role, open, onTry }: { fact: Fact; role: Role; open: boole
       </div>
       {!mayRead && open && (
         <div role="status" className="rounded-2xl bg-deep p-4 md:col-span-3">
-          <p className="flex items-center gap-2 font-semibold"><LockSimpleIcon aria-hidden="true" weight="bold" /> Refused</p>
+          <p className="flex items-center gap-2 font-semibold"><LockSimpleIcon aria-hidden="true" weight="bold" /> {fact.masked ? 'You get zero, and it is not the real total' : 'Refused'}</p>
           <p className="mt-1 max-w-[70ch] text-paper/90">{fact.why} {note}</p>
           <p className="mt-1 max-w-[70ch] font-medium">{whoElse(fact)}</p>
           <p className="mt-2 text-[0.95rem] break-words text-paper/80">Checked by the contract test {fact.test}</p>
@@ -116,10 +138,12 @@ const WORDS = [
   { word: 'Moved', means: 'The wallet sent something to the fund in this round. Its address and the time are public. The direction and the amount are not.' },
   { word: 'Deposited', means: 'The move put money in. The cash left after a close reads zero unless at least three wallets did.' },
   { word: 'Withdrew', means: 'The move asked for money. The requested total and the net allocation read zero unless at least three wallets did.' },
+  { word: 'Hidden', means: 'There is a number, and you may not read it. Asking Zama for it is refused.' },
+  { word: 'Reads zero', means: 'The contract put zero there because too few people took part. The real total stays unknown. It does not mean that nobody withdrew.' },
   { word: 'Sent a blank', means: 'The move was zero both ways. It counts as moved, and not as company for a deposit or a withdrawal.' },
 ]
 
-/** The same round in the order of time, and the four words that are easy to mix up. */
+/** The same round in the order of time, and the words that are easy to mix up. */
 function Openings() {
   return (
     <section aria-labelledby="openings" className="mb-24">

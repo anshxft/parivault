@@ -1,5 +1,6 @@
 import { startTransition, useEffect, useState } from 'react'
 import { useSmoothScroll } from '../motion/scroll'
+import { AFTER } from '../lib/places'
 import { useReducedMotion } from '../lib/watch'
 import { SiteFooter } from '../ui/SiteFooter'
 import { SiteNav } from '../ui/SiteNav'
@@ -8,13 +9,14 @@ import { CardStack } from './CardStack'
 import { CouncilLock } from './CouncilLock'
 import { LastWords } from './LastWords'
 import { LinePosition } from './LinePosition'
+import { OneRequest } from './OneRequest'
 import { Opening } from './Opening'
 import { PublicRound } from './PublicRound'
 import { Questions } from './Questions'
 import { RoundSteps } from './RoundSteps'
 import { VaultStory } from './VaultStory'
 
-const LATER = [VaultStory, LinePosition, CardStack, RoundSteps, CouncilLock, PublicRound, Attacks, Questions]
+const LATER = [VaultStory, LinePosition, PublicRound, OneRequest, CardStack, RoundSteps, CouncilLock, Attacks, Questions]
 const NEXT_MS = 40
 
 /**
@@ -55,7 +57,7 @@ export default function LandingPage() {
           <Section key={i} />
         ))}
       </main>
-      {complete && <SiteFooter before={<LastWords />} />}
+      {complete && <SiteFooter before={<LastWords />} next={AFTER.home} />}
     </>
   )
 }
