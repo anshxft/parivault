@@ -1,4 +1,4 @@
-import { expect, openLanding, test } from './setup'
+import { expect, openLanding, test, wholePage } from './setup'
 
 const PAGES = [
   { hash: '', title: 'Parivault, private withdrawals and fair settlement', heading: /Private withdrawals, deposits and balances\. Fair settlement\./ },
@@ -15,7 +15,7 @@ for (const { hash, title, heading } of PAGES) {
     await page.goto(`/${hash}`)
     await expect(page).toHaveTitle(title)
     if (heading) await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading)
-    await expect(page.getByRole('contentinfo')).toBeAttached()
+    await wholePage(page)
     const tooWide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
     expect(tooWide).toBeLessThanOrEqual(0)
     const unnamed = await page.evaluate(() =>

@@ -19,6 +19,14 @@ export async function openLanding(page: Page) {
   await expect(page.getByRole('main')).toBeVisible({ timeout: 20_000 })
 }
 
+/**
+ * Waits for the foot of the page. The home page draws its first screen at once and adds the other sections one by one, so its foot
+ * comes last: after 3 to 5 seconds in WebKit without a graphics card, on 26 December 2026 as before. Speed is measured elsewhere.
+ */
+export async function wholePage(page: Page) {
+  await expect(page.getByRole('contentinfo')).toBeAttached({ timeout: 20_000 })
+}
+
 /** A wallet that lives in the page and signs nothing. `answers` decides how it reacts. */
 export async function installWallet(page: Page, { chain, refuses = false, account = '0x70997970c51812dc3a010c7d01b50e0d17dc79c8' }: { chain: number; refuses?: boolean; account?: string }) {
   await page.addInitScript(({ chain, refuses, account }) => {

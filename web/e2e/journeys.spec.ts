@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, openLanding, test } from './setup'
+import { expect, openLanding, test, wholePage } from './setup'
 
 /** What visitors do on the site, from the menu to the last figure. */
 const fitsTheScreen = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
@@ -11,7 +11,7 @@ for (const hash of ROUTES) {
     test.skip(browserName !== 'chromium' || hasTouch, 'the sizes are the same in every browser')
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto(`/${hash}`)
-    await expect(page.getByRole('contentinfo')).toBeAttached({ timeout: 20_000 })
+    await wholePage(page)
     for (const [width, height] of SIZES) {
       await page.setViewportSize({ width, height })
       await expect.poll(() => fitsTheScreen(page), { message: `${width}x${height}` }).toBeLessThanOrEqual(0)
@@ -132,7 +132,7 @@ test('one service that fails does not hide the others', async ({ page }) => {
 test('with less motion nothing waits for an animation', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await openLanding(page)
-  await expect(page.getByRole('contentinfo')).toBeAttached()
+  await wholePage(page)
   await expect(page.locator('html.lenis')).toHaveCount(0)
   const moving = await page.evaluate(() => document.getAnimations().filter((one) => one.playState === 'running' && Number(one.effect?.getComputedTiming().duration) > 1).length)
   expect(moving).toBe(0)
@@ -141,7 +141,7 @@ test('with less motion nothing waits for an animation', async ({ page }) => {
 test('every slider has a name', async ({ page }) => {
   for (const hash of ['', '#demo', '#lab']) {
     await page.goto(`/${hash}`)
-    await expect(page.getByRole('contentinfo')).toBeAttached({ timeout: 20_000 })
+    await wholePage(page)
     await page.evaluate(() => document.querySelectorAll('details').forEach((one) => { one.open = true }))
     // A label names the first control inside it, so a readout in <output> takes the name away from the slider.
     const unnamed = await page.evaluate(() => [...document.querySelectorAll<HTMLInputElement>('input[type="range"]')].filter((one) => !one.getAttribute('aria-label') && !one.labels?.length).map((one) => one.parentElement?.textContent))
@@ -181,7 +181,7 @@ test('one request is followed from the browser to the payout, and only its owner
 test('a phone does not zoom in on a field', async ({ page }) => {
   for (const hash of ['', '#demo', '#lab', '#fund']) {
     await page.goto(`/${hash}`)
-    await expect(page.getByRole('contentinfo')).toBeAttached({ timeout: 20_000 })
+    await wholePage(page)
     const small = await page.evaluate(() => [...document.querySelectorAll('input:not([type="range"], [type="radio"]), select, textarea')].filter((one) => parseFloat(getComputedStyle(one).fontSize) < 16).length)
     expect(small, hash).toBe(0)
   }

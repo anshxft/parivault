@@ -1,4 +1,4 @@
-import { expect, test } from './setup'
+import { expect, test, wholePage } from './setup'
 
 /** Each service that the proof page asks, taken away in turn, while the others answer from here. */
 test.use({ cutOff: false })
@@ -38,7 +38,7 @@ test('a check that failed can be asked again', async ({ page }) => {
 
 test('offline, the simulation in use goes on, and a page that cannot arrive says so', async ({ page, context }) => {
   await page.goto('/#challenge')
-  await expect(page.getByRole('contentinfo')).toBeAttached()
+  await wholePage(page)
   await context.setOffline(true)
   await page.getByRole('button', { name: /^Take out 40,000/ }).click()
   await expect(page.getByText('of the 40,000 you asked for')).toBeVisible()
@@ -47,7 +47,7 @@ test('offline, the simulation in use goes on, and a page that cannot arrive says
   await context.setOffline(false)
   await page.getByRole('button', { name: 'Try again' }).click()
   await expect(page).toHaveTitle('Parivault, the bank run lab')
-  await expect(page.getByRole('contentinfo')).toBeAttached()
+  await wholePage(page)
 })
 
 test('going quickly from page to page leaves only the last one', async ({ page }) => {

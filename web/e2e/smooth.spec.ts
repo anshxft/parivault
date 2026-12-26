@@ -1,4 +1,4 @@
-import { expect, openLanding, test } from './setup'
+import { expect, openLanding, test, wholePage } from './setup'
 
 test('the first screen shows the glass bars, and the vault waits below', async ({ page, hasTouch }) => {
   await openLanding(page)
@@ -11,7 +11,7 @@ test('every rendered file has an address that changes with its content', async (
   const asked: string[] = []
   page.on('request', (request) => asked.push(new URL(request.url()).pathname + new URL(request.url()).search))
   await openLanding(page)
-  await expect(page.getByRole('contentinfo')).toBeAttached()
+  await wholePage(page)
   await page.locator('canvas').first().scrollIntoViewIfNeeded()
   await expect.poll(() => asked.filter((path) => /^\/vault\/(wide|tall)\//.test(path)).length).toBeGreaterThan(1)
   const rendered = asked.filter((path) => path.startsWith('/vault/'))
@@ -52,7 +52,7 @@ test('a phone keeps its own scroll', async ({ page, hasTouch }) => {
 test('on a phone the story of the vault comes step by step', async ({ page, hasTouch }) => {
   test.skip(!hasTouch, 'only for touch screens')
   await openLanding(page)
-  await expect(page.getByRole('contentinfo')).toBeAttached()
+  await wholePage(page)
   const story = page.getByRole('region', { name: 'How encrypted requests change a run' })
   const go = (part: number) =>
     story.evaluate((element, share) => {
