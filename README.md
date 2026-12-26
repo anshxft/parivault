@@ -9,8 +9,8 @@
 
 **Private deposits. Fair settlement.**
 
-A fund on BNB Chain that keeps every deposit and withdrawal encrypted with Zama FHE.<br />
-When cash runs short, everyone in the round gets the same share of what they asked for.
+A fund on BNB testnet that keeps the amount of every deposit and withdrawal encrypted with Zama FHE.<br />
+When cash runs short, everyone in the round gets the same share of what they asked for, less the exit cost.
 
 [Website](https://parivault.vercel.app) &nbsp; [Bank run challenge](https://parivault.vercel.app/#challenge) &nbsp; [Demo](https://parivault.vercel.app/#demo) &nbsp; [Live proof](https://parivault.vercel.app/#proof) &nbsp; [Judge guide](docs/JUDGE_GUIDE.md)
 
@@ -28,7 +28,7 @@ When cash runs short, everyone in the round gets the same share of what they ask
 | | |
 |---|---|
 | **The problem** | In a public queue everyone sees who leaves. The first ones out get paid, so everybody runs. |
-| **The idea** | Requests are encrypted and collected in rounds. Nobody in a round can be faster than the others. |
+| **The idea** | Amounts are encrypted, and requests are collected in rounds. Nobody in a round can be faster than the others. |
 | **The result** | The contract works out one share for the whole round, on numbers it never decrypts. |
 | **See it** | [Play a bank run](https://parivault.vercel.app/#challenge) against three kinds of fund. No wallet needed. |
 | **Check it** | The [proof page](https://parivault.vercel.app/#proof) asks BNB testnet, Sourcify and Zama while you watch. |
