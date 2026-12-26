@@ -28,11 +28,12 @@ vault.lights()
 def pose(frame):
     yield parts["hinge"], "rotation_euler", 1, OPEN * (1 - kit.span(frame, *SHUT))
     turn = kit.span(frame, *SPIN)
-    yield parts["wheel"], "rotation_euler", 2, -turn * math.radians(504)
-    yield parts["dial"], "rotation_euler", 2, kit.span(frame, 104, 142) * math.radians(290)
+    yield parts["wheel"], "rotation_euler", 2, -turn * math.radians(270)
+    yield parts["dial"], "rotation_euler", 2, kit.span(frame, 104, 142) * math.radians(180)
     for i, bolt in enumerate(parts["bolts"]):
         late = (i % vault.BOLTS) * 0.35
-        yield bolt, "location", 2, 1.12 + vault.THROW * kit.span(frame, THROW[0] + late, THROW[1] + late)
+        yield bolt, "location", 2, vault.HOME + vault.THROW * kit.span(frame, THROW[0] + late, THROW[1] + late)
+        yield vault.lit(parts["bands"][i], kit.span(frame, THROW[1] - 6 + late, THROW[1] + 4 + late))
 
 
 kit.bake(1, LAST, pose)
@@ -41,10 +42,10 @@ cam = kit.camera(40 if shape == "wide" else 38, 5.6)
 for frame in range(1, LAST + 1):
     near = kit.span(frame, 1, 96)
     close = kit.span(frame, 88, LAST)
-    x = -2.6 + 1.5 * near + 0.1 * close
-    y = -(10.6 - 1.9 * near - 3.0 * close) * far
-    z = 0.55 - 0.25 * near + 0.35 * close
-    kit.shoot(cam, frame, (x, y, z), (0.35 - 0.25 * near, 0, 0.05), (0, -0.4, 0))
+    x = -2.6 + 1.7 * near + 0.75 * close
+    y = -(10.8 - 0.6 * near - 0.9 * close) * far
+    z = 0.55 + 0.1 * near - 0.45 * close
+    kit.shoot(cam, frame, (x, y, z), (0.35 - 0.3 * near, 0, 0.05 - 0.05 * near), (0, -0.4, 0))
 
 scene.frame_start, scene.frame_end, scene.frame_step = int(first), int(last), int(step)
 scene.render.image_settings.file_format = "WEBP" if percent == "100" else "PNG"

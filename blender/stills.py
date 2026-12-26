@@ -26,10 +26,9 @@ scene = kit.reset()
 kit.quality(scene, 900, 900, samples=128)
 scene.render.film_transparent = True
 scene.render.image_settings.color_mode = "RGBA"
-coin = clips.coin_mesh(kit.metals())
-coin.rotation_euler[2] = math.radians(0)
+coin = clips.coin_mesh(kit.materials())
 kit.softbox("Key", (-3, 3, 5), (0, 0, 0), (3, 3), 330)
-kit.softbox("Rim", (4, -2.5, 2.2), (0, 0, 0), (0.8, 5), 170, (0.8, 1, 0.92))
+kit.softbox("Rim", (4, -2.5, 2.2), (0, 0, 0), (0.8, 5), 170, (0.75, 0.85, 1))
 kit.softbox("Low", (-1, -4, 2.4), (0, 0, 0), (5, 0.6), 110)
 cam = kit.camera(85)
 kit.shoot(cam, 1, (0, -0.001, 5.1), (0, 0, 0.1))

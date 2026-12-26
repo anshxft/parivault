@@ -33,7 +33,7 @@ export function RoundHeader({ state, now, canWrite, onChange }: Props) {
         <FundHeading />
         <p className="mt-5 max-w-[38ch] text-lg leading-relaxed text-paper/90">{crowdLine(state)}</p>
       </VaultHeader>
-      <section data-dark aria-label="Round status" className="on-dark mx-2 rounded-b-[1.75rem] bg-ink text-paper sm:mx-3">
+      <section aria-label="Round status" className="on-dark daylight mx-2 rounded-b-[1.75rem] bg-ink text-paper sm:mx-3">
         <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
           <div className="grid gap-x-12 gap-y-7 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.2fr]">
             <div>

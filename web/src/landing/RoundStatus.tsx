@@ -16,7 +16,7 @@ export function RoundStatus() {
   }, [])
   return (
     <a href="#fund" className="inline-flex min-h-11 items-center gap-2.5 font-semibold underline-offset-4 hover:underline">
-      {IS_DEPLOYED && <span aria-hidden="true" className={cn('size-2.5 shrink-0 rounded-full', round === undefined ? 'bg-ink/20' : 'bg-emerald')} />}
+      {IS_DEPLOYED && <span aria-hidden="true" className={cn('size-2.5 shrink-0 rounded-full', round === undefined ? 'bg-ink/20' : 'bg-cobalt')} />}
       <span className="grid">
         <span className="col-start-1 row-start-1">{round === undefined ? 'Open BNB testnet fund' : openRound(round)}</span>
         {/* Holds the room for the longer line, so that the page does not move when the answer arrives. */}

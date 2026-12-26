@@ -9,7 +9,7 @@ export function Clip({ name, className }: { name: ClipName; className?: string }
   const video = useRef<HTMLVideoElement>(null)
   useClip(video)
   return (
-    <video ref={video} aria-hidden="true" tabIndex={-1} muted loop playsInline preload="none" poster={`/vault/${name}.webp`} className={cn('size-full bg-night object-cover', className)}>
+    <video ref={video} aria-hidden="true" tabIndex={-1} muted loop playsInline preload="none" poster={`/vault/${name}.webp`} className={cn('size-full bg-sky object-cover', className)}>
       <source src={`/vault/${name}.webm`} type="video/webm" />
       <source src={`/vault/${name}.mp4`} type="video/mp4" />
     </video>

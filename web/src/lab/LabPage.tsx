@@ -32,7 +32,7 @@ export default function LabPage() {
   const [setup, setSetup] = useState(PRESETS[1]!.setup)
   const { result, setup: shownSetup, busy, failed } = useSimulation(setup)
   return (
-    <div className="graph min-h-dvh">
+    <div className="min-h-dvh">
       <SiteNav />
       <PageTop title="Run on the fund as often as you like">
         <p className="mt-5 max-w-[56ch] text-lg leading-relaxed text-paper/90">
@@ -102,7 +102,7 @@ function Key({ view }: { view: View }) {
       <li className={item}><span aria-hidden="true" className={cn(dot, 'scale-60 bg-ink/20')} /> Stays</li>
       <li className={item}><span aria-hidden="true" className={cn(dot, 'border-2 border-ink')} /> Asked and has nothing yet</li>
       <li className={item}>
-        <span aria-hidden="true" className={cn(dot, 'border-2 border-emerald bg-[linear-gradient(to_top,var(--color-emerald)_50%,transparent_50%)]')} /> Has this much of their money
+        <span aria-hidden="true" className={cn(dot, 'border-2 border-cobalt bg-[linear-gradient(to_top,var(--color-cobalt)_50%,transparent_50%)]')} /> Has this much of their money
       </li>
       {view === 'seen' && <li className={item}><span aria-hidden="true" className={cn(dot, 'bg-ink')} /> Moved, and that is all you learn</li>}
     </ul>
@@ -151,7 +151,7 @@ function Findings({ result, setup }: { result: Result; setup: Settings }) {
       <div className="mt-16 grid gap-x-16 gap-y-10 md:grid-cols-2">
         <div>
           <h3 className="text-xl font-semibold">What this leaves out</h3>
-          <ul className="mt-4 grid max-w-[56ch] list-disc gap-3 pl-5 leading-relaxed marker:text-emerald">
+          <ul className="mt-4 grid max-w-[56ch] list-disc gap-3 pl-5 leading-relaxed marker:text-cobalt">
             <li>The people do the same in all three funds. Whether fear spreads less when nobody can watch is a hope, not something this shows.</li>
             <li>Shares are equal within a round. If locked money never comes back, people who ask in a later round find less, here as anywhere.</li>
             <li>In a short round, up to about 6.1% of the gross payout is set aside for later credits.</li>

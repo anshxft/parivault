@@ -1,15 +1,16 @@
+import { Written } from '../motion/Written'
 import { Disc } from './Hero'
 
 const STATEMENT =
   'Visible withdrawals can fuel a run. Encryption hides the amounts. Settling requests together removes the advantage of being first in a round.'
 const MOVES = [
-  { text: '+400', color: 'bg-sage rounded-full' },
-  { text: '−1,200', color: 'bg-silver' },
-  { text: '+85', color: 'bg-steel rounded-full' },
-  { text: '0', color: 'bg-sage' },
-  { text: '−250', color: 'bg-emerald text-paper rounded-full' },
-  { text: '+3,000', color: 'bg-silver' },
-  { text: '−60', color: 'bg-steel rounded-full' },
+  { text: '+400', color: 'bg-sky rounded-full' },
+  { text: '−1,200', color: 'bg-white' },
+  { text: '+85', color: 'bg-dusk rounded-full' },
+  { text: '0', color: 'bg-sky' },
+  { text: '−250', color: 'bg-cobalt text-paper rounded-full' },
+  { text: '+3,000', color: 'bg-white' },
+  { text: '−60', color: 'bg-dusk rounded-full' },
   { text: '0', color: 'bg-ink text-paper' },
 ]
 const RADIUS = 37 // percent of the ring's width
@@ -38,7 +39,7 @@ export function SameMove() {
                     style={{ left: `${50 + RADIUS * Math.sin(angle)}%`, top: `${50 - RADIUS * Math.cos(angle)}%`, rotate: `${(i * 47) % 30 - 15}deg` }}
                   >
                     <div data-move className="relative size-full transform-3d motion-reduce:rotate-y-180">
-                      <span className={`absolute inset-0 grid place-items-center text-[clamp(0.8rem,1.3vw,1.15rem)] font-semibold backface-hidden ${color}`}>{text}</span>
+                      <span className={`absolute inset-0 grid place-items-center text-[clamp(0.8rem,1.3vw,1.15rem)] font-mono backface-hidden ${color}`}>{text}</span>
                       <img src="/vault/coin.webp" alt="" className="absolute inset-0 size-full rotate-y-180 backface-hidden" />
                     </div>
                   </div>
@@ -53,7 +54,7 @@ export function SameMove() {
           </div>
           <div>
             <h2 id="same-move" className="title max-w-[14ch]">
-              On chain, every move looks the same
+              <Written>On chain, every move looks the same</Written>
             </h2>
             <p className="mt-5 max-w-[42ch] text-lg leading-relaxed">
               A deposit, a withdrawal and a move of zero can't be told apart. Outsiders see that a wallet took part. They

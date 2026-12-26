@@ -120,7 +120,7 @@ function Shares({ shares, same }: { shares: Share[]; same: boolean | undefined }
               </span>
             </p>
             <div aria-hidden="true" className="mt-1.5 h-3 rounded-r-sm bg-ink/10">
-              {percent !== undefined && <div className="h-full rounded-r-sm bg-emerald" style={{ width: `${Math.min(100, percent)}%` }} />}
+              {percent !== undefined && <div className="h-full rounded-r-sm bg-cobalt" style={{ width: `${Math.min(100, percent)}%` }} />}
             </div>
           </li>
         ))}

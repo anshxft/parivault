@@ -1,3 +1,4 @@
+import { Written } from '../motion/Written'
 import { PlusIcon } from '@phosphor-icons/react/dist/csr/Plus'
 import { REPO } from '../addresses'
 
@@ -51,7 +52,7 @@ export function Questions() {
     <section id="questions" aria-labelledby="questions-title" className="scroll-mt-20">
       <div className="mx-auto grid max-w-[90rem] gap-x-16 gap-y-10 px-5 py-24 sm:px-8 md:py-32 lg:grid-cols-2">
         <h2 id="questions-title" className="title max-w-[14ch] lg:sticky lg:top-28 lg:self-start">
-          Questions before you join
+          <Written>Questions before you join</Written>
         </h2>
         <div className="border-t border-ink/20">
           {QUESTIONS.map(({ ask, answer, link }, i) => (

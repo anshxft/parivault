@@ -28,7 +28,7 @@ export function PositionTrace({ result, step }: { result: Result; step: StorySte
           Investor {index + 1} of {result.deposits.length}
           <input type="range" min={1} max={result.deposits.length} value={index + 1}
             onChange={(event) => setIndex(Number(event.target.value) - 1)}
-            className="h-11 w-full cursor-pointer accent-emerald" />
+            className="h-11 w-full cursor-pointer accent-cobalt" />
         </label>
       </div>
       <p className="mt-2">
@@ -45,11 +45,11 @@ export function PositionTrace({ result, step }: { result: Result; step: StorySte
             <div key={system}>
               <h3 className="font-semibold">{label}</h3>
               <div aria-hidden="true" className="my-3 h-3 overflow-hidden rounded-sm bg-ink/20">
-                <span className="block h-full origin-left bg-emerald transition-transform duration-500 motion-reduce:transition-none"
+                <span className="block h-full origin-left bg-cobalt transition-transform duration-500 motion-reduce:transition-none"
                   style={{ transform: `scaleX(${paid + left ? paid / (paid + left) : 0})` }} />
               </div>
               <dl className="flex flex-wrap justify-between gap-x-6 gap-y-2">
-                <div><dt>Paid to date</dt><dd className="text-xl font-semibold text-emerald">{amount(paid)}</dd></div>
+                <div><dt>Paid to date</dt><dd className="text-xl font-semibold text-cobalt">{amount(paid)}</dd></div>
                 <div><dt>Still held</dt><dd className="text-xl font-semibold">{amount(left)}</dd></div>
               </dl>
             </div>

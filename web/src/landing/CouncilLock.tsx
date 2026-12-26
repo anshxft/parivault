@@ -1,3 +1,4 @@
+import { Written } from '../motion/Written'
 import { useState } from 'react'
 import { KeyIcon } from '@phosphor-icons/react/dist/csr/Key'
 import { cn } from '../lib/utils'
@@ -41,7 +42,7 @@ export function CouncilLock() {
     <section id="council" aria-labelledby="council-title" className="scroll-mt-20 px-3 sm:px-5">
       <div className="on-dark rounded-[1.75rem] bg-night text-paper">
         <div className="mx-auto max-w-[84rem] px-5 py-14 sm:px-10 md:py-20">
-          <h2 id="council-title" className="title max-w-[18ch]">One member can't lock your money</h2>
+          <h2 id="council-title" className="title max-w-[18ch]"><Written>One member can't lock your money</Written></h2>
           <p className="mt-5 max-w-[62ch] text-lg leading-relaxed">
             Three people form the council. All it can do with the fund's money is lock cash for a fixed time, and that takes two of
             them and two rounds of notice. Try it.
@@ -57,7 +58,7 @@ export function CouncilLock() {
                   onClick={() => setVote(press(vote, member))}
                   className={cn(
                     'press flex min-h-24 items-center gap-4 rounded-2xl px-5 py-4 text-left transition-[background-color,color,transform] duration-200 ease-(--ease-out)',
-                    signed ? 'bg-sage text-ink' : 'bg-pine text-paper',
+                    signed ? 'bg-sky text-ink' : 'bg-deep text-paper',
                     announced ? 'cursor-default' : 'cursor-pointer',
                   )}
                 >
@@ -81,9 +82,9 @@ export function CouncilLock() {
           <ol className="mt-8 grid gap-x-6 gap-y-8 md:grid-cols-3">
             {ROUNDS.map(({ name, title, text }, i) => (
               <li key={name}>
-                <span aria-hidden="true" className="block h-1.5 overflow-hidden rounded-full bg-pine">
+                <span aria-hidden="true" className="block h-1.5 overflow-hidden rounded-full bg-deep">
                   <span
-                    className={cn('block h-full origin-left rounded-full bg-sage transition-transform duration-500 ease-(--ease-out) motion-reduce:transition-none', announced ? 'scale-x-100' : 'scale-x-0')}
+                    className={cn('block h-full origin-left rounded-full bg-sky transition-transform duration-500 ease-(--ease-out) motion-reduce:transition-none', announced ? 'scale-x-100' : 'scale-x-0')}
                     style={{ transitionDelay: announced ? `${i * 350}ms` : '0ms' }}
                   />
                 </span>

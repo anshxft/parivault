@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import { gsap, STAGE, useScrollScene, type Build } from '../motion/scroll'
+import { Written } from '../motion/Written'
 import { Clip, type ClipName } from '../ui/Clip'
 
 const RADIUS = 1150
@@ -35,7 +36,7 @@ export function RoundSteps() {
     <section ref={root} id="how" aria-labelledby="how-title" className="relative stage:h-[420svh]">
       <div className="overflow-x-clip px-5 pt-28 pb-24 sm:px-8 stage:sticky stage:top-0 stage:h-svh stage:overflow-clip stage:pt-[max(6rem,13svh)] stage:pb-0">
         <h2 id="how-title" className="title text-center">
-          How a round works
+          <Written>How a round works</Written>
         </h2>
         <p className="mx-auto mt-4 max-w-[46ch] text-center text-lg text-ink/85">
           On testnet a round takes minutes. A fund with real assets would run one over days.
@@ -49,7 +50,7 @@ export function RoundSteps() {
                 className="stage:absolute stage:left-1/2 stage:w-[23rem] stage:rotate-(--turn) stage:-ml-[11.5rem]"
                 style={{ '--turn': `${i * STEP}deg`, transformOrigin: `50% ${RADIUS}px` } as React.CSSProperties}
               >
-                <article className="flex h-full flex-col overflow-hidden rounded-[1.75rem] bg-white shadow-[0_24px_60px_-30px_rgb(17_22_20/0.4)]">
+                <article className="flex h-full flex-col overflow-hidden rounded-[1.75rem] bg-white shadow-[0_24px_60px_-30px_rgb(16_37_47/0.35)]">
                   <div className="h-52 overflow-hidden">
                     <Clip name={clip} />
                   </div>

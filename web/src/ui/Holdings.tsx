@@ -51,7 +51,7 @@ export function Holdings({ holder, walletHandle, closesIn, onChange }: Props) {
       </h2>
       <PrivateAmounts rows={rows} unlockLabel="Show my amounts" />
       {(holder.movedThisRound || holder.payoutReady) && (
-        <div className="mt-6 rounded-2xl bg-sage p-5">
+        <div className="mt-6 rounded-2xl bg-sky p-5">
           <p className="font-semibold">{holder.payoutReady ? 'Your round has closed' : 'Your move is in this round'}</p>
           <p className="mt-1 max-w-[46ch] text-ink/85">
             {holder.payoutReady

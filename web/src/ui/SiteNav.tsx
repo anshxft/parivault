@@ -58,7 +58,7 @@ export function SiteNav({ action }: { action?: ReactNode }) {
           <span className="max-[390px]:sr-only">Parivault</span>
           <Mark className="order-first w-6" />
         </a>
-        <ul className="hidden items-center gap-4 text-[0.95rem] font-medium whitespace-nowrap md:flex lg:gap-6">
+        <ul className="hidden items-center gap-4 font-mono text-[0.88rem] whitespace-nowrap md:flex lg:gap-6">
           {LINKS.map(({ href, label }) => (
             <li key={href}>
               <a href={href} aria-current={current === href ? 'page' : undefined} className="nav-link flex min-h-11 items-center">
@@ -69,7 +69,7 @@ export function SiteNav({ action }: { action?: ReactNode }) {
         </ul>
         <div className="flex items-center gap-1">
           {action ?? (
-            <PillLink href="#fund" look={onDark ? 'light' : 'dark'} className="text-[0.95rem] max-lg:[&_.pill-arrow]:hidden">
+            <PillLink href="#fund" look={onDark ? 'light' : 'dark'} className="text-[0.95rem] max-lg:pr-5 max-lg:[&_.pill-arrow]:hidden">
               Open the fund
             </PillLink>
           )}

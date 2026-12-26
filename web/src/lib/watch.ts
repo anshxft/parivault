@@ -22,6 +22,25 @@ export function useOnScreen(target: RefObject<HTMLElement | null>): boolean {
   return visible
 }
 
+/** False until the target has come into view once, a little above the bottom of the window. */
+export function useSeen(target: RefObject<HTMLElement | null>): boolean {
+  const [seen, setSeen] = useState(false)
+  useEffect(() => {
+    if (!target.current) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry!.isIntersecting) return
+        setSeen(true)
+        observer.disconnect()
+      },
+      { rootMargin: '0px 0px -12% 0px' },
+    )
+    observer.observe(target.current)
+    return () => observer.disconnect()
+  }, [target])
+  return seen
+}
+
 /** False until the browser has drawn the page once with this component in it. */
 export function useAfterPaint(): boolean {
   const [painted, setPainted] = useState(false)

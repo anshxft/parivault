@@ -6,8 +6,8 @@ export const ROWS = 3
 export const CENTER = { row: 1, column: 11 }
 
 const NONE = 'transparent'
-const COLORS = ['sage', 'emerald', 'silver', 'steel', 'ink', 'pine'].map((name) => `var(--color-${name})`)
-const DARK = new Set(['emerald', 'ink', 'pine'].map((name) => `var(--color-${name})`))
+const COLORS = ['sky', 'cobalt', 'haze', 'dusk', 'ink', 'deep'].map((name) => `var(--color-${name})`)
+const DARK = new Set(['cobalt', 'ink', 'deep'].map((name) => `var(--color-${name})`))
 const SHAPES: Shape[] = ['plain', 'disc', 'quarter', 'bite', 'wedge', 'diamond', 'dome', 'rings', 'bands', 'mark']
 /** Close-ups of the vault between the flat shapes, by row and column. */
 const PHOTOS: Record<string, string> = {
@@ -36,7 +36,7 @@ export function mosaic(): TileLook[][] {
       const color = pick(free)
       const shape = pick(SHAPES)
       const photo = PHOTOS[`${r}-${c}`]
-      if (photo) row.push({ shape: 'plain', back: 'var(--color-night)', front: NONE, photo: `/vault/${photo}-tile.webp` })
+      if (photo) row.push({ shape: 'plain', back: 'var(--color-sky)', front: NONE, photo: `/vault/${photo}-tile.webp` })
       else if (shape === 'plain') row.push({ shape, back: color, front: color })
       else if (shape === 'mark' || shape === 'bite') row.push({ shape, back: color, front: DARK.has(color) ? 'var(--color-page)' : 'var(--color-ink)' })
       else row.push({ shape, back: NONE, front: color })

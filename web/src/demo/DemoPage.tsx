@@ -31,7 +31,7 @@ export default function DemoPage() {
   const you = people.find((person) => person.isYou)
 
   return (
-    <div className="graph min-h-dvh">
+    <div className="min-h-dvh">
       <SiteNav />
       <VaultHeader label="Simulation without a wallet" bolts={moved} locked={closed}>
         <h1 className="max-w-[12ch] text-[clamp(2.4rem,6vw,5rem)] leading-[0.98]">{shortage > 0 ? 'The fund is short of cash today' : 'The fund has enough cash today'}</h1>
@@ -40,7 +40,7 @@ export default function DemoPage() {
           wallet that moves throws one bolt on the door, whichever way its money goes.
         </p>
       </VaultHeader>
-      <section data-dark aria-label="Set the scene" className="on-dark mx-2 rounded-b-[1.75rem] bg-ink text-paper sm:mx-3">
+      <section aria-label="Set the scene" className="on-dark daylight mx-2 rounded-b-[1.75rem] bg-ink text-paper sm:mx-3">
         <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8">
           <Controls setup={setup} onChange={change} />
           <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">

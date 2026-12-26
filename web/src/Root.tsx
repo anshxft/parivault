@@ -41,7 +41,7 @@ export function Root() {
 
 function Opening() {
   return (
-    <div className="on-dark flex min-h-dvh items-center justify-center gap-3 bg-night text-paper">
+    <div className="on-dark daylight flex min-h-dvh items-center justify-center gap-3 bg-night text-paper">
       <Mark className="w-9" />
       <p role="status" className="text-lg font-semibold">
         Opening Parivault…

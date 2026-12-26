@@ -53,9 +53,9 @@ export function ExitCost() {
                 {tick}%
               </text>
             ))}
-            <polyline points={curve} fill="none" strokeWidth={2.5} strokeLinejoin="round" className="stroke-emerald" />
+            <polyline points={curve} fill="none" strokeWidth={2.5} strokeLinejoin="round" className="stroke-cobalt" />
             <line x1={x(percent)} x2={x(percent)} y1={TOP} y2={y(0)} className="stroke-ink/45" strokeDasharray="3 4" />
-            <circle cx={x(percent)} cy={y(cost)} r={7} strokeWidth={2.5} className="fill-emerald stroke-page" />
+            <circle cx={x(percent)} cy={y(cost)} r={7} strokeWidth={2.5} className="fill-cobalt stroke-page" />
           </svg>
           <label className="mt-2 block font-semibold">
             <span className="flex items-baseline justify-between gap-3">
@@ -67,7 +67,7 @@ export function ExitCost() {
               max={100}
               value={percent}
               onChange={(event) => setPercent(Number(event.target.value))}
-              className="mt-1 h-11 w-full cursor-pointer accent-emerald"
+              className="mt-1 h-11 w-full cursor-pointer accent-cobalt"
             />
           </label>
         </div>

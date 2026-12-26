@@ -48,7 +48,7 @@ export function Costs() {
                         <span className="font-semibold">{millions(after)}{changed && <span className="font-normal text-ink/80">, was {millions(before)}</span>}</span>
                       </p>
                       <div aria-hidden="true" className="relative mt-1.5 h-3 rounded-r-sm bg-ink/10">
-                        <span className="absolute inset-y-0 left-0 rounded-r-sm bg-emerald" style={{ width: `${(after / data.limits[key]) * 100}%` }} />
+                        <span className="absolute inset-y-0 left-0 rounded-r-sm bg-cobalt" style={{ width: `${(after / data.limits[key]) * 100}%` }} />
                         {changed && <span className="absolute -inset-y-1 w-0.5 bg-ink" style={{ left: `${(before / data.limits[key]) * 100}%` }} />}
                       </div>
                     </li>

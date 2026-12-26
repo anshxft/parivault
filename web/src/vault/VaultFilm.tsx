@@ -55,7 +55,7 @@ export function VaultFilm({ track }: { track: RefObject<HTMLElement | null> }) {
 
   const cut = portrait ? 'tall' : 'wide'
   return (
-    <div aria-hidden="true" className="absolute inset-0 overflow-hidden bg-night">
+    <div aria-hidden="true" className="absolute inset-0 overflow-hidden bg-sky">
       <img src={`/vault/${cut}/${still ? '0097' : '0001'}.webp`} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
       <canvas ref={canvas} className={cn('absolute inset-0 size-full object-cover motion-reduce:hidden', !ready && 'opacity-0')} />
       <div className="chapter-shade absolute inset-0" />

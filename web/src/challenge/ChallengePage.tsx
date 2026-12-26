@@ -48,12 +48,12 @@ export default function ChallengePage() {
   const moved = game?.result.rounds[0]!.moved.reduce((sum, one) => sum + one, 0) ?? 0
 
   return (
-    <div className="graph min-h-dvh">
+    <div className="min-h-dvh">
       <SiteNav />
       <VaultHeader label="The bank run challenge" bolts={Math.min(moved, 12)} locked={scene === 'closed'}>
         {scene === 'rumour' || !game ? (
           <>
-            <h1 ref={outcome} tabIndex={-1} className="max-w-[13ch] text-[clamp(2.4rem,6vw,5rem)] leading-[0.98]">Your fund is in trouble. What do you do?</h1>
+            <h1 ref={outcome} tabIndex={-1} className="max-w-[13ch] text-[clamp(2.4rem,5.4vw,4.5rem)] leading-[1.05]">Your fund is in trouble. What do you do?</h1>
             <p className="mt-5 max-w-[42ch] text-lg leading-relaxed text-paper/90">
               You have 100,000 USDC in a fund with 40 other people. Only about a third of the money is cash today. The rest is
               locked, and people are starting to leave.
@@ -76,7 +76,7 @@ export default function ChallengePage() {
           </>
         ) : (
           <>
-            <h1 ref={outcome} tabIndex={-1} className="max-w-[13ch] text-[clamp(2.4rem,6vw,5rem)] leading-[0.98] outline-none">
+            <h1 ref={outcome} tabIndex={-1} className="max-w-[13ch] text-[clamp(2.4rem,5.4vw,4.5rem)] leading-[1.05] outline-none">
               {scene === 'closed' ? headline(game) : 'The locked money is back'}
             </h1>
             <p className="mt-5 max-w-[46ch] text-lg leading-relaxed text-paper/90">
@@ -125,8 +125,8 @@ function Outcome({ game, round }: { game: Game; round: 0 | 1 }) {
               <p className="mt-4 text-ink/80">Paid so far, in USDC</p>
               <p className="display text-[clamp(2.4rem,4.4vw,3.8rem)] leading-none">{usdc(hand)}</p>
               <div aria-hidden="true" key={round} className="mt-4 flex h-3 gap-0.5 overflow-hidden rounded-xs">
-                <span className="bar-in origin-left bg-emerald" style={{ width: `${(hand / YOURS) * 100}%` }} />
-                <span className="bar-in origin-left bg-sage" style={{ width: `${(inside / YOURS) * 100}%` }} />
+                <span className="bar-in origin-left bg-cobalt" style={{ width: `${(hand / YOURS) * 100}%` }} />
+                <span className="bar-in origin-left bg-sky" style={{ width: `${(inside / YOURS) * 100}%` }} />
               </div>
               <p className="mt-3"><span className="font-semibold">{usdc(inside)}</span> still in the fund</p>
               <p className="mt-5 flex items-center gap-3">

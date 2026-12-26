@@ -2,9 +2,9 @@ import type { ButtonHTMLAttributes } from 'react'
 import { cn } from '../lib/utils'
 
 const LOOKS = {
-  primary: 'bg-ink text-paper hover:bg-pine',
+  primary: 'bg-cobalt text-paper hover:bg-deep',
   quiet: 'border border-ink/35 hover:border-ink',
-  light: 'bg-paper text-ink hover:bg-white',
+  light: 'bg-paper text-ink hover:bg-white in-[.daylight]:bg-cobalt in-[.daylight]:hover:bg-white',
 } as const
 
 type Props = ButtonHTMLAttributes<HTMLButtonElement> & { look?: keyof typeof LOOKS }

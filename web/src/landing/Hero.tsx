@@ -4,6 +4,8 @@ import { cn } from '../lib/utils'
 import { CENTER, COLUMNS, mosaic } from '../mosaic/pattern'
 import { Tile } from '../mosaic/Tile'
 import { useReducedMotion } from '../lib/watch'
+import { Written } from '../motion/Written'
+import { Clip } from '../ui/Clip'
 import { PillLink } from '../ui/PillLink'
 import { RoundStatus } from './RoundStatus'
 
@@ -27,35 +29,49 @@ const CORNERS = [
 
 export function Hero() {
   return (
-    <section aria-labelledby="hero-title" className="relative overflow-x-clip pt-28 pb-16 md:pt-30">
-      <div className="mx-auto grid max-w-[90rem] items-center gap-x-10 gap-y-6 px-5 sm:px-8 lg:grid-cols-[1.55fr_1fr]">
-        <h1 id="hero-title" className="text-[clamp(2rem,10.2vw,5rem)] leading-[1.01] lg:text-[clamp(3rem,6.2vw,5.65rem)]">
-          <span className="sr-only">Parivault encrypts your withdrawal, your deposit or your balance</span>
-          <span aria-hidden="true">
-            Parivault encrypts
-            <br />
-            your <span className="text-emerald"><Secret /></span>
-          </span>
-        </h1>
-        <div className="md:pb-2">
-          <p className="max-w-[48ch] text-lg leading-snug font-medium text-pretty lg:text-xl">
+    <section aria-labelledby="hero-title" className="relative overflow-x-clip pt-24 pb-16 md:pt-26">
+      <div className="mx-auto grid max-w-[90rem] items-center gap-x-10 gap-y-10 px-5 sm:px-8 lg:grid-cols-[1.12fr_1fr]">
+        <div>
+          <h1 id="hero-title" className="text-[clamp(2.1rem,10.4vw,4.75rem)] leading-[1.06] lg:text-[clamp(3rem,5.2vw,4.9rem)]">
+            <span className="sr-only">Parivault encrypts your withdrawal, your deposit or your balance</span>
+            <span aria-hidden="true">
+              <Written>Parivault encrypts</Written>
+              <br />
+              your <span className="text-cobalt"><Secret /></span>
+            </span>
+          </h1>
+          <p className="mt-6 max-w-[46ch] text-lg leading-snug text-pretty lg:text-xl">
             Zama FHE keeps requests encrypted. If the fund runs short, each withdrawal gets the same percentage in that round.
           </p>
-          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1">
+          <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2">
             <PillLink href="#challenge">Take the bank run challenge</PillLink>
             <RoundStatus />
           </div>
-          <ul className="mt-2 flex flex-wrap gap-x-5 text-[0.95rem] font-medium">
+          <ul className="mt-3 flex flex-wrap gap-x-5 text-[0.95rem] font-medium">
             {MORE.map(({ href, label }) => (
               <li key={href}>
-                <a href={href} className="inline-flex min-h-11 items-center underline decoration-ink/35 underline-offset-4 hover:text-emerald hover:decoration-current">{label}</a>
+                <a href={href} className="inline-flex min-h-11 items-center underline decoration-ink/35 underline-offset-4 hover:text-cobalt hover:decoration-current">{label}</a>
               </li>
             ))}
           </ul>
         </div>
+        <Pictures />
       </div>
       <Mosaic />
     </section>
+  )
+}
+
+/** The vault, with the sealed case and the coins that go into it laid over its corners. */
+function Pictures() {
+  return (
+    <div aria-hidden="true" className="relative mx-auto aspect-[1.12] w-full max-w-[38rem] lg:mr-0 lg:w-[min(100%,66svh)] lg:max-w-none">
+      <div className="place-in absolute inset-y-0 right-0 aspect-square overflow-hidden rounded-[1.75rem]">
+        <Clip name="dial" />
+      </div>
+      <img src="/vault/glass.webp" alt="" className="place-in absolute bottom-[-6%] left-0 aspect-square w-[37%] rounded-[1.25rem] object-cover [animation-delay:220ms]" />
+      <img src="/vault/coins.webp" alt="" className="place-in absolute top-[8%] left-[1%] aspect-square w-[23%] rounded-[1.25rem] object-cover [animation-delay:380ms] max-sm:hidden" />
+    </div>
   )
 }
 
@@ -91,7 +107,7 @@ function Mosaic() {
   const box = useRef<HTMLDivElement>(null)
   useTurningTiles(box)
   return (
-    <div ref={box} aria-hidden="true" className="mosaic relative mt-24 border-y border-ink/20 md:mt-[clamp(3.5rem,9svh,7rem)]">
+    <div ref={box} aria-hidden="true" className="mosaic relative mt-24 border-y border-ink/20 md:mt-[clamp(4.5rem,12svh,8rem)]">
       <div data-window className="relative h-[calc(var(--tile)*3)] overflow-x-clip [clip-path:inset(0_calc((100%-var(--tile)*var(--shown))/2))]">
         {TILES.map((row, r) => (
           <div key={r} data-row className="absolute left-1/2 flex" style={{ top: `calc(var(--tile) * ${r})`, marginLeft: `calc(var(--tile) * ${-COLUMNS / 2})` }}>
@@ -113,7 +129,7 @@ function Mosaic() {
         <Edge side="left" />
         <Edge side="right" />
         {CORNERS.map(({ label, place }) => (
-          <span key={label} data-corner className={cn('absolute text-sm font-medium', place)}>
+          <span key={label} data-corner className={cn('absolute font-mono text-sm', place)}>
             {label}
           </span>
         ))}
@@ -131,7 +147,7 @@ function Edge({ side }: { side: 'left' | 'right' }) {
   )
 }
 
-/** The logo as a steel coin, rendered in Blender. */
+/** The logo as a coin, rendered in Blender. */
 export function Disc(props: { [data: `data-${string}`]: boolean }) {
   return <img {...props} src="/vault/coin.webp" alt="" className="size-full" />
 }

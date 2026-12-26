@@ -51,7 +51,7 @@ export function MoveForm({ over, onMoved }: { over: boolean; onMoved: () => Prom
         Make a move
       </h2>
       <form onSubmit={submit} noValidate className="mt-5 max-w-md">
-        {over && <p className="mb-5 rounded-2xl bg-sage p-4 font-medium">The time of this round is up. Close it above, then make your move in the next one.</p>}
+        {over && <p className="mb-5 rounded-2xl bg-sky p-4 font-medium">The time of this round is up. Close it above, then make your move in the next one.</p>}
         <fieldset disabled={action.busy || over} className={cn(over && 'opacity-60')}>
           <Choice name="direction" legend="Direction" options={DIRECTIONS} value={direction} onChange={setDirection} />
           <label htmlFor="amount" className="mt-5 block font-semibold">

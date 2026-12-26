@@ -15,7 +15,7 @@ def reset():
     world = bpy.data.worlds.new("World")
     scene.world = world
     world.use_nodes = True
-    world.node_tree.nodes["Background"].inputs[0].default_value = (0.02, 0.028, 0.026, 1)
+    world.node_tree.nodes["Background"].inputs[0].default_value = (0.26, 0.33, 0.48, 1)
     return scene
 
 
@@ -47,6 +47,7 @@ def quality(scene, width, height, samples=96, fps=24):
     scene.render.fps = fps
     scene.view_settings.view_transform = "AgX"
     scene.view_settings.look = "AgX - Medium High Contrast"
+    scene.view_settings.exposure = 0.15
 
 
 # Materials -----------------------------------------------------------------
@@ -135,7 +136,7 @@ def stone(name, color, roughness=0.75):
     return material
 
 
-def frosted(name, color=(0.8, 0.95, 0.88), roughness=0.38):
+def frosted(name, color=(0.72, 0.83, 1.0), roughness=0.3):
     material, _, _ = _principled(name, Base_Color=(*color, 1), Roughness=roughness, IOR=1.3, Transmission_Weight=1.0)
     return material
 
@@ -153,15 +154,36 @@ def glow(name, color, strength):
     return material
 
 
-def metals():
+def lamp(name, off, on, strength):
+    """Dull until the object's own colour is turned up: `thing.color[0]` runs from 0 (off) to 1 (lit)."""
+    material, tree, shader = _principled(name, Base_Color=(*off, 1), Roughness=0.35)
+    info = tree.nodes.new("ShaderNodeObjectInfo")
+    split = tree.nodes.new("ShaderNodeSeparateColor")
+    gain = tree.nodes.new("ShaderNodeMath")
+    gain.operation = "MULTIPLY"
+    gain.inputs[1].default_value = strength
+    tree.links.new(info.outputs["Color"], split.inputs[0])
+    tree.links.new(split.outputs[0], gain.inputs[0])
+    tree.links.new(gain.outputs[0], shader.inputs["Emission Strength"])
+    shader.inputs["Emission Color"].default_value = (*on, 1)
+    return material
+
+
+BLUE = (0.012, 0.1, 0.92)
+
+
+def materials():
     return {
-        "steel": metal("Steel", (0.62, 0.65, 0.64), 0.24),
-        "turned": metal("Turned steel", (0.6, 0.63, 0.62), 0.26, "radial", 0.07),
-        "plate": metal("Plate", (0.5, 0.53, 0.52), 0.3, "linear", 0.07),
-        "polished": metal("Polished", (0.8, 0.83, 0.82), 0.09, grain=0.02),
-        "graphite": metal("Graphite", (0.06, 0.07, 0.068), 0.36),
-        "graphite_turned": metal("Graphite turned", (0.085, 0.098, 0.094), 0.33, "radial", 0.07),
-        "emerald": enamel("Emerald", (0.004, 0.085, 0.05)),
+        "ceramic": enamel("Ceramic", (0.8, 0.81, 0.83), 0.34),
+        "aluminium": metal("Aluminium", (0.78, 0.81, 0.86), 0.27, grain=0.03),
+        "turned": metal("Turned", (0.74, 0.78, 0.84), 0.24, "radial", 0.05),
+        "polished": metal("Polished", (0.88, 0.9, 0.94), 0.07, grain=0.015),
+        "navy": metal("Navy", (0.018, 0.038, 0.085), 0.31, grain=0.03),
+        "anodised": metal("Anodised", (0.008, 0.018, 0.04), 0.4, grain=0.04),
+        "glass": enamel("Glass", (0.004, 0.016, 0.055), 0.05),
+        "blue": enamel("Blue", (0.012, 0.075, 0.72), 0.22),
+        "lamp": lamp("Lamp", (0.3, 0.34, 0.4), BLUE, 3.2),
+        "light": glow("Light", (0.05, 0.22, 1.0), 4),
     }
 
 
@@ -186,17 +208,23 @@ def _finish(name, mesh, material, parent=None, bevel=0.0):
     return thing
 
 
+def soft(angle, power):
+    """How far a rounded square reaches at this angle, next to a circle: power 2 is the circle, 4 a soft square."""
+    return (abs(math.cos(angle)) ** power + abs(math.sin(angle)) ** power) ** (-1 / power)
+
+
 def turned(name, profile, material, parent=None, bevel=0.0, steps=160):
-    """A part cut on a lathe: `profile` is a list of (radius, height) around Z."""
+    """A part cut on a lathe: `profile` is a list of (radius, height) around Z. A third number makes that ring a soft square."""
     steps = max(12, round(steps * DETAIL))
     shape = bmesh.new()
     rings = []
-    for radius, height in profile:
+    for radius, height, *square in profile:
         if radius < 1e-6:
             rings.append([shape.verts.new((0, 0, height))])
         else:
+            power = square[0] if square else 2
             turns = [2 * math.pi * i / steps for i in range(steps)]
-            rings.append([shape.verts.new((radius * math.cos(a), radius * math.sin(a), height)) for a in turns])
+            rings.append([shape.verts.new((radius * soft(a, power) * math.cos(a), radius * soft(a, power) * math.sin(a), height)) for a in turns])
     for low, high in zip(rings, rings[1:]):
         for i in range(steps):
             j = (i + 1) % steps
@@ -209,6 +237,16 @@ def turned(name, profile, material, parent=None, bevel=0.0, steps=160):
     shape.to_mesh(mesh)
     shape.free()
     return _finish(name, mesh, material, parent, bevel)
+
+
+def pill(name, radius, length, material, parent=None, at=(0, 0, 0), steps=48):
+    """A rod along Z with round ends, starting at the origin."""
+    ends = 10 if DETAIL == 1 else 5
+    line = [(radius * math.sin(i * math.pi / 2 / ends), radius * (1 - math.cos(i * math.pi / 2 / ends))) for i in range(ends + 1)]
+    line += [(r, length - z) for r, z in reversed(line)]
+    thing = turned(name, line, material, parent, steps=steps)
+    thing.location = at
+    return thing
 
 
 def box(name, size, material, at=(0, 0, 0), parent=None, bevel=0.0):

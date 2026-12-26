@@ -23,7 +23,7 @@ export default function LandingPage() {
   return (
     <>
       <SiteNav />
-      <main tabIndex={-1} className="graph">
+      <main tabIndex={-1}>
         <Opening />
         <VaultStory />
         <LinePosition />

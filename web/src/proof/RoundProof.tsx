@@ -23,7 +23,7 @@ export function RoundProof({ round, minCrowd }: { round: PastRound; minCrowd: nu
         <div role="status" className={cn('mt-8 flex min-h-14 items-center gap-4', data && !data.solvent && 'text-alert')}>
           {data ? (
             <>
-              <span className={cn('grid size-12 shrink-0 place-items-center rounded-full text-paper', data.solvent ? 'bg-emerald' : 'bg-alert')}>
+              <span className={cn('grid size-12 shrink-0 place-items-center rounded-full text-paper', data.solvent ? 'bg-cobalt' : 'bg-alert')}>
                 {data.solvent ? <CheckIcon aria-hidden="true" weight="bold" className="size-6" /> : <WarningIcon aria-hidden="true" weight="bold" className="size-6" />}
               </span>
               <span className="text-2xl leading-tight font-semibold tracking-tight">

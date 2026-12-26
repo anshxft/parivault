@@ -8,7 +8,7 @@ const SIZES: { value: Sizes; label: string }[] = [
   { value: 'mixed', label: 'Mixed' },
   { value: 'whale', label: 'One giant' },
 ]
-const FIELD = 'mt-1.5 min-h-12 w-full rounded-2xl border border-paper/35 bg-pine px-4 text-lg font-semibold text-paper'
+const FIELD = 'mt-1.5 min-h-12 w-full rounded-2xl border border-paper/35 bg-deep px-4 text-lg font-semibold text-paper'
 type Props = { setup: Settings; onChange: (setup: Settings) => void }
 
 /** Ten ready stories, and every number behind them for those who want to change one. */

@@ -1,18 +1,22 @@
 @import 'tailwindcss';
 
 @theme {
-  --font-sans: 'Archivo Variable', system-ui, sans-serif;
-  --color-page: #f1f3f2;
-  --color-ink: #111614;
-  --color-paper: #f4f6f5; /* text on dark */
-  --color-night: #0b1f19;
-  --color-pine: #17382d;
-  --color-emerald: #0f6b4f; /* the one accent */
-  --color-sage: #c9d8d1;
-  --color-silver: #dbe0dd;
-  --color-steel: #a9b0ae;
-  --color-mist: #e3e8e5;
-  --color-alert: #a2331f; /* errors only */
+  --font-sans: 'Host Grotesk Variable', system-ui, sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, monospace; /* numbers from the chain, addresses, and the names of things in a picture */
+  --font-weight-medium: 450;
+  --font-weight-semibold: 550;
+  --font-weight-bold: 650;
+  --color-page: #f3f0ed;
+  --color-ink: #10252f;
+  --color-paper: #f8f6f4; /* text on dark */
+  --color-night: #0f2430;
+  --color-deep: #1c3a4a;
+  --color-cobalt: #1247dc; /* the one accent */
+  --color-sky: #bccfff;
+  --color-haze: #dde4f4;
+  --color-dusk: #94abdf;
+  --color-write: #ff5a8a; /* only while a line or a letter is being written */
+  --color-alert: #a8281c; /* errors only */
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -31,9 +35,8 @@
   h1,
   h2,
   .display {
-    font-stretch: 106%;
-    font-weight: 560;
-    letter-spacing: -0.035em;
+    font-weight: 400;
+    letter-spacing: -0.03em;
     text-wrap: balance;
   }
   :focus-visible {
@@ -52,11 +55,11 @@
     touch-action: manipulation;
   }
   ::selection {
-    background: var(--color-emerald);
+    background: var(--color-cobalt);
     color: var(--color-paper);
   }
   :focus-visible {
-    outline: 3px solid var(--color-emerald);
+    outline: 3px solid var(--color-cobalt);
     outline-offset: 3px;
   }
   .on-dark :focus-visible {
@@ -66,16 +69,27 @@
 
 @layer components {
   .title {
-    font-size: clamp(2.1rem, 4.4vw, 4rem);
-    line-height: 1.02;
+    font-size: clamp(2.1rem, 4.2vw, 3.75rem);
+    line-height: 1.08;
   }
-  /* Graph paper behind the light sections. */
-  .graph {
-    background-image:
-      linear-gradient(rgb(17 22 20 / 0.05) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(17 22 20 / 0.05) 1px, transparent 1px);
-    background-size: 3.25rem 3.25rem;
-    background-position: center top;
+  /*
+   * A dark section turned to day. Its parts keep the classes they have on dark (text-paper, bg-night), and the colours
+   * behind those names change places here: words become ink, the ground becomes sky.
+   */
+  .daylight {
+    --color-night: #bccfff;
+    --color-paper: #10252f;
+    --color-ink: #f8f6f4;
+    --color-deep: #dfe8ff;
+    --color-white: #1c3a4a;
+    color: var(--color-paper);
+  }
+  /* The page colour runs into sky and back, so one section leads to the next without an edge. */
+  .to-sky {
+    background: linear-gradient(transparent 35%, var(--color-sky));
+  }
+  .from-sky {
+    background: linear-gradient(var(--color-sky), transparent min(60rem, 60%));
   }
 
   .site-bar {
@@ -213,27 +227,85 @@
   .bar-in {
     animation: grow 600ms cubic-bezier(0.2, 0.9, 0.25, 1) both;
   }
-  /* Keeps the words readable over the vault without boxing them in. */
+  /* Keeps the words readable over the vault without boxing them in. The vault stands in daylight, so the shade is sky. */
   .header-shade {
-    background: linear-gradient(90deg, rgb(6 17 13 / 0.78), rgb(6 17 13 / 0.45) 38%, transparent 68%);
+    background: linear-gradient(90deg, rgb(188 207 255 / 0.92), rgb(188 207 255 / 0.7) 34%, transparent 58%);
   }
   .chapter-shade {
     background:
-      radial-gradient(60% 55% at 0% 100%, rgb(6 17 13 / 0.85), transparent),
-      radial-gradient(60% 55% at 100% 100%, rgb(6 17 13 / 0.55), transparent),
-      linear-gradient(rgb(6 17 13 / 0.6), rgb(6 17 13 / 0.12) 45%, rgb(6 17 13 / 0.45));
+      radial-gradient(46% 42% at 0% 0%, rgb(214 225 255 / 0.9), transparent),
+      radial-gradient(50% 50% at 0% 100%, rgb(214 225 255 / 0.95), transparent),
+      radial-gradient(46% 46% at 100% 100%, rgb(214 225 255 / 0.96) 30%, transparent);
   }
   .footer-shade {
-    background: linear-gradient(rgb(6 17 13 / 0.82), rgb(6 17 13 / 0.5) 45%, rgb(6 17 13 / 0.75));
+    background: linear-gradient(rgb(15 36 48 / 0.86), rgb(15 36 48 / 0.62) 45%, rgb(15 36 48 / 0.8));
   }
   @media (max-width: 767px) {
     /* Here the words are at the top and the door below them. */
     .header-shade {
-      background: linear-gradient(180deg, rgb(6 17 13 / 0.8), rgb(6 17 13 / 0.55) 38%, transparent 58%);
+      background: linear-gradient(180deg, rgb(188 207 255 / 0.95), rgb(188 207 255 / 0.8) 38%, transparent 56%);
     }
+  }
+
+  /* Letters arrive in pink, cool to blue and dry as ink. */
+  .letter {
+    animation: write 900ms linear backwards;
+    animation-delay: calc(var(--i) * 26ms);
+  }
+  /* A picture that grows into its place when the page opens. */
+  .place-in {
+    animation: place-in 900ms var(--ease-out) backwards;
+  }
+  /* A frame whose four sides are drawn once it is in view. */
+  .drawn {
+    --line: rgb(16 37 47 / 0.22);
+    border: 1px solid transparent;
+    background-origin: border-box;
+    background-repeat: no-repeat;
+    background-image: linear-gradient(var(--line), var(--line)), linear-gradient(var(--line), var(--line)), linear-gradient(var(--line), var(--line)), linear-gradient(var(--line), var(--line));
+    background-position: 0 0, 100% 0, 100% 100%, 0 100%;
+    background-size: 100% 1px, 1px 100%, 100% 1px, 1px 100%;
+  }
+  .drawn[data-seen='false'] {
+    background-size: 0 1px, 1px 0, 0 1px, 1px 0;
+  }
+  .drawn[data-seen='true'] {
+    animation: draw 1200ms var(--ease-in-out) backwards;
+    animation-delay: var(--wait, 0ms);
+  }
+  .roll {
+    transition: transform 1400ms var(--ease-in-out);
+    transition-delay: var(--wait, 0ms);
   }
 }
 
+@keyframes write {
+  0% {
+    color: transparent;
+  }
+  12% {
+    color: var(--color-write);
+  }
+  45% {
+    color: var(--color-cobalt);
+  }
+}
+@keyframes place-in {
+  from {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+}
+@keyframes draw {
+  from {
+    --line: var(--color-write);
+    background-size: 0 1px, 1px 0, 0 1px, 1px 0;
+  }
+  70% {
+    --line: var(--color-write);
+    background-size: 100% 1px, 1px 100%, 100% 1px, 1px 100%;
+  }
+}
 @keyframes grow {
   from {
     transform: scaleX(0);
@@ -247,6 +319,9 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .bar-in,
+  .letter,
+  .place-in,
+  .drawn[data-seen],
   .tile {
     animation: none;
   }
@@ -259,6 +334,7 @@
   .pill-arrow svg,
   .tile-art,
   .swap-word,
+  .roll,
   .answer::details-content {
     transition-duration: 0s;
     transition-delay: 0s;

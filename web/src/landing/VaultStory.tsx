@@ -13,12 +13,12 @@ const SECRETS = [
   'What they put in',
 ]
 
-/** One dark chapter in the light page: a vault anyone can look into, then locked, then opened to everyone alike. */
+/** The chapter behind the scroll: a vault anyone can look into, then locked, then opened to everyone alike. */
 export function VaultStory() {
   const track = useRef<HTMLElement>(null)
   useScrollScene(track, MOVING, tellStory)
   return (
-    <section ref={track} data-dark aria-label="How encrypted requests change a run" className="on-dark relative text-paper motion-safe:h-[600svh]">
+    <section ref={track} aria-label="How encrypted requests change a run" className="on-dark daylight relative text-paper motion-safe:h-[600svh]">
       <div data-frame className="overflow-clip bg-night motion-safe:sticky motion-safe:top-0 motion-safe:h-svh">
         <div className="absolute inset-x-0 top-0 h-svh">
           <VaultFilm track={track} />
@@ -42,7 +42,7 @@ export function VaultStory() {
           {SECRETS.map((secret) => (
             <li key={secret} data-pill className="relative overflow-hidden rounded-full bg-paper px-4 py-2 font-medium text-ink sm:px-5 sm:text-lg">
               {secret}
-              <span data-cover aria-hidden="true" className="absolute inset-0 origin-left bg-pine motion-safe:scale-x-0 motion-reduce:hidden" />
+              <span data-cover aria-hidden="true" className="absolute inset-0 origin-left bg-cobalt motion-safe:scale-x-0 motion-reduce:hidden" />
             </li>
           ))}
         </ul>
@@ -64,7 +64,7 @@ export function VaultStory() {
 }
 
 function Beat({ name, first, second, foot }: { name: string; first: string; second: string; foot: ReactNode }) {
-  const half = 'display block text-[clamp(1.9rem,4.4vw,4rem)] leading-[1.02]'
+  const half = 'display block text-[clamp(1.9rem,4.2vw,3.75rem)] leading-[1.08]'
   return (
     <div data-beat={name} className="relative mx-auto flex min-h-[70svh] max-w-[90rem] flex-col justify-between gap-8 px-6 pt-28 pb-8 sm:px-14 motion-safe:absolute motion-safe:inset-0 md:pt-32 md:pb-12">
       <h2 className="contents">

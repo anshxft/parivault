@@ -27,7 +27,7 @@ const TOP: Record<Role, string> = {
 export default function PrivacyPage() {
   return (
     <QueryClientProvider client={queries}>
-      <div className="graph min-h-dvh">
+      <div className="min-h-dvh">
         <SiteNav />
         <Eyes />
         <main tabIndex={-1} className="mx-auto max-w-7xl px-5 py-16 sm:px-8 md:py-24">
@@ -95,7 +95,7 @@ function Line({ fact, role, open, onTry }: { fact: Fact; role: Role; open: boole
         {!mayRead && <Button aria-expanded={open} look="light" className="min-h-11" onClick={onTry} aria-label={`${open ? "Close" : "Try to read it"}: ${fact.what}`}>{open ? 'Close' : 'Try to read it'}</Button>}
       </div>
       {!mayRead && open && (
-        <div role="status" className="rounded-2xl bg-pine p-4 md:col-span-3">
+        <div role="status" className="rounded-2xl bg-deep p-4 md:col-span-3">
           <p className="flex items-center gap-2 font-semibold"><LockSimpleIcon aria-hidden="true" weight="bold" /> Refused</p>
           <p className="mt-1 max-w-[70ch] text-paper/90">{fact.why} {note}</p>
           <p className="mt-2 text-[0.95rem] break-words text-paper/80">Checked by the contract test {fact.test}</p>
@@ -170,7 +170,7 @@ function Limits() {
   return (
     <section aria-labelledby="leaks" className="mt-24">
       <h2 id="leaks" className="title max-w-[16ch]">What still shows</h2>
-      <ul className="mt-6 grid max-w-[64ch] list-disc gap-3 pl-5 text-lg leading-relaxed marker:text-emerald">
+      <ul className="mt-6 grid max-w-[64ch] list-disc gap-3 pl-5 text-lg leading-relaxed marker:text-cobalt">
         <li>Your address and the time of each move. If your wallet has your name on it, people know that you did something.</li>
         <li>Whoever withdraws even a little learns the share that was paid, and so whether that round was short.</li>
         <li>In a quiet round, someone with a very large position can work out a single deposit made beside theirs.</li>

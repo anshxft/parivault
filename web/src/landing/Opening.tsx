@@ -11,7 +11,7 @@ export function Opening() {
   useScrollScene(root, STAGE, pinnedMoves)
   useScrollScene(root, FLOW, passingMoves)
   return (
-    <div ref={root}>
+    <div ref={root} className="to-sky">
       <Hero />
       <SameMove />
     </div>

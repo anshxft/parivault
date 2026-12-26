@@ -17,7 +17,7 @@ export function Choice<T extends string>({ name, legend, options, value, onChang
   return (
     <fieldset>
       <legend className={showLegend ? 'mb-2 font-semibold' : 'sr-only'}>{legend}</legend>
-      <div className={cn('relative grid rounded-full p-1', dark ? 'bg-pine' : 'bg-ink/10')} style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }}>
+      <div className={cn('relative grid rounded-full p-1', dark ? 'bg-deep' : 'bg-ink/10')} style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }}>
         <span
           aria-hidden="true"
           className={cn('absolute inset-y-1 left-1 rounded-full transition-transform duration-250 ease-(--ease-out) motion-reduce:transition-none', dark ? 'bg-paper' : 'bg-ink')}

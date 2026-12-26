@@ -1,28 +1,30 @@
-import { BackSide, BoxGeometry, Color, CubeUVReflectionMapping, DataTexture, LinearFilter, Mesh, MeshBasicMaterial, MeshStandardMaterial, PMREMGenerator, RGBFormat, Scene, UnsignedInt5999Type, type Mapping, type Texture, type WebGLRenderer, type WebGLRenderTarget } from 'three'
+import { BackSide, BoxGeometry, Color, DoubleSide, CubeUVReflectionMapping, DataTexture, LinearFilter, Mesh, MeshBasicMaterial, MeshStandardMaterial, PMREMGenerator, RGBFormat, Scene, UnsignedInt5999Type, type Mapping, type Texture, type WebGLRenderer, type WebGLRenderTarget } from 'three'
 
-type Metal = { color: string; roughness: number; grain?: 'ring' | 'cast' }
+type Look = { color: string; roughness: number; metal?: 0; grain?: 'ring' | 'cast' }
 
-/** The metals of /blender/kit.py, close enough in real time. Keys are the material names inside door.glb. */
-const METALS: Record<string, Metal> = {
-  Steel: { color: '#ced3d1', roughness: 0.3, grain: 'cast' },
-  'Turned steel': { color: '#cbd1ce', roughness: 0.3, grain: 'ring' },
-  Plate: { color: '#bbc1be', roughness: 0.34, grain: 'cast' },
-  Polished: { color: '#e6eae8', roughness: 0.12 },
-  Graphite: { color: '#454b48', roughness: 0.4, grain: 'cast' },
-  'Graphite turned': { color: '#525a57', roughness: 0.36, grain: 'ring' },
+/** The materials of /blender/kit.py, close enough in real time. Keys are the material names inside door.glb. */
+const LOOKS: Record<string, Look> = {
+  Aluminium: { color: '#d5dbe6', roughness: 0.3, grain: 'cast' },
+  Turned: { color: '#ced6e3', roughness: 0.27, grain: 'ring' },
+  Polished: { color: '#eef1f7', roughness: 0.12 },
+  Navy: { color: '#36507c', roughness: 0.34, grain: 'cast' },
+  Anodised: { color: '#14203a', roughness: 0.42, grain: 'cast' },
+  Glass: { color: '#0c2350', roughness: 0.07, metal: 0 },
+  Blue: { color: '#1f4fd8', roughness: 0.24, metal: 0 },
 }
-export const EMERALD = '#12805e'
+/** Lines of light on the door, and the band of a pin that has gone home. */
+export const LIT = '#b4c8ff'
 
 const NOISE = `
 float hash1(float n) { return fract(sin(n) * 43758.5453); }
 float line(float x) { float i = floor(x); return mix(hash1(i), hash1(i + 1.0), smoothstep(0.0, 1.0, x - i)); }
 float mottled(vec3 p) { return line(p.x * 7.0 + line(p.y * 9.0) * 3.0) * line(p.z * 8.0 + line(p.x * 5.0) * 3.0); }`
 
-/** Fine marks of the lathe, or the mottling of cast steel, as small changes in roughness. */
-export function metal(name: string): MeshStandardMaterial {
-  const look = METALS[name]
-  if (!look) return new MeshStandardMaterial({ color: EMERALD, roughness: 0.3, metalness: 0 })
-  const material = new MeshStandardMaterial({ color: look.color, roughness: look.roughness, metalness: 1 })
+/** Fine marks of the lathe, or the grain of blasted metal, as small changes in roughness. */
+export function surface(name: string): MeshStandardMaterial | MeshBasicMaterial {
+  const look = LOOKS[name]
+  if (!look) return new MeshBasicMaterial({ color: LIT, toneMapped: false })
+  const material = new MeshStandardMaterial({ color: look.color, roughness: look.roughness, metalness: look.metal ?? 1, side: DoubleSide })
   const { grain } = look
   if (!grain) return material
   material.onBeforeCompile = (shader) => {
@@ -32,7 +34,7 @@ export function metal(name: string): MeshStandardMaterial {
     const marks = grain === 'ring' ? 'line(length(vPart.xy) * 90.0) * 0.6 + line(length(vPart.xy) * 260.0) * 0.4' : 'mottled(vPart) + 0.25'
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\nvarying vec3 vPart;\n${NOISE}`)
-      .replace('#include <roughnessmap_fragment>', `float roughnessFactor = clamp(roughness + (${marks} - 0.5) * 0.2, 0.06, 1.0);`)
+      .replace('#include <roughnessmap_fragment>', `float roughnessFactor = clamp(roughness + (${marks} - 0.5) * 0.1, 0.06, 1.0);`)
   }
   material.customProgramCacheKey = () => grain
   return material
@@ -40,19 +42,19 @@ export function metal(name: string): MeshStandardMaterial {
 
 /** Soft boxes around the door, as the reflections the metal shows. The same set-up as in the renders. */
 const BOXES: { at: [number, number, number]; size: [number, number]; light: number; tint: string }[] = [
-  { at: [-5, 6, 7], size: [5, 5], light: 9, tint: '#f2fffa' },
-  { at: [-9, 0.5, 2.5], size: [1.6, 9], light: 13, tint: '#bfffe6' },
-  { at: [9, 1.5, 5], size: [1.6, 9], light: 7, tint: '#fffaf0' },
-  { at: [0, 8, 3.5], size: [11, 1], light: 9, tint: '#ffffff' },
-  { at: [0, 1, 14], size: [9, 6], light: 0.55, tint: '#e6fff4' }, // what the flat faces show
-  { at: [2, -7, 6], size: [9, 1.5], light: 1.6, tint: '#d8ffee' },
+  { at: [-5, 6, 7], size: [4, 4], light: 11, tint: '#fff8f0' },
+  { at: [-9, 0.5, 2.5], size: [1.8, 9], light: 8, tint: '#cfdcff' },
+  { at: [9, 1.5, 5], size: [1.8, 9], light: 7, tint: '#fff6ee' },
+  { at: [0, 8, 3.5], size: [11, 1.2], light: 7, tint: '#ffffff' },
+  { at: [0, 1, 14], size: [9, 6], light: 1.4, tint: '#e6edff' }, // what the flat faces show
+  { at: [2, -7, 6], size: [9, 1.5], light: 1.8, tint: '#d8e3ff' },
 ]
 
 /** Works out what the metal reflects. Only bake.ts calls it: the site loads the finished result with `loadStudio`. */
 export function studio(gl: WebGLRenderer): WebGLRenderTarget {
   const scene = new Scene()
   const box = new BoxGeometry()
-  const room = new Mesh(box, new MeshBasicMaterial({ color: '#0d1512', side: BackSide }))
+  const room = new Mesh(box, new MeshBasicMaterial({ color: '#5f74a4', side: BackSide }))
   room.scale.setScalar(30)
   scene.add(room)
   for (const { at, size, light, tint } of BOXES) {

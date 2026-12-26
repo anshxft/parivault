@@ -61,7 +61,7 @@ function Row({ name, state, children }: { name: string; state?: State; children:
       <dt className="font-semibold">{name}</dt>
       <dd className="min-w-0">{children}</dd>
       {state && Icon && (
-        <dd className={cn('flex items-center gap-2 font-semibold md:justify-self-end', state === 'verified' && 'text-emerald', (state === 'failed' || state === 'stale') && 'text-alert')}>
+        <dd className={cn('flex items-center gap-2 font-semibold md:justify-self-end', state === 'verified' && 'text-cobalt', (state === 'failed' || state === 'stale') && 'text-alert')}>
           <Icon aria-hidden="true" weight="bold" className={cn('size-5', state === 'loading' && 'animate-spin motion-reduce:animate-none')} />
           <span role="status">{STATE_NAMES[state]}</span>
         </dd>

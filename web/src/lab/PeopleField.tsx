@@ -5,9 +5,9 @@ import type { Result, System } from '../sim/simulate'
 /** More dots than this turn to dust on a phone. Beyond it, one dot stands for several people. */
 const MOST_DOTS = 600
 const TURN_MS = 450
-const INK = '#111614'
-const EMERALD = '#0f6b4f'
-const PALE = 'rgb(17 22 20 / 0.16)'
+const INK = '#10252f'
+const COBALT = '#1247dc'
+const PALE = 'rgb(16 37 47 / 0.16)'
 
 /** `marked` people have asked to leave or, from outside an encrypted fund, have moved in some way. */
 type Dot = { marked: boolean; share: number }
@@ -102,10 +102,10 @@ function drawDot(context: CanvasRenderingContext2D, dot: Dot, share: number, x: 
   }
   context.save()
   context.clip()
-  context.fillStyle = EMERALD
+  context.fillStyle = COBALT
   context.fillRect(x - r, y + r - 2 * r * share, 2 * r, 2 * r * share)
   context.restore()
-  context.strokeStyle = share > 0 ? EMERALD : INK
+  context.strokeStyle = share > 0 ? COBALT : INK
   context.lineWidth = Math.max(1, r * 0.16)
   context.stroke()
 }

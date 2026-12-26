@@ -22,7 +22,7 @@ export function MoveControls({ move, setMove, amount, setAmount }: ReturnType<ty
           value={amount}
           disabled={move === 'blank'}
           onChange={(event) => setAmount(Number(event.target.value))}
-          className="mt-1 h-11 w-full cursor-pointer accent-emerald disabled:cursor-not-allowed"
+          className="mt-1 h-11 w-full cursor-pointer accent-cobalt disabled:cursor-not-allowed"
         />
       </label>
     </>
@@ -52,7 +52,7 @@ function Row({ name, value, sealed = false }: { name: string; value: string; sea
   return (
     <div className="grid grid-cols-[6rem_1fr] items-baseline gap-x-5">
       <dt className="text-paper/75">{name}</dt>
-      <dd className={cn('min-w-0 truncate font-semibold', sealed && 'font-mono text-[0.85rem] font-normal text-sage')}>{value}</dd>
+      <dd className={cn('min-w-0 truncate font-semibold', sealed && 'font-mono text-[0.85rem] font-normal text-sky')}>{value}</dd>
     </div>
   )
 }

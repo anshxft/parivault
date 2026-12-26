@@ -1,8 +1,8 @@
 import { use, useEffect, useMemo, useRef } from 'react'
 import { useFrame, useLoader, useThree } from '@react-three/fiber'
-import { Color, Euler, Matrix4, Quaternion, Vector3, type BufferGeometry, type Group, type InstancedMesh, type Material, type Mesh, MeshStandardMaterial, type PerspectiveCamera } from 'three'
+import { Color, Euler, Matrix4, Quaternion, Vector3, type BufferGeometry, type Group, type InstancedMesh, type Material, type Mesh, MeshBasicMaterial, type PerspectiveCamera } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
-import { EMERALD, loadStudio, metal } from './steel'
+import { LIT, loadStudio, surface } from './steel'
 import { VaultCanvas, type Detail, type SceneProps } from './VaultCanvas'
 
 /** `bolts` is how many wallets moved. `locked` spins the wheel, when the round can close or has closed. */
@@ -29,7 +29,7 @@ function useParts(): Record<PartName, Part[]> {
         const { geometry, material } = child as Mesh
         if (!geometry) return
         const { name: kind } = material as Material
-        if (!metals.has(kind)) metals.set(kind, Object.assign(metal(kind), { name: kind }))
+        if (!metals.has(kind)) metals.set(kind, Object.assign(surface(kind), { name: kind }))
         parts.push({ geometry, material: metals.get(kind)! })
       })
       return parts
@@ -41,10 +41,9 @@ function useParts(): Record<PartName, Part[]> {
 const Pieces = ({ parts }: { parts: Part[] }) => parts.map((part, i) => <mesh key={i} {...part} />)
 
 /** Where things sit on the door, from /blender/vault.py. */
-const HINGE: [number, number, number] = [2.95, 0, 0.25]
-const WHEEL_AT = 0.5
-const DIAL_AT = 0.96
-const SPIN = Math.PI * 2.4
+const HINGE: [number, number, number] = [2.95, 0, 0.1]
+const CORE_AT = 0.13
+const SPIN = Math.PI // half a turn, so that the equals sign ends level
 const FOLLOW = 1.8
 
 function Stage({ bolts, locked, still }: RoundView & Detail) {
@@ -58,15 +57,15 @@ function Stage({ bolts, locked, still }: RoundView & Detail) {
   useFrame((_, delta) => {
     if (!wheel.current || !dial.current) return
     const ease = still ? 1 : 1 - Math.exp(-FOLLOW * Math.min(delta, 0.05))
-    const turn = locked ? -SPIN : -bolts * 0.12
+    const turn = locked ? -SPIN : 0
     wheel.current.rotation.z += (turn - wheel.current.rotation.z) * ease
-    dial.current.rotation.z += (-turn * 0.6 - dial.current.rotation.z) * ease
+    dial.current.rotation.z += (-turn - dial.current.rotation.z) * ease
   })
 
   return (
     <>
       <primitive object={use(light)} attach="environment" dispose={null} />
-      <pointLight position={[-4, 4, 7]} intensity={70} color="#eafff6" />
+      <pointLight position={[-4, 4, 7]} intensity={90} color="#fff6ec" />
       <Wall />
       <Pieces parts={parts.Static} />
       <group position={HINGE}>
@@ -74,10 +73,10 @@ function Stage({ bolts, locked, still }: RoundView & Detail) {
       </group>
       <Pieces parts={parts.Door} />
       <Bolts parts={parts.Bolt} thrown={bolts} still={still} />
-      <group ref={wheel} position-z={WHEEL_AT}>
+      <group ref={wheel} position-z={CORE_AT}>
         <Pieces parts={parts.Wheel} />
       </group>
-      <group ref={dial} position-z={DIAL_AT}>
+      <group ref={dial} position-z={CORE_AT}>
         <Pieces parts={parts.Dial} />
       </group>
       <Rig still={still} />
@@ -85,7 +84,7 @@ function Stage({ bolts, locked, still }: RoundView & Detail) {
   )
 }
 
-/** Concrete around the door, darker where the frame would keep the light off it. */
+/** The pale wall around the door, with the soft shadow of the door on it. */
 function Wall() {
   return (
     <mesh position-z={-0.02}>
@@ -97,23 +96,19 @@ function Wall() {
 const WALL_VERTEX = `varying vec2 vAt; void main() { vAt = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`
 const WALL_FRAGMENT = `
 varying vec2 vAt;
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float noise(vec2 p) {
-  vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
-}
 void main() {
-  float mottle = noise(vAt * 0.9) * 0.5 + noise(vAt * 2.3) * 0.3 + noise(vAt * 7.0) * 0.2;
-  float light = exp(-0.018 * dot(vAt - vec2(-5.0, 3.5), vAt - vec2(-5.0, 3.5)));
-  float shade = smoothstep(2.5, 4.6, length(vAt - vec2(0.3, -0.35)));
-  vec3 color = mix(vec3(0.012, 0.03, 0.024), vec3(0.075, 0.115, 0.1), light) * (0.72 + 0.5 * mottle) * mix(0.18, 1.0, shade);
+  float light = exp(-0.02 * dot(vAt - vec2(-5.0, 3.5), vAt - vec2(-5.0, 3.5)));
+  vec2 away = abs(vAt - vec2(0.35, -0.4));
+  float edge = pow(pow(away.x, 4.2) + pow(away.y, 4.2), 1.0 / 4.2); // the same soft square as the door
+  float shade = smoothstep(2.0, 4.0, edge);
+  vec3 color = mix(vec3(0.39, 0.52, 0.88), vec3(0.66, 0.77, 1.0), light) * mix(0.42, 1.0, shade);
   gl_FragColor = vec4(color, 1.0);
   #include <colorspace_fragment>
 }`
 
 const COUNT = 24
 const THROW = 0.3
-const HOME = 1.12
+const HOME = 1.06
 const BOLT_SPEED = 5
 const STAGGER = 0.12 // seconds between two bolts
 
@@ -121,11 +116,11 @@ const at = new Vector3()
 const size = new Vector3(1, 1, 1)
 const pose = new Matrix4()
 
-const BAND_OFF = new Color('#3d4542')
-const BAND_ON = new Color(EMERALD)
+const BAND_OFF = new Color('#7f8aa0')
+const BAND_ON = new Color(LIT)
 const band = new Color()
-/** The band round each bolt is dull until the bolt is thrown. White here, so each one can take its own colour. */
-const BAND = new MeshStandardMaterial({ roughness: 0.3 })
+/** The band round each bolt is dull until the bolt is thrown, then it glows. White here, so each one can take its own colour. */
+const BAND = new MeshBasicMaterial({ toneMapped: false })
 
 /** Bolts are thrown from the upper left round, where the words leave the door in view. */
 const angleOf = (i: number) => (2 * Math.PI * (((i * 7 + 9) % COUNT) + 0.5)) / COUNT
@@ -138,7 +133,7 @@ const orientations = Array.from({ length: COUNT }, (_, i) => {
   }
 })
 
-const isBand = (material: Material) => material.name === 'Emerald'
+const isBand = (material: Material) => material.name === 'Lamp'
 
 function Bolts({ parts, thrown, still }: { parts: Part[]; thrown: number; still: boolean }) {
   const meshes = useRef<(InstancedMesh | null)[]>([])
@@ -165,7 +160,7 @@ function Bolts({ parts, thrown, still }: { parts: Part[]; thrown: number; still:
       out.current[i] = value
       const { outward, turn } = orientations[i]!
       at.copy(outward).multiplyScalar(HOME + THROW * value)
-      at.z = 0.36
+      at.z = 0.165
       pose.compose(at, turn, size)
       band.copy(BAND_OFF).lerp(BAND_ON, value)
       for (let k = 0; k < parts.length; k++) {

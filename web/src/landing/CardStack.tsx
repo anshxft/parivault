@@ -1,5 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { gsap, STAGE, useScrollScene, type Build } from '../motion/scroll'
+import { Written } from '../motion/Written'
+import { DotNumber } from '../ui/DotNumber'
 import { Clip, type ClipName } from '../ui/Clip'
 import { Hidden } from '../ui/Hidden'
 import { SightTable, type SightRow } from '../ui/SightTable'
@@ -20,9 +22,9 @@ export function CardStack() {
   useScrollScene(root, STAGE, sinkCards)
   const chain = useChainMove()
   return (
-    <section ref={root} aria-labelledby="sealed" className="mx-auto max-w-[84rem] px-3 pt-28 pb-24 sm:px-8 md:pt-40 md:pb-32">
+    <section ref={root} aria-labelledby="sealed" className="from-sky px-[max(0.75rem,calc(50%-40rem))] pt-28 pb-24 sm:px-[max(2rem,calc(50%-40rem))] md:pt-40 md:pb-32">
       <h2 id="sealed" className="title mx-auto max-w-[16ch] text-center">
-        Private to you, provable to everyone
+        <Written>Private to you, provable to everyone</Written>
       </h2>
       <ol className="mt-14 grid gap-5 stage:mt-16 stage:gap-10">
         <Card
@@ -51,7 +53,7 @@ export function CardStack() {
           <dl className="grid gap-y-3 text-lg">
             <Sum name="What the fund holds"><Hidden /></Sum>
             <Sum name="What the fund owes"><Hidden /></Sum>
-            <Sum name="Illustrative result"><span className="display text-5xl text-emerald">Yes</span></Sum>
+            <Sum name="Illustrative result"><span className="display text-5xl text-cobalt">Yes</span></Sum>
           </dl>
         </Card>
         <CrowdCard index={3} />
@@ -78,11 +80,11 @@ function CrowdCard({ index }: { index: number }) {
         <span className="flex items-baseline justify-between font-semibold">
           Wallets that withdraw <output className="text-2xl">{leavers}</output>
         </span>
-        <input type="range" min={1} max={AMOUNTS.length} value={leavers} onChange={(event) => setLeavers(Number(event.target.value))} className="mt-1 h-11 w-full cursor-pointer accent-emerald" />
+        <input type="range" min={1} max={AMOUNTS.length} value={leavers} onChange={(event) => setLeavers(Number(event.target.value))} className="mt-1 h-11 w-full cursor-pointer accent-cobalt" />
       </label>
       <p className="mt-4 text-lg">The total everyone sees</p>
-      <p className="display text-[clamp(2.75rem,5vw,4.5rem)] leading-none">
-        {shown.toLocaleString('en-US')} <span className="text-lg tracking-normal">USDC</span>
+      <p className="mt-3 flex items-end gap-4 text-cobalt">
+        <DotNumber value={shown} /> <span className="font-mono text-ink">USDC</span>
       </p>
     </Card>
   )
@@ -94,7 +96,7 @@ type CardProps = { index: number; clip: ClipName; title: string; text: string; u
 function Card({ index, clip, title, text, under, children }: CardProps) {
   return (
     <li data-card className="stage:sticky" style={{ top: `calc(5.75rem + ${index * 0.8}rem)` }}>
-      <article data-card-face className="grid overflow-hidden rounded-[1.75rem] bg-white shadow-[0_24px_60px_-30px_rgb(17_22_20/0.4)] lg:grid-cols-[1.08fr_1fr] stage:h-[min(34rem,calc(100svh-9.5rem))]">
+      <article data-card-face className="grid overflow-hidden rounded-[1.75rem] bg-white shadow-[0_24px_60px_-30px_rgb(16_37_47/0.35)] lg:grid-cols-[1.08fr_1fr] stage:h-[min(34rem,calc(100svh-9.5rem))]">
         <div className="flex min-w-0 flex-col gap-6 p-6 sm:p-9">
           <div>
             <h3 className="display max-w-[20ch] text-[clamp(1.6rem,2.5vw,2.25rem)] leading-[1.08]">{title}</h3>
@@ -102,7 +104,7 @@ function Card({ index, clip, title, text, under, children }: CardProps) {
           </div>
           <div className="mt-auto">{children}</div>
         </div>
-        <div className="flex min-h-0 min-w-0 flex-col bg-night">
+        <div className="flex min-h-0 min-w-0 flex-col bg-sky">
           <div className="aspect-[4/3] min-h-0 lg:aspect-auto lg:min-h-64 lg:flex-1 stage:min-h-0">
             <Clip name={clip} />
           </div>

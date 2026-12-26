@@ -27,7 +27,7 @@ export function Player({ result, player }: { result: Result; player: ReturnType<
           aria-label="Step of the story"
           aria-valuetext={tell(result, step)}
           onChange={(event) => goTo(Number(event.target.value))}
-          className="h-11 w-full cursor-pointer accent-emerald"
+          className="h-11 w-full cursor-pointer accent-cobalt"
         />
       </div>
       <div role="group" aria-label="Jump to a settlement" className="mt-4 flex flex-wrap gap-1">
@@ -53,8 +53,8 @@ function MoneyBar({ result, step }: { result: Result; step: StoryStep }) {
   const all = result.start.cash + result.start.locked
   const back = step.stage === 'unlocks' || (step.stage === 'asks' && result.rounds[step.round]!.unlocked) ? frame.locked : 0
   const parts = [
-    { name: 'Allocated to payouts', value: all - frame.cash - frame.locked, look: 'bg-emerald' },
-    { name: 'Cash', value: frame.cash + back, look: 'bg-sage' },
+    { name: 'Allocated to payouts', value: all - frame.cash - frame.locked, look: 'bg-cobalt' },
+    { name: 'Cash', value: frame.cash + back, look: 'bg-sky' },
     { name: 'Locked', value: frame.locked - back, look: 'bg-ink' },
   ]
   return (

@@ -1,27 +1,32 @@
-"""The vault door: built once, then used by the chapter, the card clips and the live 3D header."""
+"""The vault door: built once, then used by the chapter, the card clips and the live 3D header.
+
+A soft square of ceramic and aluminium with nothing to grab: 24 pins slide outward in a round channel, and a glass core turns.
+"""
 import math
 
-from kit import box, copy_of, empty, glow, metals, rod, softbox, stone, torus, turned
+from kit import BLUE, box, copy_of, empty, enamel, frosted, glow, materials, pill, softbox, turned
 
 BOLTS = 24
-THROW = 0.3  # how far a bolt slides
+THROW = 0.3  # how far a pin slides
+HOME = 1.06  # where a pin starts when it is drawn in
 HINGE = 2.95
+SQUARE = 4.2  # see kit.soft
 
 
 def build(room=True):
-    m = metals()
+    m = materials()
     frame = empty("Frame")
     frame.rotation_euler[0] = math.pi / 2  # parts are turned around Z; the vault faces -Y
-    hinge = empty("Hinge", frame, (HINGE, 0, 0.25))
-    door = empty("Door", hinge, (-HINGE, 0, -0.25))
+    hinge = empty("Hinge", frame, (HINGE, 0, 0.1))
+    door = empty("Door", hinge, (-HINGE, 0, -0.1))
     _frame(m, frame)
     _door(m, door)
-    bolts = _bolts(m, door)
-    wheel, dial = _wheel(m, door)
-    _hinge(m, frame, hinge, door)
+    bolts, bands = _bolts(m, door)
+    wheel, dial = _core(m, door)
+    _hinge(m, hinge, door)
     if room:
         _room(m)
-    return {"m": m, "frame": frame, "hinge": hinge, "door": door, "bolts": bolts, "wheel": wheel, "dial": dial}
+    return {"m": m, "frame": frame, "hinge": hinge, "door": door, "bolts": bolts, "bands": bands, "wheel": wheel, "dial": dial}
 
 
 def around(count, offset=0.0):
@@ -39,132 +44,129 @@ def ring_of(thing, count, radius, height, parent, offset=0.0, face_out=False):
     return out
 
 
+def rounded(profile, power=SQUARE):
+    return [(size, height, power) for size, height in profile]
+
+
 def _frame(m, frame):
-    turned("Collar", [(2.24, -1.1), (2.24, 0.02), (2.3, 0.16), (2.78, 0.16), (2.86, 0.08), (2.86, -0.2)], m["graphite_turned"], frame, 0.012)
-    turned("Collar lip", [(2.225, -0.02), (2.225, 0.2), (2.3, 0.2), (2.3, -0.02)], m["polished"], frame, 0.008)
-    receiver = box("Receiver", (0.3, 0.27, 0.24), m["steel"], parent=frame, bevel=0.03)
-    ring_of(receiver, BOLTS, 2.52, 0.27, frame, 0.5)
-    screw = _screw(m, "Collar screw", 0.05, frame)
-    ring_of(screw, BOLTS, 2.55, 0.16, frame)
-
-
-def _screw(m, name, radius, parent):
-    """A cap screw with a six-sided socket."""
-    socket = 0.55 * radius
-    head = turned(name, [(0, 0.012), (socket, 0.012), (socket, radius * 0.9), (radius * 0.85, radius * 0.9), (radius, radius * 0.7), (radius, 0)], m["polished"], parent, steps=30)
-    return head
+    turned("Reveal", rounded([(2.22, -1.15), (2.22, 0.0), (2.24, 0.05), (2.29, 0.08), (2.4, 0.08), (2.45, 0.05), (2.46, 0.0), (2.46, -0.06)]), m["aluminium"], frame, 0.0, 200)
+    turned("Reveal light", rounded([(2.215, -0.34), (2.205, -0.34), (2.205, -0.3), (2.215, -0.3)]), m["light"], frame, 0.0, 200)
 
 
 def _door(m, door):
-    body = [(0, -0.95), (1.72, -0.95), (1.72, -0.62), (1.86, -0.6), (1.86, -0.3), (2.0, -0.28), (2.0, 0.0), (2.19, 0.02), (2.19, 0.24), (2.13, 0.3), (1.86, 0.3), (1.82, 0.24), (1.14, 0.24), (1.1, 0.34), (0, 0.34)]
-    turned("Body", body, m["turned"], door, 0.014)
-    turned("Back plate", [(0, -1.0), (1.5, -1.0), (1.55, -0.96), (1.55, -0.94)], m["graphite_turned"], door, 0.01)
-    back = _screw(m, "Back screw", 0.07, door)
-    for one in ring_of(back, 16, 1.36, -1.0, door):
-        one.rotation_euler = (math.pi, 0, one.rotation_euler[2])
-    turned("Back ring", [(1.02, -1.0), (1.02, -1.02), (1.12, -1.02), (1.12, -1.0)], m["emerald"], door)
-    turned("Back boss", [(0, -1.12), (0.42, -1.12), (0.46, -1.08), (0.46, -1.0)], m["turned"], door, 0.01)
-    turned("Race", [(1.17, 0.242), (1.8, 0.242)], m["graphite_turned"], door)
-    turned("Emerald ring", [(1.0, 0.34), (1.0, 0.352), (1.07, 0.352), (1.07, 0.34)], m["emerald"], door)
-    turned("Hub", [(0.94, 0.34), (0.94, 0.42), (0.9, 0.46), (0.3, 0.5), (0, 0.5)], m["turned"], door, 0.01)
-    screw = _screw(m, "Rim screw", 0.055, door)
-    ring_of(screw, 48, 1.995, 0.3, door, 0.25)
-    tick = box("Tick", (0.05, 0.008, 0.004), m["graphite"], parent=door)
-    for i, one in enumerate(ring_of(tick, 100, 0.84, 0.466, door)):
-        if i % 10 == 0:
-            one.scale[0] = 1.9
+    face = rounded([(2.15, -0.06), (2.17, -0.02), (2.17, 0.14), (2.155, 0.2), (2.11, 0.245), (2.04, 0.265)])
+    face += [(1.75, 0.27, 2.3), (1.62, 0.27), (1.585, 0.262), (1.565, 0.24), (1.56, 0.2)]
+    turned("Face", face, m["navy"], door, 0.0, 200)
+    turned("Channel", [(1.57, 0.2), (1.56, 0.085), (1.0, 0.085), (0.98, 0.2)], m["anodised"], door, 0.0, 200)
+    turned("Layer light", rounded([(2.13, -0.16), (2.14, -0.15), (2.14, -0.07), (2.13, -0.06)]), m["blue"], door, 0.0, 200)
+    turned("Edge", rounded([(2.13, -0.16), (2.16, -0.18), (2.16, -0.44), (2.13, -0.47), (2.0, -0.48)]), m["aluminium"], door, 0.0, 200)
+    turned("Plug", rounded([(2.0, -0.48), (1.98, -0.5), (1.98, -0.86), (1.94, -0.92), (1.86, -0.95), (0, -0.95)]), m["navy"], door, 0.0, 200)
+    turned("Back light", rounded([(1.5, -0.95), (1.5, -0.958), (1.53, -0.958), (1.53, -0.95)]), m["light"], door, 0.0, 200)
+    turned("Back plate", rounded([(0, -1.0), (1.32, -1.0), (1.37, -0.985), (1.38, -0.95)]), m["aluminium"], door, 0.0, 200)
+    for y in (-0.24, 0.24):
+        box("Back mark", (1.1, 0.24, 0.02), m["navy"], (0, y, -1.004), door, 0.009)
 
 
 def _bolts(m, door):
-    guide = box("Guide", (0.2, 0.25, 0.2), m["steel"], parent=door, bevel=0.028)
-    ring_of(guide, BOLTS, 1.68, 0.33, door, 0.5)
-    inner = box("Inner guide", (0.13, 0.2, 0.17), m["graphite"], parent=door, bevel=0.02)
-    ring_of(inner, BOLTS, 1.24, 0.32, door, 0.5)
-    slots = []
-    bolt = turned("Bolt", [(0, 0), (0.05, 0), (0.062, 0.012), (0.062, 0.93), (0.045, 0.96), (0, 0.96)], m["polished"], steps=40)
-    collar = turned("Bolt collar", [(0.062, 0.2), (0.088, 0.2), (0.088, 0.29), (0.062, 0.29)], m["emerald"], bolt, steps=40)
+    pins, bands = [], []
+    pin = pill("Pin", 0.068, 0.52, m["polished"], steps=36)
+    band = turned("Band", [(0.0685, 0.1), (0.0715, 0.105), (0.0715, 0.225), (0.0685, 0.23)], m["lamp"], pin, steps=36)
     for i, angle in enumerate(around(BOLTS, 0.5)):
         slot = empty(f"Slot {i}", door)
         slot.rotation_euler = (0, math.pi / 2, angle)
         # Turning Z outward puts the door's own Z along local -X.
-        slot.location = (0, 0, 0.36)
-        one = bolt if i == 0 else copy_of(bolt, f"Bolt {i}")
+        slot.location = (0, 0, 0.165)
+        one = pin if i == 0 else copy_of(pin, f"Pin {i}")
         one.parent = slot
-        one.location = (0, 0, 1.12)
-        if i:
-            copy_of(collar, f"Bolt collar {i}", one)
-        slots.append(one)
-    return slots
+        one.location = (0, 0, HOME)
+        bands.append(band if i == 0 else copy_of(band, f"Band {i}", one))
+        pins.append(one)
+    return pins, bands
 
 
-def _wheel(m, door):
-    wheel = empty("Wheel", door, (0, 0, 0.5))
-    turned("Shaft", [(0.2, 0), (0.2, 0.2), (0.26, 0.24), (0.26, 0.42), (0.2, 0.46), (0, 0.46)], m["steel"], wheel, 0.012)
-    torus("Rim", 0.74, 0.056, m["polished"], wheel).location[2] = 0.33
-    for i, angle in enumerate(around(5, 0.25)):
-        spoke = turned(f"Spoke {i}", [(0.045, 0.2), (0.034, 0.5), (0.034, 0.86), (0.05, 0.9), (0.058, 1.0), (0.05, 1.1), (0.0, 1.13)], m["polished"], wheel, steps=32)
-        spoke.location = (0, 0, 0.33)
-        spoke.rotation_euler = (0, math.pi / 2, angle)
-    dial = empty("Dial", door, (0, 0, 0.96))
-    ridges = []
-    for i in range(120):
-        radius = 0.165 if i % 2 else 0.155
-        ridges.append(radius)
-    knob = turned("Knob", [(0.19, 0), (0.19, 0.03), (0.16, 0.04), (0.16, 0.13), (0.145, 0.15), (0, 0.15)], m["graphite_turned"], dial, 0.006)
-    grip = box("Grip", (0.012, 0.012, 0.085), m["graphite"], parent=dial)
-    ring_of(grip, 40, 0.16, 0.085, dial)
-    box("Pointer", (0.09, 0.014, 0.006), m["emerald"], (0.085, 0, 0.152), dial)
+def _core(m, door):
+    """The ring that turns to lock, and the glass inside it."""
+    wheel = empty("Wheel", door, (0, 0, 0.13))
+    turned("Ring", [(1.0, 0), (1.0, 0.24), (0.985, 0.285), (0.95, 0.305), (0.82, 0.29), (0.79, 0.275), (0.775, 0.24), (0.775, 0.1)], m["turned"], wheel, 0.0, 200)
+    mark = box("Mark", (0.1, 0.022, 0.012), m["light"], (0.885, 0, 0.3), wheel, 0.004)
+    notch = box("Notch", (0.055, 0.007, 0.004), m["anodised"], parent=wheel)
+    for one in ring_of(notch, 72, 0.9, 0.2985, wheel)[:1]:
+        one.location[2] = 0.27  # under the light mark
+    mark.rotation_euler[1] = 0.115
+    dial = empty("Dial", door, (0, 0, 0.13))
+    lens = [(0.775 * math.cos(a), 0.12 + 0.1 * math.sin(a)) for a in [math.pi / 2 * i / 16 for i in range(17)]]
+    turned("Lens", lens[:-1] + [(0, 0.22)], m["glass"], dial, 0.0, 120)
+    _arc("Arc", 0.6, 0.5, 5.28, 0.014, 0.12 + 0.1 * math.sqrt(1 - (0.6 / 0.775) ** 2) + 0.002, m["light"], dial)
+    for y in (-0.105, 0.105):
+        box("Equals", (0.46, 0.1, 0.02), m["light"], (0, y, 0.213), dial, 0.009)
     return wheel, dial
 
 
-def _hinge(m, frame, hinge, door):
-    post = turned("Post", [(0, -1.5), (0.17, -1.5), (0.17, 1.5), (0, 1.5)], m["polished"], hinge, 0.02, 64)
+def _arc(name, radius, start, sweep, width, height, material, parent):
+    """A thin line of light lying on the glass."""
+    import bpy
+
+    steps = max(8, round(sweep * 14))
+    points = []
+    for i in range(steps + 1):
+        angle = start + sweep * i / steps
+        for edge in (radius - width / 2, radius + width / 2):
+            points.append((edge * math.cos(angle), edge * math.sin(angle), height))
+    faces = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(steps)]
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(points, [], faces)
+    mesh.materials.append(material)
+    thing = bpy.data.objects.new(name, mesh)
+    bpy.context.scene.collection.objects.link(thing)
+    thing.parent = parent
+    return thing
+
+
+def _hinge(m, hinge, door):
+    post = pill("Post", 0.13, 2.5, m["aluminium"], hinge, (0, 1.25, 0), 64)
     post.rotation_euler[0] = math.pi / 2
-    for y in (-1.25, 1.25, 0.0):
-        knuckle = turned("Knuckle", [(0, -0.2), (0.25, -0.2), (0.27, -0.17), (0.27, 0.17), (0.25, 0.2), (0, 0.2)], m["graphite"], frame if y else hinge, 0.01, 64)
-        knuckle.rotation_euler[0] = math.pi / 2
-        knuckle.location = (HINGE, y, 0.25) if y else (0, 0, 0)
-    for y in (-0.62, 0.62):
-        turned_sleeve = turned("Sleeve", [(0, -0.24), (0.24, -0.24), (0.24, 0.24), (0, 0.24)], m["steel"], hinge, 0.02, 64)
-        turned_sleeve.rotation_euler[0] = math.pi / 2
-        turned_sleeve.location[1] = y
-        box("Arm", (1.15, 0.3, 0.16), m["steel"], (HINGE - 0.55, y, 0.36), door, 0.04)
+    for y in (-0.8, 0.8):
+        box("Arm", (0.98, 0.34, 0.1), m["aluminium"], (HINGE - 0.42, y, 0.1), door, 0.045)
 
 
 def _room(m):
-    wall = stone("Wall", (0.034, 0.041, 0.038))
-    face = turned("Wall face", [(2.8, 0.0), (14, 0.0)], wall)
+    wall = enamel("Wall", (0.42, 0.56, 0.9), 0.6)
+    face = turned("Wall face", rounded([(2.46, 0.0), (15, 0.0)]), wall, None, 0.0, 200)
     face.rotation_euler[0] = math.pi / 2
-    box("Floor", (30, 14, 0.2), stone("Floor", (0.03, 0.036, 0.034), 0.22), (0, -6.9, -3.35))
-    # Behind the door: a lit corridor of deposit boxes.
+    box("Floor", (34, 16, 0.2), enamel("Floor", (0.42, 0.55, 0.88), 0.14), (0, -7.9, -3.1))
+    # Behind the door: a bright tunnel with the fund on its shelves.
     depth = 9.0
-    inside = stone("Inside", (0.16, 0.18, 0.175), 0.5)
-    box("Inside floor", (6, depth + 0.3, 0.1), stone("Inside floor", (0.05, 0.06, 0.057), 0.12), (0, depth / 2 + 0.85, -2.02))
-    box("Inside roof", (6, depth, 0.1), inside, (0, depth / 2 + 1, 2.2))
-    box("Inside end", (6, 0.1, 5), m["graphite"], (0, depth + 1, 0))
-    strip = glow("Strip", (0.86, 1.0, 0.94), 9)
-    for x in (-0.95, 0.95):
-        box("Light strip", (0.09, depth - 0.6, 0.03), strip, (x, depth / 2 + 1, 2.13))
-    box("End light", (1.5, 0.02, 2.2), glow("End glow", (0.8, 1.0, 0.92), 2.2), (0, depth + 0.92, 0))
-    box("End door", (1.36, 0.02, 2.06), m["graphite"], (0, depth + 0.9, 0))
-    front = box("Box front", (0.06, 0.62, 0.36), m["plate"], bevel=0.018)
-    lock = turned("Box lock", [(0, 0.03), (0.045, 0.03), (0.055, 0.02), (0.055, 0)], m["polished"], steps=24)
+    inside = enamel("Inside", (0.74, 0.8, 0.92), 0.4)
+    tunnel = turned("Tunnel", rounded([(2.6, -1.0), (2.6, -1.0 - depth), (0, -1.0 - depth)]), inside, None, 0.0, 200)
+    tunnel.rotation_euler[0] = math.pi / 2
+    rib = turned("Rib", rounded([(2.6, 0), (2.5, 0), (2.5, 0.05), (2.6, 0.05)]), glow("Rib", (0.9, 0.95, 1.0), 5), None, 0.0, 200)
+    rib.rotation_euler[0] = math.pi / 2
+    for i in range(6):
+        one = rib if i == 0 else copy_of(rib, f"Rib {i}")
+        one.location[1] = 1.7 + i * 1.6
+    end = turned("End", rounded([(0, 0), (0.95, 0)]), glow("End", (0.55, 0.72, 1.0), 2.4))
+    end.rotation_euler[0], end.location[1] = math.pi / 2, depth + 0.95
+    bar = box("Block", (0.52, 0.5, 0.24), frosted("Block", (0.12, 0.3, 1.0), 0.16), bevel=0.07)
     first = True
     for side in (-1, 1):
-        for row in range(11):
+        for row in range(5):
+            box("Shelf", (0.72, depth - 1, 0.035), m["aluminium"], (side * 2.05, depth / 2 + 1, -1.52 + row * 0.62), None, 0.012)
             for column in range(12):
-                at = (side * 2.02, 1.5 + column * 0.68, -1.76 + row * 0.4)
-                one, key = (front, lock) if first else (copy_of(front, "Box front"), copy_of(lock, "Box lock"))
+                one = bar if first else copy_of(bar, "Block")
                 first = False
-                one.location = at
-                key.location = (at[0] - side * 0.03, at[1] + 0.2, at[2])
-                key.rotation_euler = (0, -side * math.pi / 2, 0)
-        box("Box carcass", (0.1, depth, 5), m["graphite"], (side * 2.07, depth / 2 + 1, 0))
+                one.location = (side * 2.0, 1.75 + column * 0.68, -1.375 + row * 0.62)
 
 
 def lights():
-    softbox("Key", (-4.5, -7, 5.5), (0, 0, 0.2), (3.5, 3.5), 620, (0.95, 1.0, 0.98))
-    softbox("Rim left", (-6.5, -2.2, 0.5), (0, 0, 0), (0.7, 6), 420, (0.75, 1.0, 0.9))
-    softbox("Rim right", (7, -4.5, 1.5), (0.5, 0, 0), (0.8, 6), 260, (1.0, 0.98, 0.94))
-    softbox("Top strip", (0, -3.4, 5.4), (0, 0, 0), (7, 0.5), 300)
-    softbox("Spill", (0, 1.4, 1.7), (0, -4, -3), (2.4, 0.6), 160, (0.85, 1.0, 0.94))
+    softbox("Key", (-5, -7, 6), (0, 0, 0.2), (2.6, 2.6), 1500, (1.0, 0.97, 0.93))
+    softbox("Side", (-7, -2.6, 0.5), (0, 0, 0), (0.9, 6), 330, (0.7, 0.82, 1.0))
+    softbox("Edge", (7, -4.5, 1.5), (0.5, 0, 0), (0.9, 6), 300, (1.0, 0.96, 0.92))
+    softbox("Top strip", (0, -3.6, 5.4), (0, 0, 0), (7, 0.6), 300)
+
+
+def lit(band, amount):
+    """What to key so that a pin's band glows by `amount`, from 0 to 1."""
+    return band, "color", 0, amount
+
+
+__all__ = ["BLUE", "BOLTS", "HOME", "THROW", "around", "build", "lights", "lit", "ring_of"]
