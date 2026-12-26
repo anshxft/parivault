@@ -5,7 +5,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { LIT, loadStudio, surface } from './steel'
 import { VaultCanvas, type Detail, type SceneProps } from './VaultCanvas'
 
-/** `bolts` is how many wallets moved. `locked` spins the wheel, when the round can close or has closed. */
+/** `bolts` is how many wallets moved. `locked` spins the ring, when the round can close or has closed. */
 export type RoundView = { bolts: number; locked: boolean }
 
 export default function RoundVault({ bolts, locked, ...props }: SceneProps & RoundView) {
