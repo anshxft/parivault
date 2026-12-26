@@ -20,7 +20,8 @@ export function VaultStory() {
   return (
     <section ref={track} aria-label="How encrypted requests change a run" className="on-dark daylight relative text-paper motion-safe:h-[600svh]">
       <div data-frame className="overflow-clip bg-night motion-safe:sticky motion-safe:top-0 motion-safe:h-svh">
-        <div className="absolute inset-x-0 top-0 h-svh">
+        {/* Without motion the still stands above the words, so none of them lie on the dark door. */}
+        <div className="relative h-[62svh] motion-safe:absolute motion-safe:inset-x-0 motion-safe:top-0 motion-safe:h-svh">
           <VaultFilm track={track} />
         </div>
         <Lines />
