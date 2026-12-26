@@ -15,6 +15,7 @@ export const latest = <T>(load: () => Promise<T>) => () => {
   for (const sign of SIGNS) window.addEventListener(sign, leave)
   return load().catch((error: unknown) => {
     if (leaving) return new Promise<T>(() => undefined)
+    if (!navigator.onLine) throw error // a reload would leave the browser's own error page
     if (Date.now() - Number(sessionStorage.getItem(RELOADED)) < AGAIN_MS) throw error
     sessionStorage.setItem(RELOADED, String(Date.now()))
     window.location.reload()

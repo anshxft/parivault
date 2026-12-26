@@ -1,8 +1,8 @@
 import { lazy, type ReactNode } from 'react'
-import { latest } from '../lib/latest'
 import { Backdrop } from '../vault/Backdrop'
 
-const RoundVault = lazy(latest(() => import('../vault/RoundVault')))
+// Without `latest`: the door is a decoration, and a page in use must not reload for it. The picture stays when it does not arrive.
+const RoundVault = lazy(() => import('../vault/RoundVault'))
 
 type Props = { bolts?: number; locked?: boolean; children: ReactNode; label: string }
 

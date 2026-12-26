@@ -56,12 +56,19 @@ export function StatusList({ ledger, failed, minCrowd }: { ledger: Ledger | unde
   )
 }
 
-function Row({ name, state, children }: { name: string; state?: State; children: ReactNode }) {
+/** `limit` says what the answer does not mean. `again` is there for a check that does not ask again by itself. */
+function Row({ name, state, limit, again, children }: { name: string; state?: State; limit?: string; again?: () => void; children: ReactNode }) {
   const Icon = state && ICONS[state]
   return (
     <div className="grid gap-x-10 gap-y-1 border-b border-ink/20 py-4 md:grid-cols-[14rem_1fr_9rem]">
       <dt className="font-semibold">{name}</dt>
-      <dd className="min-w-0">{children}</dd>
+      <dd className="min-w-0">
+        {children}
+        {limit && <span className="mt-1 block max-w-[60ch] text-ink/80">{limit}</span>}
+        {again && state === 'unavailable' && (
+          <button type="button" onClick={again} className="block min-h-11 cursor-pointer font-semibold underline underline-offset-4">Ask again</button>
+        )}
+      </dd>
       {state && Icon && (
         <dd className={cn('flex items-center gap-2 font-semibold md:justify-self-end', state === 'verified' && 'text-cobalt', state === 'failed' && 'text-alert', (state === 'stale' || state === 'pending') && 'text-wait')}>
           <Icon aria-hidden="true" weight="bold" className={cn('size-5', state === 'loading' && 'animate-spin motion-reduce:animate-none')} />
@@ -87,10 +94,10 @@ function Network() {
 }
 
 function Source() {
-  const { data, isError, isFetching, dataUpdatedAt } = useSourceMatch()
+  const { data, isError, isFetching, dataUpdatedAt, refetch } = useSourceMatch()
   const state: State = data === undefined ? (isError && !isFetching ? 'unavailable' : 'loading') : data ? 'verified' : 'failed'
   return (
-    <Row name={FUND.toLowerCase() === V3_FUND ? 'Contract code, version 3' : 'Contract code'} state={state}>
+    <Row name={FUND.toLowerCase() === V3_FUND ? 'Contract code, version 3' : 'Contract code'} state={state} again={() => void refetch()} limit={state === 'verified' ? 'It shows which code runs. It is not a security audit, and nobody outside has done one.' : undefined}>
       <a className={cn(LINK, 'font-mono text-[0.95rem]')} href={`${EXPLORER}/address/${FUND}`}>{FUND}</a>
       <Copy value={FUND} what="the address of the fund" />
       <span className="block text-ink/80">
@@ -102,23 +109,23 @@ function Source() {
 }
 
 function LastRound({ round, minCrowd }: { round: PastRound; minCrowd: number }) {
-  const { data, isError, isFetching } = useAnswer(round, minCrowd)
+  const { data, isError, isFetching, refetch } = useAnswer(round, minCrowd)
   const state: State = data ? (data.solvent ? 'verified' : 'failed') : isError && !isFetching ? 'unavailable' : 'loading'
   return (
-    <Row name="Holds what it owes" state={state}>
-      Round {String(round.id + 1n)}: {data ? (data.solvent ? 'yes' : 'no') : state === 'unavailable' ? 'Zama does not answer' : 'asking Zama to open the answer'}
+    <Row name="Holds what it owes" state={state} again={() => void refetch()} limit={data && `The contract worked it out when round ${round.id + 1n} closed. It says nothing about now or later.`}>
+      Round {String(round.id + 1n)}: {data ? (data.solvent ? 'yes' : 'no') : state === 'unavailable' ? 'Zama does not answer' : 'asking Zama to open the answer, which can take fifteen seconds'}
     </Row>
   )
 }
 
 function Keeper() {
-  const { data, isError } = useKeeperVisit()
+  const { data, isError, refetch } = useKeeperVisit()
   const now = useDeviceClock() / 1000
   const { state, text } = data !== undefined && !isError ? keeperStatus(data, now) : { state: isError ? 'unavailable' : 'loading', text: isError ? 'The hosted keeper does not answer.' : 'Asking the hosted keeper' } as const
   return (
-    <Row name="Keeper, watches only" state={state}>
+    <Row name="Keeper, watches only" state={state} again={() => void refetch()}>
       {text}{' '}
-      {Boolean(data?.due?.length) && <a className={LINK} href="#fund">Open the fund page</a>}
+      {Boolean(data?.due?.length) && <><a className={LINK} href="#fund">Open the fund page</a>. It takes a connected wallet and a little test BNB for the fee.</>}
     </Row>
   )
 }

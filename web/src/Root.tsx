@@ -1,12 +1,15 @@
 import { lazy, Suspense, useEffect, useSyncExternalStore } from 'react'
 import { preload } from 'react-dom'
 import { latest } from './lib/latest'
+import { TOUCH } from './lib/watch'
 import { Mark } from './ui/Mark'
+import { PageGuard } from './ui/PageGuard'
+import { vaultFile } from './vault/file'
 import { HEADER_PICTURE } from './vault/headerPicture'
 
 // Separate downloads: the landing page and the demo open without the wallet and encryption code.
 const PAGES = {
-  '': { title: 'Parivault', Page: lazy(latest(() => import('./landing/LandingPage'))) },
+  '': { title: 'Parivault, private withdrawals and fair settlement', Page: lazy(latest(() => import('./landing/LandingPage'))) },
   '#demo': { title: 'Parivault, try a run without a wallet', Page: lazy(latest(() => import('./demo/DemoPage'))) },
   '#challenge': { title: 'Parivault, the bank run challenge', Page: lazy(latest(() => import('./challenge/ChallengePage'))) },
   '#lab': { title: 'Parivault, the bank run lab', Page: lazy(latest(() => import('./lab/LabPage'))) },
@@ -25,6 +28,9 @@ const currentPage = (): Hash => (window.location.hash in PAGES ? (window.locatio
 // Asked for together with the page's code. The browser would otherwise find it only after that code has run.
 if (['#demo', '#challenge', '#proof', '#fund'].includes(currentPage())) preload(HEADER_PICTURE, { as: 'image', fetchPriority: 'high' })
 
+// A phone gets the picture of the glass bars. A computer plays the film, and asks for its first picture by itself.
+if (currentPage() === '' && window.location.hash === '' && TOUCH) preload(vaultFile('hero-still.webp'), { as: 'image', fetchPriority: 'high' })
+
 export function Root() {
   const hash = useSyncExternalStore(subscribe, currentPage)
   const { title, Page } = PAGES[hash]
@@ -34,9 +40,11 @@ export function Root() {
     document.title = title
   }, [title])
   return (
-    <Suspense fallback={<Opening home={hash === ''} />}>
-      <Page />
-    </Suspense>
+    <PageGuard key={hash}>
+      <Suspense fallback={<Opening home={hash === ''} />}>
+        <Page />
+      </Suspense>
+    </PageGuard>
   )
 }
 

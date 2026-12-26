@@ -30,6 +30,14 @@ for (const hash of ['#demo', '#challenge', '#proof']) {
     await page.goto(`/${hash}`)
     // Firefox on the build server has no 3D, and rightly keeps the picture. Everywhere else the live door follows.
     const has3D = await page.evaluate(() => document.createElement('canvas').getContext('webgl2') !== null)
+    // Below the words of the challenge on a phone, the door is only downloaded once somebody scrolls to it.
+    const door = page.locator('.header-shade').first()
+    const below = await door.evaluate((element) => element.getBoundingClientRect().top >= window.innerHeight)
+    if (below) {
+      await page.waitForTimeout(2_500)
+      expect(asked.filter((url) => url.includes('/vault/door.glb'))).toEqual([])
+      await door.scrollIntoViewIfNeeded()
+    }
     await expect.poll(() => asked.some((url) => url.includes(has3D ? '/vault/door.glb' : '/vault/dial-header.webp')), { timeout: 20_000 }).toBe(true)
     expect(asked.filter((url) => url.includes('/vault/') && !/\?v=[0-9a-f]{10}$/.test(url))).toEqual([])
   })

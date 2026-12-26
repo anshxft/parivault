@@ -44,18 +44,41 @@ export function useSeen(target: RefObject<HTMLElement | null>): boolean {
   return seen
 }
 
-/** False until the browser has drawn the page once with this component in it. */
-export function useAfterPaint(): boolean {
-  const [painted, setPainted] = useState(false)
+const IDLE_LIMIT_MS = 1_500
+const SHOW_MS = 500 // a slow phone needs this long to bring a drawn page to its screen
+const SAFARI_WAIT_MS = 400 // it has no requestIdleCallback
+
+/**
+ * False until the page is drawn, everything it asked for has arrived and the browser has a moment to spare. For what is
+ * heavy and may come last, so that it cannot hold up the words, nor somebody who already wants to press something.
+ */
+export function useSettled(): boolean {
+  const [settled, setSettled] = useState(false)
   useEffect(() => {
-    let timer = 0
-    const frame = requestAnimationFrame(() => {
-      timer = window.setTimeout(() => setPainted(true)) // a frame callback runs just before drawing, a timer after it
-    })
+    let cancel = () => {}
+    const whenIdle = () => {
+      const done = () => setSettled(true)
+      if ('requestIdleCallback' in window) {
+        const id = window.requestIdleCallback(done, { timeout: IDLE_LIMIT_MS })
+        cancel = () => window.cancelIdleCallback(id)
+      } else {
+        const id = setTimeout(done, SAFARI_WAIT_MS)
+        cancel = () => clearTimeout(id)
+      }
+    }
+    const afterPaint = () => {
+      const frame = requestAnimationFrame(() => {
+        const id = setTimeout(whenIdle, SHOW_MS) // a frame callback runs just before drawing, a timer after it
+        cancel = () => clearTimeout(id)
+      })
+      cancel = () => cancelAnimationFrame(frame)
+    }
+    if (document.readyState === 'complete') afterPaint()
+    else window.addEventListener('load', afterPaint, { once: true })
     return () => {
-      cancelAnimationFrame(frame)
-      clearTimeout(timer)
+      window.removeEventListener('load', afterPaint)
+      cancel()
     }
   }, [])
-  return painted
+  return settled
 }
