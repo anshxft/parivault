@@ -6,23 +6,9 @@ export const ROWS = 3
 export const CENTER = { row: 1, column: 11 }
 
 const NONE = 'transparent'
-const COLORS = ['sky', 'cobalt', 'haze', 'dusk', 'ink', 'deep'].map((name) => `var(--color-${name})`)
-const DARK = new Set(['cobalt', 'ink', 'deep'].map((name) => `var(--color-${name})`))
+const COLORS = ['sky', 'cobalt', 'haze', 'dusk', 'ink'].map((name) => `var(--color-${name})`)
+const DARK = new Set(['cobalt', 'ink'].map((name) => `var(--color-${name})`))
 const SHAPES: Shape[] = ['plain', 'disc', 'quarter', 'bite', 'wedge', 'diamond', 'dome', 'rings', 'bands', 'mark']
-/** Close-ups of the vault between the flat shapes, by row and column. */
-const PHOTOS: Record<string, string> = {
-  '0-9': 'bolts',
-  '2-9': 'coins',
-  '1-13': 'dial',
-  '0-14': 'drawers',
-  '2-12': 'clock',
-  '1-7': 'glass',
-  '0-5': 'slot',
-  '2-16': 'scale',
-  '1-18': 'bolts',
-  '1-3': 'dial',
-}
-
 /** The same mosaic on every visit. Neighbours never share a colour, so each shape reads on its own. */
 export function mosaic(): TileLook[][] {
   const random = seeded(20)
@@ -35,9 +21,7 @@ export function mosaic(): TileLook[][] {
       const free = COLORS.filter((color) => !near.includes(color))
       const color = pick(free)
       const shape = pick(SHAPES)
-      const photo = PHOTOS[`${r}-${c}`]
-      if (photo) row.push({ shape: 'plain', back: 'var(--color-sky)', front: NONE, photo: `/vault/${photo}-tile.webp` })
-      else if (shape === 'plain') row.push({ shape, back: color, front: color })
+      if (shape === 'plain') row.push({ shape, back: color, front: color })
       else if (shape === 'mark' || shape === 'bite') row.push({ shape, back: color, front: DARK.has(color) ? 'var(--color-page)' : 'var(--color-ink)' })
       else row.push({ shape, back: NONE, front: color })
     }

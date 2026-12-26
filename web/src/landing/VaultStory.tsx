@@ -1,5 +1,6 @@
 import { useRef, type ReactNode } from 'react'
 import { cn } from '../lib/utils'
+import { TOUCH } from '../lib/watch'
 import { gsap, MOVING, useScrollScene, type Build } from '../motion/scroll'
 import { VaultFilm } from '../vault/VaultFilm'
 
@@ -16,7 +17,7 @@ const SECRETS = [
 /** The chapter behind the scroll: a vault anyone can look into, then locked, then opened to everyone alike. */
 export function VaultStory() {
   const track = useRef<HTMLElement>(null)
-  useScrollScene(track, MOVING, tellStory)
+  useScrollScene(track, MOVING, TOUCH ? tellInSteps : tellStory)
   return (
     <section ref={track} aria-label="How encrypted requests change a run" className="on-dark daylight relative text-paper motion-safe:h-[600svh]">
       <div data-frame className="overflow-clip bg-night motion-safe:sticky motion-safe:top-0 motion-safe:h-svh">
@@ -98,6 +99,29 @@ function Lines() {
       ))}
     </div>
   )
+}
+
+/** Where on the way each step begins. The last one that has begun is on the frame as `data-step`, and index.css shows its words. */
+const STEPS = [
+  ['watch', 0],
+  ['ask', 0.06],
+  ['cover', 0.34],
+  ['shut', 0.4],
+  ['hide', 0.46],
+  ['open', 0.7],
+  ['share', 0.84],
+] as const
+
+/** The same story on a phone. Moving every word with the finger cost it one frame in three, so there the words come and go by themselves. */
+const tellInSteps: Build = (track, find) => {
+  const [frame] = find('[data-frame]')
+  const tell = (progress: number) => {
+    const step = STEPS.findLast(([, from]) => progress >= from)![0]
+    if (frame!.dataset.step !== step) frame!.dataset.step = step
+  }
+  tell(0)
+  gsap.timeline({ scrollTrigger: { trigger: track, start: 'top top', end: 'bottom bottom', onUpdate: (self) => tell(self.progress), onRefresh: (self) => tell(self.progress) } })
+  return () => delete frame!.dataset.step
 }
 
 /** The film in VaultFilm runs over the same 0 to 1: shut at 0.45, locked at 0.6, open again at 0.96. */

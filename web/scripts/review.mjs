@@ -22,7 +22,7 @@ try {
       await page.evaluate(() => document.fonts.ready)
       await page.evaluate(() => window.scrollTo(0, 0))
       if (['challenge', 'demo', 'proof', 'fund'].includes(route)) {
-        await page.locator('img[src="/vault/dial.webp"].opacity-0').first().waitFor({ state: 'attached', timeout: 10000 }).catch(() => {})
+        await page.locator('img[src*="/vault/dial"].opacity-0').first().waitFor({ state: 'attached', timeout: 10000 }).catch(() => {})
       }
       await page.waitForTimeout(1100)
       const metrics = await page.evaluate(() => ({

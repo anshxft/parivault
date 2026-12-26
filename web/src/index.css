@@ -93,12 +93,17 @@
   }
 
   .site-bar {
-    backdrop-filter: blur(14px);
     transition:
       max-width 700ms var(--ease-in-out),
       background-color 300ms ease,
       border-color 300ms ease,
       color 300ms ease;
+  }
+  /* A phone would blur the page behind the bar again for every step of a scroll. There the bar is solid. */
+  @media (pointer: fine) {
+    .site-bar {
+      backdrop-filter: blur(14px);
+    }
   }
   .nav-link {
     background: linear-gradient(currentColor, currentColor) 0 70% / 0 1.5px no-repeat;
@@ -188,13 +193,15 @@
   }
 
   .mosaic {
-    --tile: min(calc((100vw - 2.5rem) / 7), 4.5rem);
-    --shown: 7;
+    --tile: min(calc(100vw / 6), 5rem);
+    --shown: 11;
+    --columns: 11;
   }
   @media (min-width: 768px) {
     .mosaic {
       --tile: min(7.25vw, 12svh, 7.5rem);
       --shown: 9;
+      --columns: 23;
     }
   }
   /* The dotted line of the open queue in the chart, as its key. */
@@ -250,10 +257,33 @@
     background: linear-gradient(rgb(15 36 48 / 0.86), rgb(15 36 48 / 0.62) 45%, rgb(15 36 48 / 0.8));
   }
   @media (max-width: 767px) {
-    /* Here the words are at the top and the door below them. */
+    /* Here the door has its own place below the words. Its wall comes out of the sky above. */
     .header-shade {
-      background: linear-gradient(180deg, rgb(188 207 255 / 0.95), rgb(188 207 255 / 0.8) 38%, transparent 56%);
+      background: linear-gradient(180deg, var(--color-sky), transparent 30%);
     }
+  }
+
+  /* The story of the vault on a phone: see tellInSteps in VaultStory.tsx. */
+  [data-step] :is([data-beat], [data-pills]) {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 450ms var(--ease-out),
+      visibility 0s 450ms;
+  }
+  [data-step='watch'] [data-beat='watch'],
+  :is([data-step='ask'], [data-step='cover']) :is([data-beat='watch'], [data-pills]),
+  [data-step='hide'] [data-beat='hide'],
+  [data-step='share'] [data-beat='share'] {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  [data-step] [data-cover] {
+    transition: scale 450ms var(--ease-in-out);
+  }
+  [data-step='cover'] [data-cover] {
+    scale: 1;
   }
 
   /* Letters arrive in pink, cool to blue and dry as ink. */
@@ -261,9 +291,16 @@
     animation: write 900ms linear backwards;
     animation-delay: calc(var(--i) * 26ms);
   }
-  /* A picture that grows into its place when the page opens. */
-  .place-in {
-    animation: place-in 900ms var(--ease-out) backwards;
+  /* On phones the whole heading rises instead: that runs beside the scroll, where a change of colour would repaint the page. */
+  .rise {
+    display: inline-block;
+    animation: rise 700ms var(--ease-out) backwards;
+  }
+  /* The object on the first screen. Its film is on white, and multiplied with the page white is the page. See /blender/lay.py. */
+  .afloat {
+    mix-blend-mode: multiply;
+    filter: brightness(1.1);
+    animation: place-in 1100ms var(--ease-out) backwards;
   }
   /* A frame whose four sides are drawn once it is in view. */
   .drawn {
@@ -299,10 +336,16 @@
     color: var(--color-cobalt);
   }
 }
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.3em);
+  }
+}
 @keyframes place-in {
   from {
     opacity: 0;
-    transform: scale(0.82);
+    transform: scale(0.9);
   }
 }
 @keyframes draw {
@@ -329,7 +372,8 @@
 @media (prefers-reduced-motion: reduce) {
   .bar-in,
   .letter,
-  .place-in,
+  .rise,
+  .afloat,
   .drawn[data-seen],
   .tile {
     animation: none;

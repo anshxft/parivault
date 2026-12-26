@@ -160,12 +160,13 @@ of people. That leaves little room for new features in it. All costs are in [Ben
 To render the pictures again you need Blender 5.2 and ffmpeg. From `blender`:
 
 ```sh
+blender -b -P hero.py -- out/hero 1 144 1 85
 blender -b -P chapter.py -- out/wide wide 1 144 1 100
-blender -b -P chapter.py -- out/tall tall 1 144 2 100
+blender -b -P chapter.py -- out/tall tall 1 144 1 100
 blender -b -P clips.py -- all out/clips 1 96 1 80
 blender -b -P stills.py -- out/stills 100
 blender -b -P export.py -- ../web/public/vault/door.glb
-bash publish.sh wide tall clips stills
+bash publish.sh hero wide tall clips stills
 ```
 
 ## What is not real yet

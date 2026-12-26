@@ -1,9 +1,11 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
+import { TOUCH } from '../lib/watch'
 import { SpeedWatch, useQuality } from './useQuality'
 
 export type SceneProps = { still: boolean; visible: boolean; onReady: () => void }
-export type Detail = { still: boolean }
+/** `calm`: draw only while a part moves, and let the picture rest in between. Phones get this. */
+export type Detail = { still: boolean; calm: boolean }
 
 type Props = SceneProps & { children: (detail: Detail) => ReactNode }
 
@@ -13,25 +15,26 @@ export function VaultCanvas({ still, visible, onReady, children }: Props) {
   const quality = useQuality(small)
   const [prepared, setPrepared] = useState(false)
   const paused = still || !quality.moving
+  const calm = !paused && TOUCH
   return (
     <Canvas
       aria-hidden="true"
       dpr={Math.min(window.devicePixelRatio, quality.maxDpr)}
-      frameloop={!visible || !prepared ? 'never' : paused ? 'demand' : 'always'}
+      frameloop={!visible || !prepared ? 'never' : paused || calm ? 'demand' : 'always'}
       camera={{ fov: 32, near: 0.5, far: 60, position: [0, 0, 12] }}
       gl={{ antialias: true, powerPreference: 'high-performance' }}
       onCreated={({ gl }) => {
         gl.debug.checkShaderErrors = import.meta.env.DEV // asking for errors makes the page wait for the graphics card
       }}
     >
-      {children({ still: paused })}
+      {children({ still: paused, calm })}
       <Prepare
         onDone={() => {
           setPrepared(true)
           onReady()
         }}
       />
-      {prepared && !paused && <SpeedWatch key={quality.maxDpr} minFps={quality.minFps} onSlow={quality.stepDown} />}
+      {prepared && !paused && !calm && <SpeedWatch key={quality.maxDpr} minFps={quality.minFps} onSlow={quality.stepDown} />}
     </Canvas>
   )
 }

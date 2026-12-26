@@ -2,6 +2,7 @@ import { use, useEffect, useMemo, useRef } from 'react'
 import { useFrame, useLoader, useThree } from '@react-three/fiber'
 import { Color, Euler, Matrix4, Quaternion, Vector3, type BufferGeometry, type Group, type InstancedMesh, type Material, type Mesh, MeshBasicMaterial, type PerspectiveCamera } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { vaultFile } from './file'
 import { LIT, loadStudio, surface } from './steel'
 import { VaultCanvas, type Detail, type SceneProps } from './VaultCanvas'
 
@@ -14,7 +15,7 @@ export default function RoundVault({ bolts, locked, ...props }: SceneProps & Rou
 
 /** Loaded with this file, and shared by every page that shows the door. */
 const light = loadStudio()
-const DOOR = '/vault/door.glb'
+const DOOR = vaultFile('door.glb')
 
 type Part = { geometry: BufferGeometry; material: Material }
 type PartName = 'Static' | 'Post' | 'Door' | 'Wheel' | 'Dial' | 'Bolt'
@@ -45,8 +46,9 @@ const HINGE: [number, number, number] = [2.95, 0, 0.1]
 const CORE_AT = 0.13
 const SPIN = Math.PI // half a turn, so that the equals sign ends level
 const FOLLOW = 1.8
+const RESTING = 0.0005
 
-function Stage({ bolts, locked, still }: RoundView & Detail) {
+function Stage({ bolts, locked, still, calm }: RoundView & Detail) {
   const parts = useParts()
   const { invalidate } = useThree()
   const wheel = useRef<Group>(null)
@@ -60,6 +62,7 @@ function Stage({ bolts, locked, still }: RoundView & Detail) {
     const turn = locked ? -SPIN : 0
     wheel.current.rotation.z += (turn - wheel.current.rotation.z) * ease
     dial.current.rotation.z += (-turn - dial.current.rotation.z) * ease
+    if (calm && Math.abs(turn - wheel.current.rotation.z) > RESTING) invalidate()
   })
 
   return (
@@ -72,14 +75,14 @@ function Stage({ bolts, locked, still }: RoundView & Detail) {
         <Pieces parts={parts.Post} />
       </group>
       <Pieces parts={parts.Door} />
-      <Bolts parts={parts.Bolt} thrown={bolts} still={still} />
+      <Bolts parts={parts.Bolt} thrown={bolts} still={still} calm={calm} />
       <group ref={wheel} position-z={CORE_AT}>
         <Pieces parts={parts.Wheel} />
       </group>
       <group ref={dial} position-z={CORE_AT}>
         <Pieces parts={parts.Dial} />
       </group>
-      <Rig still={still} />
+      <Rig still={still || calm} />
     </>
   )
 }
@@ -135,7 +138,8 @@ const orientations = Array.from({ length: COUNT }, (_, i) => {
 
 const isBand = (material: Material) => material.name === 'Lamp'
 
-function Bolts({ parts, thrown, still }: { parts: Part[]; thrown: number; still: boolean }) {
+function Bolts({ parts, thrown, still, calm }: { parts: Part[]; thrown: number } & Detail) {
+  const { invalidate } = useThree()
   const meshes = useRef<(InstancedMesh | null)[]>([])
   const out = useRef<number[]>([])
   const since = useRef(0)
@@ -153,6 +157,7 @@ function Bolts({ parts, thrown, still }: { parts: Part[]; thrown: number; still:
       const previous = out.current[i] ?? 0
       const goal = i < thrown ? 1 : 0
       const waiting = !still && since.current < i * STAGGER
+      if (waiting && calm && previous !== goal) invalidate()
       const moved = waiting ? previous : previous + (goal - previous) * ease
       const value = Math.abs(goal - moved) < 0.001 ? goal : moved
       if (drawn.current && previous === value) continue
@@ -176,6 +181,7 @@ function Bolts({ parts, thrown, still }: { parts: Part[]; thrown: number; still:
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
     }
     drawn.current = meshes.current.some(Boolean)
+    if (calm) invalidate()
   })
 
   return parts.map(({ geometry, material }, i) => (
@@ -188,6 +194,7 @@ function Bolts({ parts, thrown, still }: { parts: Part[]; thrown: number; still:
 }
 
 const WIDE = 1.15 // wider than this, the words stand beside the door instead of above it
+const BESIDE = window.matchMedia('(min-width: 768px)') // on narrower screens the door has a strip of its own: see VaultHeader
 const LEAN = 0.5
 
 function Rig({ still }: { still: boolean }) {
@@ -206,16 +213,16 @@ function Rig({ still }: { still: boolean }) {
 
   useFrame(({ camera, clock }, delta) => {
     const aspect = view.width / view.height
-    const wide = aspect > WIDE
+    const wide = aspect > WIDE && BESIDE.matches
     const ease = 1 - Math.exp(-2.5 * Math.min(delta, 0.05))
     const { x, y } = lean.current
     lean.current.x += (pointer.current.x - x) * ease
     lean.current.y += (pointer.current.y - y) * ease
     const drift = still ? 0 : Math.sin(clock.elapsedTime * 0.25) * 0.18
-    const shift = wide ? -Math.min(3.6, aspect * 1.75) : 0
-    const away = wide ? 11.4 : 20
-    camera.position.set(shift - 1.1 + drift + lean.current.x * LEAN, (wide ? 0.55 : 3.45) - lean.current.y * LEAN, away)
-    ;(camera as PerspectiveCamera).lookAt(shift, wide ? 0.05 : 2.9, 0)
+    const shift = wide ? -Math.min(3.6, aspect * 1.75) : 0.35
+    const away = wide ? 11.4 : 13.4
+    camera.position.set(shift - 1.1 + drift + lean.current.x * LEAN, 0.55 - lean.current.y * LEAN, away)
+    ;(camera as PerspectiveCamera).lookAt(shift, 0.05, 0)
   })
   return null
 }

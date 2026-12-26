@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent, type RefObject } from 'react'
 import { fairRound, openQueueRound } from '../demo/round'
 import { Written } from '../motion/Written'
-import { gsap, MOVING, useScrollScene, type Build } from '../motion/scroll'
+import { gsap, STAGE, useScrollScene, type Build } from '../motion/scroll'
 
 const PEOPLE = 20
 const ASK = 1_000
@@ -26,7 +26,7 @@ export function LinePosition() {
   const { open, fair } = payouts(cash)
 
   const root = useRef<HTMLElement>(null)
-  useScrollScene(root, MOVING, raisePanel)
+  useScrollScene(root, STAGE, raisePanel)
 
   return (
     <section ref={root} aria-labelledby="line" className="relative bg-sky">

@@ -1,4 +1,5 @@
 import { Written } from '../motion/Written'
+import { vaultFile } from '../vault/file'
 import { Disc } from './Hero'
 
 const STATEMENT =
@@ -40,7 +41,7 @@ export function SameMove() {
                   >
                     <div data-move className="relative size-full transform-3d motion-reduce:rotate-y-180">
                       <span className={`absolute inset-0 grid place-items-center text-[clamp(0.8rem,1.3vw,1.15rem)] font-mono backface-hidden ${color}`}>{text}</span>
-                      <img src="/vault/coin.webp" alt="" className="absolute inset-0 size-full rotate-y-180 backface-hidden" />
+                      <img src={vaultFile('coin.webp')} alt="" className="absolute inset-0 size-full rotate-y-180 backface-hidden" />
                     </div>
                   </div>
                 )

@@ -1,3 +1,4 @@
+import { vaultFile } from '../vault/file'
 import type { ReactNode } from 'react'
 import { DOCS, IS_DEPLOYED } from '../addresses'
 import { Drawn } from '../motion/Drawn'
@@ -9,7 +10,7 @@ const LINK = 'inline-flex min-h-10 items-center underline-offset-4 hover:underli
 export function SiteFooter({ before, onDemo = false }: { before?: ReactNode; onDemo?: boolean }) {
   return (
     <footer data-dark className="on-dark relative mx-2 mb-2 overflow-clip rounded-[1.75rem] bg-night sm:mx-3 sm:mb-3">
-      <img src="/vault/boxes.webp" alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
+      <img src={vaultFile('boxes.webp')} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
       <div className="footer-shade absolute inset-0" />
       <div className="relative">
         {before}

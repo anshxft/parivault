@@ -1,5 +1,8 @@
 import { useEffect, useState, type RefObject } from 'react'
 
+/** A phone or tablet. It scrolls by itself, off the main thread, and nothing here may get in its way. */
+export const TOUCH = window.matchMedia('(pointer: coarse)').matches
+
 export function useReducedMotion(): boolean {
   const [reduced, setReduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   useEffect(() => {

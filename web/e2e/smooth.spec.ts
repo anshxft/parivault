@@ -1,0 +1,57 @@
+import { expect, openLanding, test } from './setup'
+
+test('the first screen shows the glass bars, and the vault waits below', async ({ page }) => {
+  await openLanding(page)
+  await expect(page.locator('main video').first()).toHaveAttribute('poster', /\/vault\/hero\.webp\?v=/)
+})
+
+test('every rendered file has an address that changes with its content', async ({ page }) => {
+  const asked: string[] = []
+  page.on('request', (request) => asked.push(new URL(request.url()).pathname + new URL(request.url()).search))
+  await openLanding(page)
+  await expect(page.getByRole('contentinfo')).toBeAttached()
+  await page.locator('canvas').first().scrollIntoViewIfNeeded()
+  await expect.poll(() => asked.filter((path) => /^\/vault\/(wide|tall)\//.test(path)).length).toBeGreaterThan(1)
+  const rendered = asked.filter((path) => path.startsWith('/vault/'))
+  expect(rendered.filter((path) => !/\?v=[0-9a-f]{10}$/.test(path))).toEqual([])
+})
+
+test('a link to a section lower down arrives there', async ({ page }) => {
+  await page.goto('/#questions')
+  await expect(page.getByRole('heading', { name: 'Questions before you join' })).toBeInViewport({ timeout: 20_000 })
+})
+
+for (const hash of ['#demo', '#challenge', '#proof']) {
+  test(`${hash} asks for its rendered files by their changing address`, async ({ page }) => {
+    const asked: string[] = []
+    page.on('request', (request) => asked.push(request.url()))
+    await page.goto(`/${hash}`)
+    await expect.poll(() => asked.some((url) => url.includes('/vault/door.glb'))).toBe(true)
+    expect(asked.filter((url) => url.includes('/vault/') && !/\?v=[0-9a-f]{10}$/.test(url))).toEqual([])
+  })
+}
+
+test('a phone keeps its own scroll', async ({ page, hasTouch }) => {
+  test.skip(!hasTouch, 'only for touch screens')
+  await openLanding(page)
+  await expect(page.locator('html.lenis')).toHaveCount(0)
+})
+
+test('on a phone the story of the vault comes step by step', async ({ page, hasTouch }) => {
+  test.skip(!hasTouch, 'only for touch screens')
+  await openLanding(page)
+  await expect(page.getByRole('contentinfo')).toBeAttached()
+  const story = page.getByRole('region', { name: 'How encrypted requests change a run' })
+  const go = (part: number) =>
+    story.evaluate((element, share) => {
+      const box = element.getBoundingClientRect()
+      window.scrollTo(0, window.scrollY + box.top + (box.height - window.innerHeight) * share)
+    }, part)
+  const words = { watch: 'On an open chain,', hide: 'Encrypt the amounts,', share: 'If cash runs short,' }
+  for (const [part, seen] of [[0.2, 'watch'], [0.55, 'hide'], [0.95, 'share']] as const) {
+    await go(part)
+    for (const [name, text] of Object.entries(words)) {
+      await expect(story.getByText(text)).toBeVisible({ visible: name === seen })
+    }
+  }
+})

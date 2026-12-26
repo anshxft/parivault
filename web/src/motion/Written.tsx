@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { useReducedMotion, useSeen } from '../lib/watch'
+import { TOUCH, useReducedMotion, useSeen } from '../lib/watch'
 
 const LETTER_MS = 26 // from one letter to the next. Keep in step with .letter in index.css
 const DRY_MS = 900
@@ -17,6 +17,13 @@ export function Written({ children: text }: { children: string }) {
   }, [seen, text])
 
   if (still || done) return <span ref={box}>{text}</span>
+  if (TOUCH) {
+    return (
+      <span ref={box} className={seen ? 'rise' : 'inline-block opacity-0'}>
+        {text}
+      </span>
+    )
+  }
   const words = text.split(' ')
   const startOf = (word: number) => words.slice(0, word).join(' ').length
   return (

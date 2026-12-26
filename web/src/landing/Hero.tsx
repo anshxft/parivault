@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { DOCS } from '../addresses'
 import { cn } from '../lib/utils'
-import { CENTER, COLUMNS, mosaic } from '../mosaic/pattern'
+import { CENTER, mosaic } from '../mosaic/pattern'
 import { Tile } from '../mosaic/Tile'
 import { useReducedMotion } from '../lib/watch'
 import { Written } from '../motion/Written'
 import { Clip } from '../ui/Clip'
+import { vaultFile } from '../vault/file'
 import { PillLink } from '../ui/PillLink'
 import { RoundStatus } from './RoundStatus'
 
@@ -19,14 +20,8 @@ const MORE = [
 const TILES = mosaic()
 const TURN_MS = 600
 const OPENING_TURNS = 7
+const PHONE_REACH = 5 // columns either side of the middle that a phone draws at all. See --columns in index.css
 const NEAR = 4 // columns either side of the middle that are in view before you scroll
-const CORNERS = [
-  { label: 'Deposits', place: 'left-0 top-0 -translate-y-full pb-2 md:-translate-x-full md:pr-3' },
-  { label: 'Withdrawals', place: 'right-0 top-0 -translate-y-full pb-2 md:translate-x-full md:pl-3' },
-  { label: 'Balances', place: 'left-0 bottom-0 translate-y-full pt-2 md:-translate-x-full md:pr-3' },
-  { label: 'Payouts', place: 'right-0 bottom-0 translate-y-full pt-2 md:translate-x-full md:pl-3' },
-]
-
 export function Hero() {
   return (
     <section aria-labelledby="hero-title" className="relative overflow-x-clip pt-24 pb-16 md:pt-26">
@@ -55,22 +50,18 @@ export function Hero() {
             ))}
           </ul>
         </div>
-        <Pictures />
+        <Bars />
       </div>
       <Mosaic />
     </section>
   )
 }
 
-/** The vault, with the sealed case and the coins that go into it laid over its corners. */
-function Pictures() {
+/** Two equal glass bars, the logo in glass. They stand on the page itself, without a frame. */
+function Bars() {
   return (
-    <div aria-hidden="true" className="relative mx-auto aspect-[1.12] w-full max-w-[38rem] lg:mr-0 lg:w-[min(100%,66svh)] lg:max-w-none">
-      <div className="place-in absolute inset-y-0 right-0 aspect-square overflow-hidden rounded-[1.75rem]">
-        <Clip name="dial" />
-      </div>
-      <img src="/vault/glass.webp" alt="" className="place-in absolute bottom-[-6%] left-0 aspect-square w-[37%] rounded-[1.25rem] object-cover [animation-delay:220ms]" />
-      <img src="/vault/coins.webp" alt="" className="place-in absolute top-[8%] left-[1%] aspect-square w-[23%] rounded-[1.25rem] object-cover [animation-delay:380ms] max-sm:hidden" />
+    <div aria-hidden="true" className="afloat mx-auto aspect-square w-[min(100%,26rem)] max-lg:-my-6 lg:mr-0 lg:w-[min(100%,70svh)]">
+      <Clip name="hero" className="bg-white" />
     </div>
   )
 }
@@ -107,17 +98,17 @@ function Mosaic() {
   const box = useRef<HTMLDivElement>(null)
   useTurningTiles(box)
   return (
-    <div ref={box} aria-hidden="true" className="mosaic relative mt-24 border-y border-ink/20 md:mt-[clamp(4.5rem,12svh,8rem)]">
+    <div ref={box} aria-hidden="true" className="mosaic relative mt-14 md:mt-[clamp(3rem,7svh,5rem)]">
       <div data-window className="relative h-[calc(var(--tile)*3)] overflow-x-clip [clip-path:inset(0_calc((100%-var(--tile)*var(--shown))/2))]">
         {TILES.map((row, r) => (
-          <div key={r} data-row className="absolute left-1/2 flex" style={{ top: `calc(var(--tile) * ${r})`, marginLeft: `calc(var(--tile) * ${-COLUMNS / 2})` }}>
+          <div key={r} data-row className="absolute left-1/2 flex" style={{ top: `calc(var(--tile) * ${r})`, marginLeft: 'calc(var(--tile) * var(--columns) / -2)' }}>
             {row.map((look, c) =>
               r === CENTER.row && c === CENTER.column ? (
                 <div key={c} data-slot className="size-(--tile) shrink-0">
                   <Disc data-slot-disc />
                 </div>
               ) : (
-                <div key={c} style={{ '--wait': `${Math.abs(c - CENTER.column) * 45 + r * 40}ms` } as React.CSSProperties}>
+                <div key={c} className={cn(Math.abs(c - CENTER.column) > PHONE_REACH && 'max-md:hidden')} style={{ '--wait': `${Math.abs(c - CENTER.column) * 45 + r * 40}ms` } as React.CSSProperties}>
                   <Tile {...look} className="[animation-delay:var(--wait)]" />
                 </div>
               ),
@@ -125,31 +116,13 @@ function Mosaic() {
           </div>
         ))}
       </div>
-      <div className="pointer-events-none absolute inset-y-0 left-1/2 w-[calc(var(--tile)*var(--shown))] -translate-x-1/2">
-        <Edge side="left" />
-        <Edge side="right" />
-        {CORNERS.map(({ label, place }) => (
-          <span key={label} data-corner className={cn('absolute font-mono text-sm', place)}>
-            {label}
-          </span>
-        ))}
-      </div>
     </div>
-  )
-}
-
-function Edge({ side }: { side: 'left' | 'right' }) {
-  return (
-    <span data-edge={side} className={cn('absolute -inset-y-24 w-px bg-ink/20', side === 'left' ? 'left-0' : 'right-0')}>
-      <i className="absolute top-24 -left-[3px] size-[7px] -translate-y-1/2 bg-ink" />
-      <i className="absolute bottom-24 -left-[3px] size-[7px] translate-y-1/2 bg-ink" />
-    </span>
   )
 }
 
 /** The logo as a coin, rendered in Blender. */
 export function Disc(props: { [data: `data-${string}`]: boolean }) {
-  return <img {...props} src="/vault/coin.webp" alt="" className="size-full" />
+  return <img {...props} src={vaultFile('coin.webp')} alt="" className="size-full" />
 }
 
 /** A few tiles make a quarter turn when the page opens. After that, a tile turns when you point at it. */

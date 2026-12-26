@@ -1,4 +1,7 @@
 import { execSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import glsl from 'vite-plugin-glsl'
@@ -43,12 +46,22 @@ function commit(): string {
   }
 }
 
+/** A mark made from everything in public/vault. It ends up in the address of each file: see src/vault/file.ts. */
+function vaultMark(): string {
+  const root = join(import.meta.dirname, 'public/vault')
+  const mark = createHash('sha256')
+  for (const entry of readdirSync(root, { recursive: true, withFileTypes: true }).filter((one) => one.isFile()).map((one) => join(one.parentPath, one.name)).sort()) {
+    mark.update(readFileSync(entry))
+  }
+  return mark.digest('hex').slice(0, 10)
+}
+
 export default defineConfig(({ mode }) => {
   const env = { ...loadEnv(mode, process.cwd(), ''), ...process.env }
   const onVercel = env.VERCEL_PROJECT_PRODUCTION_URL && `https://${env.VERCEL_PROJECT_PRODUCTION_URL}`
   return {
     plugins: [react(), tailwindcss(), glsl(), sharePicture(env.VITE_SITE_URL || onVercel)],
-    define: { __COMMIT__: JSON.stringify(commit()) },
+    define: { __COMMIT__: JSON.stringify(commit()), __VAULT__: JSON.stringify(vaultMark()) },
     server: { headers },
     preview: { headers },
   }

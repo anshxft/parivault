@@ -72,7 +72,7 @@ export default function ChallengePage() {
                 </li>
               ))}
             </ul>
-            <p className="mt-5 w-fit rounded-2xl text-[0.95rem] text-paper/90 max-lg:bg-night/80 max-lg:px-4 max-lg:py-2">A simulation with invented people. No wallet, and nothing is sent.</p>
+            <p className="mt-5 w-fit rounded-2xl text-[0.95rem] text-paper/90 md:max-lg:bg-night/80 md:max-lg:px-4 md:max-lg:py-2">A simulation with invented people. No wallet, and nothing is sent.</p>
           </>
         ) : (
           <>

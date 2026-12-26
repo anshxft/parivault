@@ -1,109 +1,134 @@
+import { vaultFile } from './file'
+
 /** The rendered frames of the vault door: 1 is wide open, SHUT is closed, LAST is locked. See /blender/chapter.py. */
 export const SHUT = 80
 export const LAST = 144
 
-type Cut = { folder: string; step: number }
-const WIDE: Cut = { folder: '/vault/wide', step: 1 }
-const TALL: Cut = { folder: '/vault/tall', step: 2 } // phones get every other frame
-export const cutFor = (portrait: boolean): Cut => (portrait ? TALL : WIDE)
+export type Cut = 'wide' | 'tall'
 
 const PASSES = [16, 8, 4, 2, 1] // a rough film first, then the frames in between
-const AT_ONCE = 6
-const AHEAD = 3 // frames kept decoded on both sides, so drawing never waits
-
-const name = (frame: number) => String(frame).padStart(4, '0')
+const DOWNLOADS = 6
+const DECODES = 3
+const AHEAD = 6 // frames kept ready to draw on both sides of the one on screen
+const KEEP = AHEAD + 3 // further away than this they are let go. All of them at once would fill a phone.
 
 export type Film = { show: (frame: number) => void; setNear: (near: boolean) => void; close: () => void }
 
-/** Draws the nearest frame that has arrived. Holds the compressed pictures only: 144 decoded ones would fill a phone. */
-export function openFilm(canvas: HTMLCanvasElement, { folder, step }: Cut, onFirst: () => void): Film {
-  const count = Math.floor((LAST - 1) / step) + 1
-  const frames: (HTMLImageElement | undefined)[] = Array.from({ length: count })
+/**
+ * Plays the film by hand. The frames wait as compressed files. The few around the playhead are unpacked away from the main
+ * thread, so drawing one is only a copy and the scroll never waits for a picture.
+ */
+export function openFilm(canvas: HTMLCanvasElement, cut: Cut, onFirst: () => void): Film {
+  const files: (Blob | undefined)[] = Array.from({ length: LAST })
+  const ready = new Map<number, ImageBitmap>()
+  const decoding = new Set<number>()
   const queue = PASSES.flatMap((gap, pass) =>
-    [...frames.keys()].filter((i) => i % gap === 0 && (pass === 0 || i % PASSES[pass - 1]! !== 0)),
+    [...files.keys()].filter((i) => i % gap === 0 && (pass === 0 || i % PASSES[pass - 1]! !== 0)),
   )
+  const stop = new AbortController()
+  const pen = canvas.getContext('2d', { alpha: false })
+  let downloads = 0
   let wanted = 0
-  let drawn: HTMLImageElement | undefined
-  let shown = false
+  let drawn = -1
   let near = false
-  const pending = new Set<HTMLImageElement>()
-  let closed = false
-
-  const nearest = () => {
-    for (let away = 0; away < count; away++) {
-      const hit = frames[wanted - away] ?? frames[wanted + away]
-      if (hit) return hit
-    }
-    return undefined
-  }
-  const draw = () => {
-    const picture = nearest()
-    if (!picture || picture === drawn) return
-    // Keep one source pixel per canvas pixel. CSS covers the viewport, including on resize.
-    if (canvas.width !== picture.naturalWidth || canvas.height !== picture.naturalHeight) {
-      canvas.width = picture.naturalWidth
-      canvas.height = picture.naturalHeight
-    }
-    canvas.getContext('2d', { alpha: false })?.drawImage(picture, 0, 0)
-    if (!shown) onFirst()
-    shown = true
-    drawn = picture
-  }
   let tick = 0
-  const schedule = () => {
-    if (tick || !near || closed) return
-    tick = requestAnimationFrame(() => {
-      tick = 0
-      if (near && !closed) draw()
-    })
-  }
-  const next = () => {
-    if (closed || !near) return
-    const i = queue.shift()
-    if (i === undefined) return
-    const picture = new Image()
-    pending.add(picture)
-    // Download the whole sequence progressively, but only request decoded pixels near the playhead.
-    picture.decoding = 'async'
-    picture.onload = picture.onerror = () => {
-      pending.delete(picture)
-      if (closed) return
-      if (picture.naturalWidth) {
-        frames[i] = picture
-        if (Math.abs(i - wanted) <= AHEAD) void picture.decode().catch(() => undefined)
-        if (frames[wanted] !== drawn || !drawn) schedule()
-      }
-      next()
+
+  const closest = (has: (i: number) => boolean, reach: number) => {
+    for (let away = 0; away <= reach; away++) {
+      if (has(wanted - away)) return wanted - away
+      if (has(wanted + away)) return wanted + away
     }
-    picture.src = `${folder}/${name(i * step + 1)}.webp`
+    return -1
   }
+
+  const draw = () => {
+    tick = 0
+    const i = closest((n) => ready.has(n), LAST)
+    if (i < 0 || i === drawn || stop.signal.aborted) return
+    const picture = ready.get(i)!
+    // One source pixel per canvas pixel. CSS makes it cover the window.
+    if (canvas.width !== picture.width || canvas.height !== picture.height) {
+      canvas.width = picture.width
+      canvas.height = picture.height
+    }
+    pen?.drawImage(picture, 0, 0)
+    if (drawn < 0) onFirst()
+    drawn = i
+  }
+  const schedule = () => {
+    if (!tick && near) tick = requestAnimationFrame(draw)
+  }
+
+  const tidy = () => {
+    for (const [i, picture] of ready) {
+      if (Math.abs(i - wanted) <= KEEP) continue
+      if (ready.size === 1) return // something has to stay on screen
+      picture.close()
+      ready.delete(i)
+    }
+  }
+
+  const unpack = () => {
+    while (near && decoding.size < DECODES) {
+      const waiting = (n: number) => Boolean(files[n]) && !ready.has(n) && !decoding.has(n)
+      // Until the frames around the playhead have arrived, the closest one that has stands in for them.
+      const best = closest((n) => ready.has(n) || decoding.has(n), LAST)
+      const i = closest(waiting, best < 0 ? LAST : Math.max(AHEAD, Math.abs(best - wanted) - 1))
+      if (i < 0) return
+      decoding.add(i)
+      createImageBitmap(files[i]!)
+        .then((picture) => {
+          if (stop.signal.aborted) return picture.close()
+          ready.set(i, picture)
+          tidy()
+          schedule()
+        })
+        .catch(() => (files[i] = undefined)) // a damaged frame is skipped
+        .finally(() => {
+          decoding.delete(i)
+          unpack()
+        })
+    }
+  }
+
+  const download = () => {
+    while (near && downloads < DOWNLOADS && queue.length > 0) {
+      const i = queue.shift()!
+      downloads++
+      fetch(vaultFile(`${cut}/${String(i + 1).padStart(4, '0')}.webp`), { signal: stop.signal })
+        .then(async (answer) => {
+          if (answer.ok) files[i] = await answer.blob()
+          unpack()
+        })
+        .catch(() => undefined) // the frames around it stand in
+        .finally(() => {
+          downloads--
+          download()
+        })
+    }
+  }
+
   return {
     show(frame) {
-      const index = Math.min(count - 1, Math.max(0, Math.round((frame - 1) / step)))
-      // ScrollTrigger may tick many times within the same rendered frame.
+      const index = Math.min(LAST - 1, Math.max(0, Math.round(frame) - 1))
       if (wanted === index) return
-      const previous = wanted
       wanted = index
-      for (let i = index - AHEAD; i <= index + AHEAD; i++) {
-        if (Math.abs(i - previous) > AHEAD) void frames[i]?.decode().catch(() => undefined)
-      }
+      unpack()
       schedule()
     },
     setNear(value) {
-      if (closed || near === value) return
+      if (near === value) return
       near = value
-      // Keep completed frames for reverse scrolling. Finish only in-flight requests when far away.
-      if (!near) return
+      download()
+      unpack()
       schedule()
-      for (let i = pending.size; i < AT_ONCE; i++) void next()
     },
     close() {
-      closed = true
+      stop.abort()
+      near = false
       cancelAnimationFrame(tick)
-      for (const picture of pending) picture.removeAttribute('src')
-      pending.clear()
-      drawn = undefined
-      frames.length = 0
+      for (const picture of ready.values()) picture.close()
+      ready.clear()
     },
   }
 }

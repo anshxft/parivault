@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { useReducedMotion } from '../lib/watch'
 import { cn } from '../lib/utils'
-import { gsap } from '../motion/scroll'
-import { cutFor, LAST, openFilm, SHUT } from './film'
+import { GLIDE, gsap } from '../motion/scroll'
+import { vaultFile } from './file'
+import { LAST, openFilm, SHUT } from './film'
 
 const OPEN = 1
 
@@ -26,13 +27,13 @@ export function VaultFilm({ track }: { track: RefObject<HTMLElement | null> }) {
   useEffect(() => {
     const [target, section] = [canvas.current, track.current]
     if (still || !target || !section) return
-    const film = openFilm(target, cutFor(portrait), () => setReady(true))
+    const film = openFilm(target, portrait ? 'tall' : 'wide', () => setReady(true))
     const head = { frame: OPEN }
     const show = () => film.show(head.frame)
     const story = gsap.timeline({
       defaults: { ease: 'none' },
       onUpdate: show,
-      scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: true },
+      scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: GLIDE },
     })
     story
       .to(head, { frame: 14, duration: 0.3 }, 0)
@@ -56,7 +57,7 @@ export function VaultFilm({ track }: { track: RefObject<HTMLElement | null> }) {
   const cut = portrait ? 'tall' : 'wide'
   return (
     <div aria-hidden="true" className="absolute inset-0 overflow-hidden bg-sky">
-      <img src={`/vault/${cut}/${still ? '0097' : '0001'}.webp`} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
+      <img src={vaultFile(`${cut}/${still ? '0097' : '0001'}.webp`)} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
       <canvas ref={canvas} className={cn('absolute inset-0 size-full object-cover motion-reduce:hidden', !ready && 'opacity-0')} />
       <div className="chapter-shade absolute inset-0 motion-reduce:hidden" />
     </div>

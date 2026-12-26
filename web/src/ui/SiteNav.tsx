@@ -12,6 +12,7 @@ const LINKS = [
 ]
 const COMPACT_AFTER = 80
 const BAR_MIDDLE = 44
+const READ_MS = 100
 
 /**
  * A floating bar on every page. It draws in to a short pill once you scroll, and turns dark over dark sections.
@@ -51,7 +52,7 @@ export function SiteNav({ action }: { action?: ReactNode }) {
         className={cn(
           'site-bar pointer-events-auto relative mx-auto flex h-14 items-center justify-between gap-2 rounded-full border pr-1.5 pl-4 sm:pl-5',
           compact ? 'max-w-[54rem]' : 'max-w-[90rem]',
-          onDark ? 'border-paper/25 bg-night/75 text-paper' : 'border-ink/20 bg-page/80 text-ink',
+          onDark ? 'border-paper/25 bg-night/75 text-paper pointer-coarse:bg-night' : 'border-ink/20 bg-page/80 text-ink pointer-coarse:bg-page',
         )}
       >
         <a href="#" onClick={close} className="flex min-h-11 items-center gap-2 text-lg font-semibold tracking-tight">
@@ -101,11 +102,20 @@ function useBar() {
       })
       setBar((old) => (old.compact === compact && old.dark === dark ? old : { compact, dark }))
     }
+    // Measuring on every step of a scroll would hold the scroll up. Ten times a second is as quick as the bar can turn.
+    let wait = 0
+    const soon = () => {
+      wait ||= window.setTimeout(() => {
+        wait = 0
+        read()
+      }, READ_MS)
+    }
     read()
-    window.addEventListener('scroll', read, { passive: true })
+    window.addEventListener('scroll', soon, { passive: true })
     window.addEventListener('resize', read)
     return () => {
-      window.removeEventListener('scroll', read)
+      window.clearTimeout(wait)
+      window.removeEventListener('scroll', soon)
       window.removeEventListener('resize', read)
     }
   }, [])

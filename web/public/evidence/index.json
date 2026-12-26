@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T10:31:21.587Z",
+  "generatedAt": "2026-12-26T14:22:36.269Z",
   "contractSource": "f88cdff423031017d36306628898cd0b738ecaca083642dfc9ec4bee6e1fca00",
   "files": [
     {
@@ -8,7 +8,7 @@
       "kind": "on-chain",
       "what": "Addresses, code and whether Sourcify matches the source.",
       "status": "ready",
-      "sha256": "b220e7c5cd4460f785135eaad99f171840e2e37ea3dbf5741a013496f60c2631"
+      "sha256": "84dbbb19c347b3da910d3ab28faf0e44d2f7347e4d509a07bd3a4fbbe8bfdd21"
     },
     {
       "file": "testnet-run.json",
@@ -56,7 +56,7 @@
       "kind": "local test",
       "what": "The site in Chromium, Firefox, WebKit and phone sizes.",
       "status": "ready",
-      "sha256": "aa41cb34ab59ee2d5e205f9fcb323ef64fa32af3bbfee8b957390b2f54550cde"
+      "sha256": "0f3e17ea547a695d61f6c68ad276341fc71603dfc1ec4f8ccede2e4464de09b1"
     }
   ]
 }

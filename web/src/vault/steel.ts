@@ -1,3 +1,4 @@
+import { vaultFile } from './file'
 import { BackSide, BoxGeometry, Color, DoubleSide, CubeUVReflectionMapping, DataTexture, LinearFilter, Mesh, MeshBasicMaterial, MeshStandardMaterial, PMREMGenerator, RGBFormat, Scene, UnsignedInt5999Type, type Mapping, type Texture, type WebGLRenderer, type WebGLRenderTarget } from 'three'
 
 type Look = { color: string; roughness: number; metal?: 0; grain?: 'ring' | 'cast' }
@@ -71,7 +72,7 @@ export function studio(gl: WebGLRenderer): WebGLRenderTarget {
 }
 
 export async function loadStudio(): Promise<Texture> {
-  const response = await fetch('/vault/studio.bin', { priority: 'low' })
+  const response = await fetch(vaultFile('studio.bin'), { priority: 'low' })
   if (!response.ok || !response.body) throw new Error(`The light for the door did not load: ${response.status}.`)
   const bytes = await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
   const [width, height] = new Uint32Array(bytes, 0, 2)
