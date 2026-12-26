@@ -1,4 +1,4 @@
-"""The object at the top of the home page: two equal glass bars, one above the other. Together they are the logo, an equals sign.
+"""The object at the top of the home page: the logo in glass, a kingfisher with a dark head and a rose breast.
 
 It has no background. publish.sh lays it on the colour of the page, so it floats there without a frame.
 
@@ -9,13 +9,14 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
+import bird  # noqa: E402
 import bpy  # noqa: E402
 import kit  # noqa: E402
 
 LENGTH = 144  # frames in a loop, at 24 a second
 SIZE = (1080, 1080)
-LONG, DEEP, TALL = 4.2, 1.25, 1.0  # one bar
-GAP = 0.86  # from the middle to the axis of each bar
+SCALE = 0.055  # one unit of the logo
+DEEP = 1.05
 
 
 def tinted(name, color, density):
@@ -28,9 +29,26 @@ def tinted(name, color, density):
     return material
 
 
-def anodised(name, color):
-    """Coloured metal. Paint in one flat blue looked like plastic; metal shows the light and the dark of the room along its length."""
-    material, _, _ = kit._principled(name, Base_Color=(*color, 1), Metallic=0.75, Roughness=0.42)
+def fading(name, stops, start, end, metallic, roughness, light=0.0):
+    """Colour that changes from one place on the logo to another, as in the flat drawing. `start` and `end` are places on its field."""
+    material, tree, shader = kit._principled(name, Metallic=metallic, Roughness=roughness)
+    where, ramp = tree.nodes.new("ShaderNodeTexCoord"), tree.nodes.new("ShaderNodeValToRGB")
+    along = tree.nodes.new("ShaderNodeVectorMath")
+    along.operation = "DOT_PRODUCT"
+    (x1, y1), (x2, y2) = (((x - bird.MIDDLE[0]) * SCALE, (bird.MIDDLE[1] - y) * SCALE) for x, y in (start, end))
+    size = (x2 - x1) ** 2 + (y2 - y1) ** 2
+    along.inputs[1].default_value = ((x2 - x1) / size, (y2 - y1) / size, 0)
+    shift = tree.nodes.new("ShaderNodeMath")
+    shift.operation = "SUBTRACT"
+    shift.inputs[1].default_value = (x1 * (x2 - x1) + y1 * (y2 - y1)) / size
+    steps = ramp.color_ramp.elements
+    while len(steps) < len(stops):
+        steps.new(0.5)
+    for step, (at, color) in zip(steps, stops):
+        step.position, step.color = at, (*color, 1)
+    for one, two in ((where.outputs["Object"], along.inputs[0]), (along.outputs["Value"], shift.inputs[0]), (shift.outputs[0], ramp.inputs[0]), (ramp.outputs[0], shader.inputs["Base Color"]), (ramp.outputs[0], shader.inputs["Emission Color"])):
+        tree.links.new(one, two)
+    shader.inputs["Emission Strength"].default_value = light  # a little of its own, so that the pink stays pink in a blue room
     return material
 
 
@@ -58,13 +76,11 @@ def flag(name, at, size):
     card.visible_camera = card.visible_shadow = card.visible_diffuse = False
 
 
-def bar(name, height, glass, blue):
-    root = kit.empty(name, at=(0, 0, height))
-    block = kit.box("Block", (LONG, DEEP, TALL), glass, parent=root, bevel=0.2)
-    block.modifiers["Bevel"].segments = 10
-    # A solid heart. It keeps the bar blue from every side, and shows how thick the glass around it is.
-    heart = kit.box("Heart", (LONG - 0.62, DEEP - 0.62, TALL - 0.56), blue, parent=root, bevel=0.1)
-    heart.modifiers["Bevel"].segments = 6
+def piece(name, outline, glass, heart):
+    root = kit.empty(name)
+    bird.plate("Block", bird.rounded(outline, 3.2), DEEP, SCALE, glass, root, 0.11, 8)
+    # A solid heart. It keeps the colour from every side, and shows how thick the glass around it is.
+    bird.plate("Heart", bird.rounded(bird.shrunk(outline, 3), 2), DEEP - 0.36, SCALE, heart, root, 0.06, 6)
     return root
 
 
@@ -78,8 +94,10 @@ def build():
     scene.view_settings.look = "None"
     scene.view_settings.exposure = -0.35
     room((0.01, 0.02, 0.08), (0.16, 0.25, 0.58), (1.5, 1.8, 2.3), (1.25, 1.27, 1.3))
-    glass = tinted("Tinted", (0.16, 0.36, 1.0), 0.45)
-    blue = anodised("Anodised blue", (0.02, 0.13, 1.0))
+    smoke = tinted("Smoke", (0.42, 0.62, 1.0), 0.32)
+    rose = tinted("Rose", (1.0, 0.72, 0.84), 0.22)
+    ink = fading("Ink", ((0, (0.13, 0.33, 0.8)), (0.28, (0.014, 0.04, 0.11)), (0.62, (0.002, 0.005, 0.012))), (72, 20), (38, 44), 0.6, 0.36, 0.12)
+    pink = fading("Pink", ((0, (0.35, 0.58, 1.0)), (0.32, (0.72, 0.42, 0.8)), (0.62, (1.0, 0.42, 0.62)), (1, (0.95, 0.32, 0.53))), (72, 44), (50, 92), 0.15, 0.34, 0.35)
     kit.softbox("Key", (-4.5, -5, 6), (0, 0, 0), (3.2, 3.2), 620, (1, 0.98, 0.95))
     kit.softbox("Rim", (5, 2.5, 2.5), (0, 0, 0), (1, 5), 380, (0.75, 0.85, 1.0))
     kit.softbox("Strip", (0, -3.5, 5.5), (0, 0, 0), (7, 0.45), 200)
@@ -87,18 +105,19 @@ def build():
     kit.softbox("Front", (2.5, -8, 3.6), (0, 0, 0), (5, 1.6), 260, (0.9, 0.95, 1.0))
     flag("Left", (-6, -1.5, 0.3), (1.2, 5))
     flag("Right", (6.5, -3, 0), (1.0, 5))
-    group = kit.empty("Pair")
-    bars = [bar("Upper", GAP, glass, blue), bar("Lower", -GAP, glass, blue)]
-    for one in bars:
-        one.parent = group
+    turn = kit.empty("Turn")
+    stand = kit.empty("Stand", turn)
+    stand.rotation_euler[0] = math.radians(90)  # the plates lie flat, and the logo stands
+    head, breast = piece("Head", bird.HEAD, smoke, ink), piece("Breast", bird.BREAST, rose, pink)
+    bird.eye(DEEP + 0.03, SCALE, kit.enamel("White", (0.93, 0.93, 0.92), 0.35), head)
+    head.parent = breast.parent = stand
 
     def pose(frame):
         t = 2 * math.pi * (frame - 1) / LENGTH
-        yield group, "rotation_euler", 2, math.radians(-24 + 14 * math.sin(t))
-        yield group, "rotation_euler", 0, math.radians(3 * math.cos(t))
-        for side, one in zip((1, -1), bars):
-            yield one, "location", 2, side * GAP + 0.09 * side * math.sin(t + 0.6)
-            yield one, "location", 0, side * 0.2 * math.sin(t)
+        yield turn, "rotation_euler", 2, math.radians(-20 + 15 * math.sin(t))
+        yield turn, "rotation_euler", 0, math.radians(3 * math.cos(t))
+        yield head, "location", 1, 0.05 + 0.05 * math.sin(t + 0.6)
+        yield breast, "location", 1, -0.05 - 0.05 * math.sin(t + 0.6)
 
     kit.bake(1, LENGTH + 1, pose)
     cam = kit.camera(70)

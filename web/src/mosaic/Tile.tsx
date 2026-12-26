@@ -20,7 +20,7 @@ export function Tile({ shape, back, front, className }: TileLook & { className?:
   return (
     <div className={cn('tile size-(--tile) shrink-0 overflow-hidden', className)} style={{ background: back, color: front }}>
       {shape === 'mark' ? (
-        <Mark className="size-full p-[20%]" />
+        <Mark tone="flat" className="size-full p-[18%]" />
       ) : (
         shape !== 'plain' && (
           <svg viewBox="0 0 40 40" className="tile-art block size-full">

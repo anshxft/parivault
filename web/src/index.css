@@ -408,16 +408,16 @@
     animation: shelve 1000ms var(--ease-in-out) 250ms backwards;
   }
   /*
-   * The glass bars, as large as their place allows. In the square picture they and their shadow stand between 22% and 98% of
-   * the height and 15% and 87% of the width, so the empty edge may reach over the place, and the middle is lower than the half.
+   * The glass bird, as large as its place allows. In the square picture it and its shadow stand between 9% and 98% of the
+   * height and 18% and 83% of the width, so the empty edge may reach over the place, and the middle is lower than the half.
    */
-  .bars {
-    --side: min(124cqw, 131cqh, 46rem);
+  .bird {
+    --side: min(148cqw, 113cqh, 47rem);
     position: absolute;
     width: var(--side);
     height: var(--side);
-    left: calc(50cqw - var(--side) * 0.51);
-    top: calc(50cqh - var(--side) * 0.6);
+    left: calc(50cqw - var(--side) * 0.507);
+    top: calc(50cqh - var(--side) * 0.53);
   }
   /* The object on the first screen. Its film is on white, and multiplied with the page white is the page. See /blender/lay.py. */
   .afloat {
@@ -429,7 +429,7 @@
   .floating::before {
     content: '';
     position: absolute;
-    inset: 84% 14% 4%;
+    inset: 89% 14% 2% 32%;
     background: radial-gradient(closest-side, rgb(157 181 239 / 0.55), transparent);
     animation: shadow-breathe 5s var(--ease-float) infinite alternate;
   }

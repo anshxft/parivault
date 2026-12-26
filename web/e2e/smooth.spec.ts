@@ -1,28 +1,28 @@
 import { expect, openLanding, test, wholePage } from './setup'
 
-test('the first screen shows the glass bars, and the vault waits below', async ({ page, hasTouch }) => {
+test('the first screen shows the glass bird, and the vault waits below', async ({ page, hasTouch }) => {
   await openLanding(page)
-  // Phones get a light floating picture of the bars in place of the film.
+  // Phones get a light floating picture of the bird in place of the film.
   if (hasTouch) await expect(page.locator('main img[src*="/vault/hero-still.webp?v="]')).toBeInViewport()
   else await expect(page.locator('main video').first()).toHaveAttribute('poster', /\/vault\/hero\.webp\?v=/)
 })
 
-test('the words and the glass bars fit on the first screen', async ({ page }) => {
+test('the words and the glass bird fit on the first screen', async ({ page }) => {
   await openLanding(page)
   const height = page.viewportSize()!.height
-  const { width, bars, buttons, mosaic } = await page.evaluate(() => {
-    const picture = document.querySelector('main .bars')!.getBoundingClientRect()
+  const { width, bird, buttons, mosaic } = await page.evaluate(() => {
+    const picture = document.querySelector('main .bird')!.getBoundingClientRect()
     return {
       width: picture.width,
-      bars: { top: picture.top + picture.height * 0.24, bottom: picture.top + picture.height * 0.8 }, // without the empty edge of the picture
+      bird: { top: picture.top + picture.height * 0.095, bottom: picture.top + picture.height * 0.91 }, // without the empty edge of the picture
       buttons: document.querySelector('main a[href="#demo"]')!.getBoundingClientRect().bottom,
       mosaic: document.querySelector('main .mosaic')!.getBoundingClientRect().top,
     }
   })
   expect(width).toBeGreaterThan(180)
   expect(buttons).toBeLessThan(height)
-  expect(bars.top).toBeGreaterThan(60)
-  expect(bars.bottom).toBeLessThanOrEqual(height)
+  expect(bird.top).toBeGreaterThan(60)
+  expect(bird.bottom).toBeLessThanOrEqual(height)
   expect(mosaic).toBeGreaterThanOrEqual(height)
 })
 

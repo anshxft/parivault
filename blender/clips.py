@@ -8,6 +8,7 @@ import random
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
+import bird  # noqa: E402
 import bpy  # noqa: E402
 import kit  # noqa: E402
 import vault  # noqa: E402
@@ -46,17 +47,16 @@ def wall(at=0.45):
 
 
 def coin_mesh(m, name="Coin"):
-    """A plain metal disc with an equals sign let into it. Every one is the same, which is the point."""
+    """A plain metal disc with the logo let into it. Every one is the same, which is the point."""
     root = kit.turned(name, [(0, 0), (0.93, 0), (0.98, 0.02), (1.0, 0.06), (1.0, 0.14), (0.98, 0.18), (0.93, 0.2), (0.85, 0.2), (0.82, 0.185), (0.8, 0.165), (0, 0.165)], m["turned"], steps=200)
-    for y in (-0.17, 0.17):
-        kit.box("Bar", (0.74, 0.17, 0.05), m["blue"], (0, y, 0.16), root, 0.02)
+    bird.crest(root, 0.0132, 0.16, m["turned"])
     return root
 
 
 def tree_copy(root, name):
     twin = kit.copy_of(root, name)
     for child in root.children:
-        kit.copy_of(child, f"{name} {child.name}", twin)
+        tree_copy(child, f"{name} {child.name}").parent = twin
     return twin
 
 
@@ -78,13 +78,13 @@ def moving_door(bolt_time):
 
 
 def dial():
-    """The core makes half a turn while the pins go home, and turns back."""
+    """The core goes round once while the pins go home, and turns back."""
     parts, pins = moving_door(lambda frame, i: there_and_back(frame, 14 + i * 0.4, 28 + i * 0.4, 58 + i * 0.4, 72 + i * 0.4))
 
     def pose(frame):
         yield from pins(frame)
         turn = there_and_back(frame, 8, 44, 54, 92)
-        yield parts["dial"], "rotation_euler", 2, math.pi * turn
+        yield parts["dial"], "rotation_euler", 2, 2 * math.pi * turn
         yield parts["wheel"], "rotation_euler", 2, -math.pi / 2 * turn
 
     kit.bake(1, LENGTH, pose)
@@ -144,8 +144,7 @@ def scale():
         column = kit.turned("Column", [(0, -1.2), (0.52, -1.2), (0.52, 1.52), (0.5, 1.55), (0, 1.55)], block, steps=120)
         cap = kit.turned("Cap", [(0, 0.2), (0.5, 0.2), (0.54, 0.17), (0.56, 0.12), (0.56, 0.0), (0, 0.0)], m["turned"], column, steps=160)
         cap.location[2] = 1.55
-        for y in (-0.095, 0.095):
-            kit.box("Mark", (0.42, 0.1, 0.02), m["blue"], (0, y, 0.2), cap, 0.008)
+        bird.crest(cap, 0.0078, 0.2, m["turned"], 0.02)
         rods.append((side, x, column))
 
     def pose(frame):
@@ -285,8 +284,7 @@ def clock():
     kit.turned("Case", vault.rounded([(0, 0), (2.05, 0), (2.05, 0.3), (2.0, 0.4), (1.88, 0.45), (0, 0.45)]), m["navy"], face, steps=200)
     kit.turned("Rim", vault.rounded([(2.05, 0), (2.18, 0), (2.2, 0.03), (2.2, 0.2), (2.15, 0.25), (2.08, 0.25), (2.05, 0.2)]), m["aluminium"], face, steps=200)
     kit.turned("Hub", [(0, 0.62), (0.88, 0.62), (0.94, 0.6), (0.96, 0.55), (0.96, 0.45)], m["turned"], face, steps=200)
-    for y in (-0.17, 0.17):
-        kit.box("Mark", (0.72, 0.17, 0.02), m["navy"], (0, y, 0.622), face, 0.008)
+    bird.crest(face, 0.0132, 0.622, m["turned"], 0.02)
     lamps = vault.ring_of(kit.box("Lamp", (0.3, 0.052, 0.05), m["lamp"], parent=face, bevel=0.02), 60, 1.38, 0.46, face)
     hand = kit.empty("Hand", face, (0, 0, 0.52))
     kit.box("Pointer", (0.5, 0.04, 0.03), m["polished"], (1.33, 0, 0), hand, 0.012)

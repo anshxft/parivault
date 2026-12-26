@@ -28,7 +28,7 @@ const currentPage = (): Hash => (window.location.hash in PAGES ? (window.locatio
 // Asked for together with the page's code. The browser would otherwise find it only after that code has run.
 if (['#demo', '#challenge', '#proof', '#fund'].includes(currentPage())) preload(HEADER_PICTURE, { as: 'image', fetchPriority: 'high' })
 
-// A phone gets the picture of the glass bars. A computer plays the film, and asks for its first picture by itself.
+// A phone gets the picture of the glass bird. A computer plays the film, and asks for its first picture by itself.
 if (currentPage() === '' && window.location.hash === '' && TOUCH) preload(vaultFile('hero-still.webp'), { as: 'image', fetchPriority: 'high' })
 
 export function Root() {
@@ -57,7 +57,7 @@ function Opening({ home }: { home: boolean }) {
       <p role="status" className="sr-only">Opening Parivault</p>
       <div aria-hidden="true">
         <div className="fixed inset-x-3 top-3 flex h-14 items-center gap-2 rounded-full border border-ink/20 bg-page/80 px-5 text-lg font-semibold tracking-tight sm:inset-x-5 sm:top-4">
-          <Mark className="w-7" /> Parivault
+          <Mark className="w-8" /> Parivault
         </div>
         <div className={home ? 'mx-auto max-w-[90rem] px-5 pt-32 sm:px-8' : 'mx-2 mt-2 min-h-[70svh] rounded-[1.75rem] bg-sky px-5 pt-28 sm:mx-3 sm:mt-3 sm:px-8'}>
           <div className="mx-auto max-w-7xl space-y-4">

@@ -12,9 +12,13 @@ const LOOKS: Record<string, Look> = {
   Anodised: { color: '#14203a', roughness: 0.42, grain: 'cast' },
   Glass: { color: '#0c2350', roughness: 0.07, metal: 0 },
   Blue: { color: '#1f4fd8', roughness: 0.24, metal: 0 },
+  'Crest dark': { color: '#0d151b', roughness: 0.28, metal: 0 },
+  'Crest pink': { color: '#f294bb', roughness: 0.28, metal: 0 },
 }
 /** Lines of light on the door, and the band of a pin that has gone home. */
 export const LIT = '#b4c8ff'
+/** The breast of the bird in the glass, which is lit too. */
+const LIT_ROSE = '#f7a8c9'
 
 const NOISE = `
 float hash1(float n) { return fract(sin(n) * 43758.5453); }
@@ -24,7 +28,7 @@ float mottled(vec3 p) { return line(p.x * 7.0 + line(p.y * 9.0) * 3.0) * line(p.
 /** Fine marks of the lathe, or the grain of blasted metal, as small changes in roughness. */
 export function surface(name: string): MeshStandardMaterial | MeshBasicMaterial {
   const look = LOOKS[name]
-  if (!look) return new MeshBasicMaterial({ color: LIT, toneMapped: false })
+  if (!look) return new MeshBasicMaterial({ color: name === 'Crest rose' ? LIT_ROSE : LIT, toneMapped: false })
   const material = new MeshStandardMaterial({ color: look.color, roughness: look.roughness, metalness: look.metal ?? 1, side: DoubleSide })
   const { grain } = look
   if (!grain) return material

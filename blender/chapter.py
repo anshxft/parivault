@@ -29,7 +29,7 @@ def pose(frame):
     yield parts["hinge"], "rotation_euler", 1, OPEN * (1 - kit.span(frame, *SHUT))
     turn = kit.span(frame, *SPIN)
     yield parts["wheel"], "rotation_euler", 2, -turn * math.radians(270)
-    yield parts["dial"], "rotation_euler", 2, kit.span(frame, 104, 142) * math.radians(180)
+    yield parts["dial"], "rotation_euler", 2, kit.span(frame, 104, 142) * math.radians(360)  # once round, so that the bird ends upright
     for i, bolt in enumerate(parts["bolts"]):
         late = (i % vault.BOLTS) * 0.35
         yield bolt, "location", 2, vault.HOME + vault.THROW * kit.span(frame, THROW[0] + late, THROW[1] + late)

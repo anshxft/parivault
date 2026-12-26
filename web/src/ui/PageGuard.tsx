@@ -16,7 +16,7 @@ export class PageGuard extends Component<{ children: ReactNode }, { failed: bool
 function NotOpened() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-2xl flex-col items-start justify-center px-5 py-24 sm:px-8">
-      <Mark className="w-10" />
+      <Mark className="w-14" />
       <h1 className="title mt-8">This page did not open</h1>
       <p role="alert" className="mt-5 max-w-[48ch] text-lg leading-relaxed">The connection may have dropped. Check it, then try again.</p>
       <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">

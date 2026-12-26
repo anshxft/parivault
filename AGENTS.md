@@ -27,8 +27,10 @@ always run `git pull --rebase` right before the push. If both changed the same l
 
 - The name, the colours in `web/src/index.css`, the Host Grotesk and DM Mono typefaces, the vault door, its films and
   the scroll scenes. The look since December 2026 is warm white, sky blue and cobalt, with a smooth navy and aluminium vault.
-  The home page opens with two equal glass bars, the logo in glass, and not with the vault. Do not
-  bring back the green colours or the old door with a wheel.
+  The home page opens with the logo in glass, and not with the vault. Do not bring back the green colours, the old door
+  with a wheel or the old logo, an equals sign.
+- The logo is a kingfisher: a black head with blue light on its back, and a rose breast. It has one outline, in
+  `web/src/ui/Mark.tsx`, `brand/mark.svg` and `blender/bird.py`. Change all three together, or none.
 - The page addresses: `#demo`, `#challenge`, `#lab`, `#privacy`, `#proof`, `#fund`, and the section ids on the home page.
 - What each role can see. No feature may reveal an amount, a direction, the live cash or a total over fewer than three wallets, in
   the interface, in a log or in a public file.

@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-26T20:14:37.286Z",
+  "ranAt": "2026-12-26T21:03:46.643Z",
   "note": "Run by Playwright on a computer. WebKit is not Safari on an iPhone, and the phones are screen sizes, not devices.",
   "browsers": [
     {
@@ -95,8 +95,8 @@
     "the lab tells a story step by step, also with 10,000 people",
     "the story plays by itself only when asked",
     "each role sees what the rules allow, and a refusal says why",
-    "the first screen shows the glass bars, and the vault waits below",
-    "the words and the glass bars fit on the first screen",
+    "the first screen shows the glass bird, and the vault waits below",
+    "the words and the glass bird fit on the first screen",
     "every rendered file has an address that changes with its content",
     "a link to a section lower down arrives there",
     "#demo asks for its rendered files by their changing address",

@@ -20,9 +20,9 @@ const NEAR = 4 // columns either side of the middle that are in view before you 
 export function Hero() {
   return (
     <section aria-labelledby="hero-title" className="relative overflow-x-clip pt-20 pb-16 sm:pt-24">
-      {/* The words and the bars fill the first screen exactly. On a phone the state of the round comes right after it. */}
+      {/* The words and the bird fill the first screen exactly. On a phone the state of the round comes right after it. */}
       <div className="mx-auto max-w-[90rem] px-5 sm:px-8 lg:grid lg:min-h-[min(calc(100svh-6rem),75rem)] lg:grid-cols-[1.2fr_1fr] lg:grid-rows-[1fr_auto_auto_1fr] lg:gap-x-10">
-        <div className="grid min-h-[calc(100svh-5rem)] grid-rows-[auto_minmax(10rem,1fr)] sm:min-h-[calc(100svh-6rem)] lg:contents">
+        <div className="grid min-h-[calc(100svh-5rem)] grid-rows-[auto_minmax(7.5rem,1fr)] sm:min-h-[calc(100svh-6rem)] lg:contents">
           <div className="lg:row-start-2">
             <h1 id="hero-title" className="text-[clamp(1.75rem,9.4vw,4.75rem)] leading-[1.06] lg:text-[clamp(3rem,5vw,4.7rem)]">
               <span className="sr-only">Private withdrawals, deposits and balances. Fair settlement.</span>
@@ -48,7 +48,7 @@ export function Hero() {
               )}
             </div>
           </div>
-          <Bars />
+          <Bird />
         </div>
         <div className="lg:col-start-1 lg:row-start-3">
           <RoundStatus />
@@ -59,27 +59,27 @@ export function Hero() {
   )
 }
 
-const BARS_PLACE = '@container-size pointer-events-none relative mt-3 lg:mt-0 lg:col-start-2 lg:row-span-4 lg:row-start-1'
+const BIRD_PLACE = '@container-size pointer-events-none relative mt-3 lg:mt-0 lg:col-start-2 lg:row-span-4 lg:row-start-1'
 
 /**
- * Two equal glass bars, the logo in glass. They stand on the page itself, without a frame. A phone gets one picture with real
+ * The logo in glass: a kingfisher. It stands on the page itself, without a frame. A phone gets one picture with real
  * transparency that floats: a film would have to be blended with the page, and some phones draw its white ground instead.
  */
-function Bars() {
+function Bird() {
   const box = useRef<HTMLDivElement>(null)
   const visible = useOnScreen(box)
   if (TOUCH) {
     return (
-      <div ref={box} aria-hidden="true" className={BARS_PLACE}>
-        <div data-paused={!visible} className="floating bars">
+      <div ref={box} aria-hidden="true" className={BIRD_PLACE}>
+        <div data-paused={!visible} className="floating bird">
           <img src={vaultFile('hero-still.webp')} alt="" width={864} height={864} fetchPriority="high" className="size-full" />
         </div>
       </div>
     )
   }
   return (
-    <div aria-hidden="true" className={BARS_PLACE}>
-      <div className="afloat bars">
+    <div aria-hidden="true" className={BIRD_PLACE}>
+      <div className="afloat bird">
         <Clip name="hero" className="bg-white" />
       </div>
     </div>

@@ -4,6 +4,7 @@ A soft square of ceramic and aluminium with nothing to grab: 24 pins slide outwa
 """
 import math
 
+import bird
 from kit import BLUE, box, copy_of, empty, enamel, frosted, glow, materials, pill, softbox, turned
 
 BOLTS = 24
@@ -63,8 +64,7 @@ def _door(m, door):
     turned("Plug", rounded([(2.0, -0.48), (1.98, -0.5), (1.98, -0.86), (1.94, -0.92), (1.86, -0.95), (0, -0.95)]), m["navy"], door, 0.0, 200)
     turned("Back light", rounded([(1.5, -0.95), (1.5, -0.958), (1.53, -0.958), (1.53, -0.95)]), m["light"], door, 0.0, 200)
     turned("Back plate", rounded([(0, -1.0), (1.32, -1.0), (1.37, -0.985), (1.38, -0.95)]), m["aluminium"], door, 0.0, 200)
-    for y in (-0.24, 0.24):
-        box("Back mark", (1.1, 0.24, 0.02), m["navy"], (0, y, -1.004), door, 0.009)
+    bird.crest(door, 0.0205, -1.004, m["aluminium"], 0.02).rotation_euler[1] = math.pi  # it faces the room when the door is open
 
 
 def _bolts(m, door):
@@ -97,8 +97,7 @@ def _core(m, door):
     lens = [(0.775 * math.cos(a), 0.12 + 0.1 * math.sin(a)) for a in [math.pi / 2 * i / 16 for i in range(17)]]
     turned("Lens", lens[:-1] + [(0, 0.22)], m["glass"], dial, 0.0, 120)
     _arc("Arc", 0.6, 0.5, 5.28, 0.014, 0.12 + 0.1 * math.sqrt(1 - (0.6 / 0.775) ** 2) + 0.002, m["light"], dial)
-    for y in (-0.105, 0.105):
-        box("Equals", (0.46, 0.1, 0.02), m["light"], (0, y, 0.213), dial, 0.009)
+    bird.crest(dial, 0.0092, 0.216, m["navy"], 0.02, m["light"], glow("Crest rose", (1.0, 0.26, 0.66), 1.5))
     return wheel, dial
 
 

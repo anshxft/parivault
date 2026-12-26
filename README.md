@@ -1,22 +1,51 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/mark-light.svg" />
+  <img src="brand/mark.svg" alt="The Parivault logo, a kingfisher" width="120" />
+</picture>
+
 # Parivault
 
-Parivault V3 is a testnet fund with encrypted withdrawals. When cash runs short, each request in a round receives the same
-proportion. Batching removes the race within that round. Zama FHE lets the fund compute the split without publishing individual
-requests.
+**Private deposits. Fair settlement.**
+
+A fund on BNB Chain that keeps every deposit and withdrawal encrypted with Zama FHE.<br />
+When cash runs short, everyone in the round gets the same share of what they asked for.
+
+[Website](https://parivault.vercel.app) &nbsp; [Bank run challenge](https://parivault.vercel.app/#challenge) &nbsp; [Demo](https://parivault.vercel.app/#demo) &nbsp; [Live proof](https://parivault.vercel.app/#proof) &nbsp; [Judge guide](docs/JUDGE_GUIDE.md)
+
+[![checks](https://github.com/anshxft/parivault/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/anshxft/parivault/actions/workflows/checks.yml)
+
+</div>
+
+<a href="https://parivault.vercel.app"><img src="docs/images/home.webp" alt="The home page: the words Private deposits, Fair settlement, beside a glass kingfisher" width="100%" /></a>
+
+> Testnet software with play money. Nobody outside the project has audited it. [What is not real yet](#what-is-not-real-yet)
+> says the rest.
+
+## In one minute
 
 | | |
 |---|---|
-| **Website** | [parivault.vercel.app](https://parivault.vercel.app) |
-| **Try it without a wallet** | [Bank run challenge](https://parivault.vercel.app/#challenge), [lab](https://parivault.vercel.app/#lab), [demo](https://parivault.vercel.app/#demo) |
-| **Check it** | [What the chain says right now](https://parivault.vercel.app/#proof), [who can see what](https://parivault.vercel.app/#privacy), [evidence files](evidence) |
-| **Fund on BNB testnet** | [`0x633a07ba296Ae35699914A2fb9f289c1DfFA3B83`](https://testnet.bscscan.com/address/0x633a07ba296Ae35699914A2fb9f289c1DfFA3B83), [verified source](https://repo.sourcify.dev/97/0x633a07ba296Ae35699914A2fb9f289c1DfFA3B83) |
-| [User guide](docs/USER_GUIDE.md) | Walk through the simulation, inspect permissions and read the live status |
-| [HackQuest draft](docs/HACKQUEST.md) | Project summary, intended users, pilot and evidence links |
-| [Demo and submission kit](docs/DEMO_KIT.md) | Three-minute recording script, checklist and draft copy |
-| [Judge guide](docs/JUDGE_GUIDE.md) | 60 seconds, or three minutes for engineers |
+| **The problem** | In a public queue everyone sees who leaves. The first ones out get paid, so everybody runs. |
+| **The idea** | Requests are encrypted and collected in rounds. Nobody in a round can be faster than the others. |
+| **The result** | The contract works out one share for the whole round, on numbers it never decrypts. |
+| **See it** | [Play a bank run](https://parivault.vercel.app/#challenge) against three kinds of fund. No wallet needed. |
+| **Check it** | The [proof page](https://parivault.vercel.app/#proof) asks BNB testnet, Sourcify and Zama while you watch. |
 
-Built on Zama FHEVM and BNB Chain for the Zama Developer Program, Season 6. It runs on testnet with play money and has not been
-audited. The name joins *pari passu*, an equal share for everyone, and *vault*.
+It is built for the Zama Developer Program, Season 6. The name joins *pari passu*, an equal share for everyone, and *vault*.
+
+## A look around
+
+| Live through a bank run | See who can read what |
+|---|---|
+| [![The bank run challenge](docs/images/challenge.webp)](https://parivault.vercel.app/#challenge) | [![The privacy page](docs/images/privacy.webp)](https://parivault.vercel.app/#privacy) |
+| You make one decision, and three funds show what it costs. | The same round as you, the council and a stranger see it. |
+| **Check the evidence** | **Stress a whole fund** |
+| [![The proof page](docs/images/proof.webp)](https://parivault.vercel.app/#proof) | [![The lab](docs/images/lab.webp)](https://parivault.vercel.app/#lab) |
+| Each answer is asked for while you look. | Many people over many rounds, in your browser. |
+
+<img src="docs/images/phones.webp" alt="The home page, the challenge and the proof page on a phone" width="100%" />
 
 ## The problem
 
@@ -43,18 +72,16 @@ or guarantee liquidity. [See how a fund administrator could test it](docs/JUDGE_
 
 At every close the contract also tests whether it holds what it owes, and anyone can read the yes or no.
 
-## The council and the interest
+```mermaid
+flowchart LR
+  you["You"] -- "encrypted move" --> fund["Parivault"]
+  council["Council, 2 of 3"] -- "announces locks two rounds ahead" --> fund
+  anyone["Anyone, or the keeper"] -- "closes rounds" --> fund
+  fund -- "same share for everyone" --> you
+  fund -- "yes or no: holds what it owes" --> world["Everyone"]
+```
 
-**Two of three.** A council of three can put cash into a time lock, which stands for a slow asset. One member suggests an encrypted
-amount and a second one has to agree. It can also read a closed round's totals. It cannot move, take or freeze anyone's money.
-
-**Two rounds of notice.** A lock starts two rounds after its announcement, so everyone has at least one whole round to leave first.
-It cannot take cash below a quarter of what the fund owes, and it lapses if nobody starts it in time.
-
-**Simulated interest.** While something is locked, every position earns the same public rate, paid from play money put in beforehand.
-The rate does not depend on how much is locked, because holders could then work that amount out from their own interest.
-
-The reasons are in [Design](docs/DESIGN.md), and the exact rules in the [economic model](docs/ECONOMIC_MODEL.md).
+The [architecture](docs/ARCHITECTURE.md) has the full picture.
 
 ## Who can see what
 
@@ -69,16 +96,18 @@ a separate threshold of three depositing wallets. Public disclosure requires at 
 Addresses and timing are public. A holder may infer the payout rate from their own settlement. The [threat model](docs/THREAT_MODEL.md) lists the limits that remain and
 five problems we found in our own fund and fixed, two of them leaks.
 
-```mermaid
-flowchart LR
-  you["You"] -- "encrypted move" --> fund["Parivault"]
-  council["Council, 2 of 3"] -- "announces locks two rounds ahead" --> fund
-  anyone["Anyone, or the keeper"] -- "closes rounds" --> fund
-  fund -- "same share for everyone" --> you
-  fund -- "yes or no: holds what it owes" --> world["Everyone"]
-```
+## The council and the interest
 
-The [architecture](docs/ARCHITECTURE.md) has the full picture.
+**Two of three.** A council of three can put cash into a time lock, which stands for a slow asset. One member suggests an encrypted
+amount and a second one has to agree. It can also read a closed round's totals. It cannot move, take or freeze anyone's money.
+
+**Two rounds of notice.** A lock starts two rounds after its announcement, so everyone has at least one whole round to leave first.
+It cannot take cash below a quarter of what the fund owes, and it lapses if nobody starts it in time.
+
+**Simulated interest.** While something is locked, every position earns the same public rate, paid from play money put in beforehand.
+The rate does not depend on how much is locked, because holders could then work that amount out from their own interest.
+
+The reasons are in [Design](docs/DESIGN.md), and the exact rules in the [economic model](docs/ECONOMIC_MODEL.md).
 
 ## Live on BNB testnet
 
@@ -97,6 +126,26 @@ This is version 3, built from the source here. Older versions are listed in [Dep
 On 25 December 2026 three test wallets of one person played a normal round, a shortage and a recovery on the public testnet. In the
 shortage half of the cash was locked and all three asked for everything. Each was paid 49.2% of what it held.
 [The file](evidence/testnet-run.json) has all 35 transactions, and the [proof page](https://parivault.vercel.app/#proof) shows them.
+
+## What has been tested
+
+These are the counts of the last recorded run. They come from [tests.json](evidence/tests.json),
+[mutations.json](evidence/mutations.json) and [browsers.json](evidence/browsers.json), which the test commands write.
+
+| What | Result | What it is |
+|---|---|---|
+| Contract tests | 93 passed, 0 failed | Rules, attacks, random rounds against a second version of the rules |
+| Keeper tests | 69 passed, 0 failed | The service that closes rounds |
+| Website logic | 49 passed, 0 failed | Money, shares and the simulator |
+| Website in browsers | 340 passed, 0 failed, 70 skipped | Chromium, Firefox, WebKit, and the screens of an Android phone and an iPhone |
+| Safeguards taken out one at a time | 40 of 40 noticed | Each time one is removed, a test has to fail |
+| Three rounds on BNB testnet | 35 transactions | [Real transactions](evidence/testnet-run.json), played by one person with three wallets |
+
+Skipped browser tests are ones that do not apply to that screen, or that read the live chain once on one browser instead of five
+times. The browsers run on a computer: WebKit is not Safari on an iPhone, and no test here used a real phone.
+[Testing](docs/TESTING.md) says how to repeat each check, and what the tests do not show.
+
+The site is also checked with axe for accessibility, with a keyboard, at 320 pixels wide, and with reduced motion.
 
 ## Run it
 
@@ -128,39 +177,30 @@ forge test --no-match-path "test/fork/*"
 Everything else you can run is in [Testing](docs/TESTING.md). The [keeper](docs/KEEPER.md) does the fund's routine work, and can be
 hosted for free.
 
-## Documents
-
-| | |
-|---|---|
-| [User guide](docs/USER_GUIDE.md) | Walk through the simulation, inspect permissions and read the live status |
-| [HackQuest draft](docs/HACKQUEST.md) | Project summary, intended users, pilot and evidence links |
-| [Demo and submission kit](docs/DEMO_KIT.md) | Three-minute recording script, checklist and draft copy |
-| [Judge guide](docs/JUDGE_GUIDE.md) | The short way through, and the questions we expect |
-| [Architecture](docs/ARCHITECTURE.md), [Design](docs/DESIGN.md) | The parts, and why they are built this way |
-| [Economic model](docs/ECONOMIC_MODEL.md), [Fairness](docs/FAIRNESS.md) | Who is paid what, and how we know |
-| [Confidentiality](docs/CONFIDENTIALITY.md), [Threat model](docs/THREAT_MODEL.md) | Who can read what, what we found and fixed, and the limits that remain |
-| [Safeguards](docs/SAFEGUARDS.md) | Fifteen questions about locks, rounds and power |
-| [Benchmarks](docs/BENCHMARKS.md), [Testing](docs/TESTING.md) | Encrypted work before and after, and how to repeat every check |
-| [Keeper](docs/KEEPER.md), [Deployment](docs/DEPLOYMENT.md), [Protocol report](docs/PROTOCOL_REPORT.md) | Running it, and what has run so far |
-| [Limitations](docs/LIMITATIONS.md), [Mainnet readiness](docs/MAINNET_READINESS.md) | What we would not claim |
-
 ## How it is built
 
-The folders are described in [Architecture](docs/ARCHITECTURE.md).
+| Part | Made with |
+|---|---|
+| [`contracts`](contracts) | Solidity 0.8.27, Zama FHEVM, OpenZeppelin confidential contracts, Foundry |
+| [`web`](web) | React 19, Vite, TypeScript, Tailwind, Three.js, GSAP, wagmi, Zama's React SDK |
+| [`keeper`](keeper) | Node. It closes rounds and returns locks, and has no special rights. [How to host it](docs/KEEPER.md) |
+| [`evidence`](evidence) | Test results and chain data as files, with a script that checks them |
+| [`blender`](blender) | The glass bird, the vault and the films, as Python for Blender |
 
-`.github/workflows/checks.yml` runs the tests, the linter and the builds, and checks the compiled creation bytecode against a pinned hash.
-Evidence validation checks the repository snapshot. The Proof page queries Sourcify separately.
+Amounts are ERC-7984 confidential USDC. Closing a round is the heaviest call. It takes 18.13M of the 20M units of encrypted work that
+one transaction may use, for any number of people. That leaves little room for new features in it. All costs are in
+[Benchmarks](docs/BENCHMARKS.md).
 
-Amounts are ERC-7984 confidential USDC. The contract uses OpenZeppelin's confidential contracts, and the website uses
-Zama's React SDK.
+[`checks.yml`](.github/workflows/checks.yml) runs the tests, the linter and the builds on every push, and compares the compiled
+creation bytecode with a pinned hash.
 
-Closing a round is the heaviest call. It takes 18.13M of the 20M units of encrypted work that one transaction may use, for any number
-of people. That leaves little room for new features in it. All costs are in [Benchmarks](docs/BENCHMARKS.md).
+<details>
+<summary>Render the pictures again</summary>
 
-To render the pictures again you need Blender 5.2 and ffmpeg. From `blender`:
+You need Blender 5.2 and ffmpeg. From `blender`:
 
 ```sh
-blender -b -P hero.py -- out/hero 1 144 1 85
+blender -b -P hero.py -- out/hero 1 144 1 100
 blender -b -P chapter.py -- out/wide wide 1 144 1 100
 blender -b -P chapter.py -- out/tall tall 1 144 1 100
 blender -b -P clips.py -- all out/clips 1 96 1 80
@@ -168,6 +208,20 @@ blender -b -P stills.py -- out/stills 100
 blender -b -P export.py -- ../web/public/vault/door.glb
 bash publish.sh hero wide tall clips stills
 ```
+
+</details>
+
+## Documents
+
+| For | Read |
+|---|---|
+| A first look | [Judge guide](docs/JUDGE_GUIDE.md), [User guide](docs/USER_GUIDE.md) |
+| How it works | [Architecture](docs/ARCHITECTURE.md), [Design](docs/DESIGN.md), [Economic model](docs/ECONOMIC_MODEL.md), [Fairness](docs/FAIRNESS.md) |
+| Privacy and safety | [Confidentiality](docs/CONFIDENTIALITY.md), [Threat model](docs/THREAT_MODEL.md), [Safeguards](docs/SAFEGUARDS.md) |
+| Proof | [Testing](docs/TESTING.md), [Benchmarks](docs/BENCHMARKS.md), [Protocol report](docs/PROTOCOL_REPORT.md), [Evidence files](evidence) |
+| Running it | [Keeper](docs/KEEPER.md), [Deployment](docs/DEPLOYMENT.md) |
+| Honest limits | [Limitations](docs/LIMITATIONS.md), [Mainnet readiness](docs/MAINNET_READINESS.md) |
+| The submission | [HackQuest draft](docs/HACKQUEST.md), [Demo kit](docs/DEMO_KIT.md) |
 
 ## What is not real yet
 

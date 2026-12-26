@@ -45,7 +45,7 @@ const Pieces = ({ parts }: { parts: Part[] }) => parts.map((part, i) => <mesh ke
 /** Where things sit on the door, from /blender/vault.py. */
 const HINGE: [number, number, number] = [2.95, 0, 0.1]
 const CORE_AT = 0.13
-const SPIN = Math.PI // half a turn, so that the equals sign ends level
+const SPIN = Math.PI // half a turn for the wheel, and a whole one for the glass, so that the bird ends upright
 const FOLLOW = 1.8
 const RESTING = 0.0005
 
@@ -62,7 +62,7 @@ function Stage({ bolts, locked, still, calm }: RoundView & Detail) {
     const ease = still ? 1 : 1 - Math.exp(-FOLLOW * Math.min(delta, 0.05))
     const turn = locked ? -SPIN : 0
     wheel.current.rotation.z += (turn - wheel.current.rotation.z) * ease
-    dial.current.rotation.z += (-turn - dial.current.rotation.z) * ease
+    dial.current.rotation.z += (-2 * turn - dial.current.rotation.z) * ease
     if (calm && Math.abs(turn - wheel.current.rotation.z) > RESTING) invalidate()
   })
 

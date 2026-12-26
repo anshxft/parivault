@@ -63,7 +63,7 @@ export function SiteFooter({ before, next }: { before?: ReactNode; next: Next })
           <div className="mt-2 rounded-[1.75rem] bg-page px-6 py-7 text-ink sm:px-8">
             <div className="grid grid-cols-2 gap-x-6 gap-y-7 sm:grid-cols-[1.1fr_1.35fr_1fr_1fr]">
               <div className="max-sm:col-span-2">
-                <p className="flex items-center gap-2 text-lg font-semibold"><Mark className="w-6" /> Parivault</p>
+                <p className="flex items-center gap-2 text-lg font-semibold"><Mark className="w-8" /> Parivault</p>
                 <p className="mt-2 max-w-[26ch] leading-relaxed">Encrypted withdrawals, and the same share for everyone in a round.</p>
               </div>
               {COLUMNS.map(({ name, links }) => (

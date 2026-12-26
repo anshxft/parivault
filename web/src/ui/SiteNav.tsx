@@ -55,7 +55,7 @@ export function SiteNav({ action }: { action?: ReactNode }) {
       >
         <a href="#" onClick={close} className="flex min-h-11 items-center gap-2 text-lg font-semibold tracking-tight">
           <span className="max-[390px]:sr-only">Parivault</span>
-          <Mark className="order-first w-7" />
+          <Mark tone={onDark ? 'light' : 'dark'} className="order-first w-8" />
         </a>
         <ul className="hidden items-center gap-4 text-[0.98rem] font-medium whitespace-nowrap md:flex lg:gap-7">
           {LINKS.map(({ href, label, about }) => (
