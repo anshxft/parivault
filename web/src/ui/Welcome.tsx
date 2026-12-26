@@ -21,17 +21,19 @@ export function Welcome({ connected }: { connected: boolean }) {
         <WayIn connected={connected} />
       </div>
       <div>
-        <h3 className="text-xl font-semibold">What you need</h3>
+        <h3 className="text-xl font-semibold">From nothing to your first move</h3>
         <ol className="mt-4 divide-y divide-ink/15 border-y border-ink/15 text-lg">
           <li className="py-4">1. A browser wallet such as MetaMask.</li>
+          <li className="py-4">2. BNB testnet, chain 97. The page asks your wallet to switch.</li>
           <li className="py-4">
-            2. A little test BNB for fees, from{' '}
+            3. A little test BNB for fees, from{' '}
             <a href="https://www.bnbchain.org/en/testnet-faucet" className="underline underline-offset-4">
               BNB Chain's faucet
             </a>
             .
           </li>
-          <li className="py-4">3. Play USDC. You collect it here after you connect.</li>
+          <li className="py-4">4. Play USDC. You collect it here after you connect.</li>
+          <li className="py-4">5. A move: put money in, ask for it back, or send a blank.</li>
         </ol>
       </div>
     </section>

@@ -1,22 +1,28 @@
 import { explain } from '../fund/errors'
 import { usePrivateAmounts, type PrivateAmount } from '../fund/usePrivateAmounts'
+import { Amount } from './Amount'
 import { Button } from './Button'
 import { Hidden } from './Hidden'
 
 type Props = { rows: (PrivateAmount & { label: string })[]; unlockLabel: string }
 
-const shown = (amount: string) => (amount === 'Hidden' ? <Hidden /> : amount)
 
 /** Encrypted amounts with a button to read them. */
 export function PrivateAmounts({ rows, unlockLabel }: Props) {
   const amounts = usePrivateAmounts(rows)
+  const shown = (handle: PrivateAmount['handle']) => {
+    const units = amounts.valueOf(handle)
+    if (units !== undefined) return <Amount units={units} />
+    const text = amounts.show(handle)
+    return text === 'Hidden' ? <Hidden /> : text
+  }
   return (
     <>
       <dl className="mt-4 divide-y divide-ink/15">
         {rows.map((row) => (
           <div key={row.label} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3">
             <dt>{row.label}</dt>
-            <dd className="ml-auto min-w-28 break-all text-right text-xl font-semibold tabular-nums">{shown(amounts.show(row.handle))}</dd>
+            <dd className="ml-auto min-w-28 break-all text-right text-xl font-semibold tabular-nums">{shown(row.handle)}</dd>
           </div>
         ))}
       </dl>

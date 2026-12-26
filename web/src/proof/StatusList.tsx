@@ -9,6 +9,7 @@ import { CHAIN_ID, EXPLORER, FUND, IS_DEPLOYED, REPO } from '../config'
 import { useDeviceClock } from '../fund/useFund'
 import type { Ledger, PastRound } from '../fund/useLedger'
 import { cn } from '../lib/utils'
+import { Copy } from '../ui/Copy'
 import { blockState, keeperStatus, STATE_NAMES, type State } from './status'
 import { useAnswer, useSourceMatch } from './useAnswers'
 import { useKeeperVisit } from './useEvidence'
@@ -49,6 +50,7 @@ export function StatusList({ ledger, failed, minCrowd }: { ledger: Ledger | unde
       <Keeper />
       <Row name="This page">
         Built from <a className={LINK} href={`${REPO}/tree/${__COMMIT__}`}>{__COMMIT__ === 'main' ? 'the main branch' : `commit ${__COMMIT__.slice(0, 7)}`}</a>
+        {__COMMIT__ !== 'main' && <Copy value={__COMMIT__} what="the commit" />}
       </Row>
     </dl>
   )
@@ -61,7 +63,7 @@ function Row({ name, state, children }: { name: string; state?: State; children:
       <dt className="font-semibold">{name}</dt>
       <dd className="min-w-0">{children}</dd>
       {state && Icon && (
-        <dd className={cn('flex items-center gap-2 font-semibold md:justify-self-end', state === 'verified' && 'text-cobalt', (state === 'failed' || state === 'stale') && 'text-alert')}>
+        <dd className={cn('flex items-center gap-2 font-semibold md:justify-self-end', state === 'verified' && 'text-cobalt', state === 'failed' && 'text-alert', (state === 'stale' || state === 'pending') && 'text-wait')}>
           <Icon aria-hidden="true" weight="bold" className={cn('size-5', state === 'loading' && 'animate-spin motion-reduce:animate-none')} />
           <span role="status">{STATE_NAMES[state]}</span>
         </dd>
@@ -88,8 +90,9 @@ function Source() {
   const { data, isError, isFetching, dataUpdatedAt } = useSourceMatch()
   const state: State = data === undefined ? (isError && !isFetching ? 'unavailable' : 'loading') : data ? 'verified' : 'failed'
   return (
-    <Row name={FUND.toLowerCase() === V3_FUND ? 'Contract code, V3' : 'Contract code'} state={state}>
-      <a className={LINK} href={`${EXPLORER}/address/${FUND}`}>{FUND}</a>
+    <Row name={FUND.toLowerCase() === V3_FUND ? 'Contract code, version 3' : 'Contract code'} state={state}>
+      <a className={cn(LINK, 'font-mono text-[0.95rem]')} href={`${EXPLORER}/address/${FUND}`}>{FUND}</a>
+      <Copy value={FUND} what="the address of the fund" />
       <span className="block text-ink/80">
         {state === 'verified' ? 'Sourcify built the public source and got this code.' : state === 'failed' ? 'Sourcify has no matching source for it.' : state === 'unavailable' ? 'Sourcify does not answer.' : 'Asking Sourcify'}
       </span>
@@ -113,6 +116,9 @@ function Keeper() {
   const now = useDeviceClock() / 1000
   const { state, text } = data !== undefined && !isError ? keeperStatus(data, now) : { state: isError ? 'unavailable' : 'loading', text: isError ? 'The hosted keeper does not answer.' : 'Asking the hosted keeper' } as const
   return (
-    <Row name="Keeper" state={state}>{text}</Row>
+    <Row name="Keeper, watches only" state={state}>
+      {text}{' '}
+      {Boolean(data?.due?.length) && <a className={LINK} href="#fund">Open the fund page</a>}
+    </Row>
   )
 }

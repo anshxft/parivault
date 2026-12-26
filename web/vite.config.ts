@@ -25,6 +25,7 @@ function sharePicture(site: string | undefined): Plugin {
       if (!site) return []
       const picture = new URL('/share.jpg', site).href
       return [
+        { tag: 'link', attrs: { rel: 'canonical', href: new URL('/', site).href } },
         { tag: 'meta', attrs: { property: 'og:url', content: new URL('/', site).href } },
         { tag: 'meta', attrs: { property: 'og:image', content: picture } },
         { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
@@ -56,12 +57,21 @@ function vaultMark(): string {
   return mark.digest('hex').slice(0, 10)
 }
 
+/** What the home page says about tests and the public run, taken from the published evidence so that nobody types a number. */
+function evidence() {
+  const read = (name: string) => JSON.parse(readFileSync(join(import.meta.dirname, 'public/evidence', name), 'utf8'))
+  const { contracts } = read('tests.json')
+  const { fund, complete, rounds, readBySomeoneElse, transactions } = read('testnet-run.json')
+  const shortage = rounds?.find(({ name }: { name: string }) => name === 'shortage')
+  return { contractTests: contracts.passed, run: complete && shortage ? { fund, shortage, refused: readBySomeoneElse?.denied === true, transactions: transactions.length } : null }
+}
+
 export default defineConfig(({ mode }) => {
   const env = { ...loadEnv(mode, process.cwd(), ''), ...process.env }
   const onVercel = env.VERCEL_PROJECT_PRODUCTION_URL && `https://${env.VERCEL_PROJECT_PRODUCTION_URL}`
   return {
     plugins: [react(), tailwindcss(), glsl(), sharePicture(env.VITE_SITE_URL || onVercel)],
-    define: { __COMMIT__: JSON.stringify(commit()), __VAULT__: JSON.stringify(vaultMark()) },
+    define: { __COMMIT__: JSON.stringify(commit()), __VAULT__: JSON.stringify(vaultMark()), __EVIDENCE__: JSON.stringify(evidence()) },
     server: { headers },
     preview: { headers },
   }

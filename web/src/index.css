@@ -17,9 +17,11 @@
   --color-dusk: #94abdf;
   --color-write: #ff5a8a; /* only while a line or a letter is being written */
   --color-alert: #a8281c; /* errors only */
+  --color-wait: #855300; /* old, late or waiting for somebody */
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-float: cubic-bezier(0.45, 0, 0.55, 1);
 }
 
 /* Wide screens where the pinned scenes run. Keep in step with STAGE in motion/scroll.ts. */
@@ -302,6 +304,22 @@
     filter: brightness(1.1);
     animation: place-in 1100ms var(--ease-out) backwards;
   }
+  /* The same object on a phone: a picture that rises and sinks over its own shadow. It rests while it is out of sight. */
+  .floating::before {
+    content: '';
+    position: absolute;
+    inset: 84% 14% 4%;
+    background: radial-gradient(closest-side, rgb(157 181 239 / 0.55), transparent);
+    animation: shadow-breathe 5s var(--ease-float) infinite alternate;
+  }
+  .floating img {
+    position: relative;
+    animation: float 5s var(--ease-float) infinite alternate;
+  }
+  .floating[data-paused='true'] > *,
+  .floating[data-paused='true']::before {
+    animation-play-state: paused;
+  }
   /* A frame whose four sides are drawn once it is in view. */
   .drawn {
     --line: rgb(16 37 47 / 0.22);
@@ -348,6 +366,23 @@
     transform: scale(0.9);
   }
 }
+@keyframes float {
+  from {
+    transform: translateY(1.2%);
+  }
+  to {
+    transform: translateY(-1.8%);
+  }
+}
+@keyframes shadow-breathe {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(0.92);
+    opacity: 0.75;
+  }
+}
 @keyframes draw {
   from {
     --line: var(--color-write);
@@ -374,6 +409,8 @@
   .letter,
   .rise,
   .afloat,
+  .floating img,
+  .floating::before,
   .drawn[data-seen],
   .tile {
     animation: none;

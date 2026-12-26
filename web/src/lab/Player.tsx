@@ -2,6 +2,7 @@ import { PauseIcon } from '@phosphor-icons/react/dist/csr/Pause'
 import { PlayIcon } from '@phosphor-icons/react/dist/csr/Play'
 import { ArrowCounterClockwiseIcon } from '@phosphor-icons/react/dist/csr/ArrowCounterClockwise'
 import type { Result } from '../sim/simulate'
+import { cn } from '../lib/utils'
 import { Button } from '../ui/Button'
 import { dollars, tell, type StoryStep } from './steps'
 import type { usePlayer } from './usePlayer'
@@ -36,7 +37,10 @@ export function Player({ result, player }: { result: Result; player: ReturnType<
           const maturity = stage === 'closes' && result.rounds[round]!.unlocked && result.start.locked > 0
           return (
             <button key={i} type="button" onClick={() => goTo(i)} aria-pressed={at === i}
-              className="min-h-11 rounded-lg border border-ink/20 px-3 text-sm font-semibold hover:border-ink aria-pressed:bg-ink aria-pressed:text-paper">
+              className={cn(
+                'min-h-11 rounded-lg border px-3 text-[0.95rem] font-semibold hover:border-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper',
+                i < at ? 'border-transparent bg-sky' : 'border-ink/25',
+              )}>
               {i === 0 ? 'Start' : `Round ${round + 1}`}{maturity && ', lock returns'}
             </button>
           )
@@ -53,7 +57,7 @@ function MoneyBar({ result, step }: { result: Result; step: StoryStep }) {
   const all = result.start.cash + result.start.locked
   const back = step.stage === 'unlocks' || (step.stage === 'asks' && result.rounds[step.round]!.unlocked) ? frame.locked : 0
   const parts = [
-    { name: 'Allocated to payouts', value: all - frame.cash - frame.locked, look: 'bg-cobalt' },
+    { name: 'Allocated to payouts so far', value: all - frame.cash - frame.locked, look: 'bg-cobalt' },
     { name: 'Cash', value: frame.cash + back, look: 'bg-sky' },
     { name: 'Locked', value: frame.locked - back, look: 'bg-ink' },
   ]

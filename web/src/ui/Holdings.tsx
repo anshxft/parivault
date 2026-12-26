@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Hex } from 'viem'
 import { FUND, PRIVATE_USDC } from '../config'
 import type { useHolder } from '../fund/useFund'
-import { formatUsdc } from '../fund/amount'
+import { money, share } from '../lib/money'
 import { useAction } from '../fund/useAction'
 import { useFundWrites } from '../fund/useFundWrites'
 import { usePrivateAmounts } from '../fund/usePrivateAmounts'
@@ -71,7 +71,7 @@ export function Holdings({ holder, walletHandle, closesIn, onChange }: Props) {
       <ActionNote {...action} className="mt-3" />
       {asked && paid !== undefined && (
         <p className="font-semibold">
-          You were paid {formatUsdc(paid)} of {formatUsdc(asked.amount)}, a share of {percent(paid, asked.amount)}. Only you can
+          You were paid {money(paid)} of {money(asked.amount)}, a share of {share(paid, asked.amount)}. Only you can
           see this.
         </p>
       )}
@@ -82,5 +82,3 @@ export function Holdings({ holder, walletHandle, closesIn, onChange }: Props) {
     </section>
   )
 }
-
-const percent = (part: bigint, whole: bigint) => `${Number((part * 1000n) / whole) / 10}%`

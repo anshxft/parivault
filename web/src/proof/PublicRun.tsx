@@ -1,14 +1,16 @@
 import { CHAIN_ID } from '../config'
 import { EXPLORER, FUND } from '../addresses'
 import { formatUsdc } from '../fund/amount'
+import { money, share } from '../lib/money'
 import { cn } from '../lib/utils'
 import { Button } from '../ui/Button'
+import { Exact } from '../ui/Exact'
 import { sharesOf, WALLETS, type PlayedRound, type Share, type TestnetRun, type Who } from './run'
 import { useEvidence, type EvidenceIndex } from './useEvidence'
 
 const time = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 const TITLES = { normal: 'A normal round', shortage: 'The run', recovery: 'The recovery' }
-const usdc = (text: string) => `${formatUsdc(BigInt(text))} USDC`
+const usdc = (text: string) => `${money(BigInt(text))} USDC`
 
 /** The one story played on the public network. The page says nothing about it until the file is there. */
 export function PublicRun() {
@@ -21,7 +23,7 @@ export function PublicRun() {
     <section aria-labelledby="public-run" className="mt-24 md:mt-32">
       <h2 id="public-run" className="title max-w-[18ch]">A run on BNB testnet, from start to end</h2>
       <p className="mt-5 max-w-[62ch] text-lg leading-relaxed">
-        One person played three wallets. It shows that the contract does this with real encryption, and not how strangers would
+        This is a recording from version 3, the contract that is live now. One person played three wallets. It shows that the contract does this with real encryption, and not how strangers would
         behave. On the chain the payouts are encrypted. We opened our own to show them here.
       </p>
       {run && ours ? <Played run={run} /> : (
@@ -113,10 +115,10 @@ function Shares({ shares, same }: { shares: Share[]; same: boolean | undefined }
           <li key={who}>
             <p className="flex flex-wrap justify-between gap-x-4">
               <span>
-                {wallet}{held !== undefined && `, held ${formatUsdc(held)} USDC`}
+                {wallet}{held !== undefined && `, held ${money(held)} USDC`}
               </span>
               <span className="font-semibold">
-                {paid === undefined ? 'Not readable yet' : `Paid ${formatUsdc(paid)}`}{percent !== undefined && `, ${percent.toFixed(1)}%`}
+                {paid === undefined ? 'Not readable yet' : `Paid ${money(paid)}`}{held && paid !== undefined && `, ${share(paid, held)}`}
               </span>
             </p>
             <div aria-hidden="true" className="mt-1.5 h-3 rounded-r-sm bg-ink/10">
@@ -125,6 +127,13 @@ function Shares({ shares, same }: { shares: Share[]; same: boolean | undefined }
           </li>
         ))}
       </ul>
+      {shares.every(({ held, paid }) => held !== undefined && paid !== undefined) && (
+        <Exact
+          columns={['Held, asked for', 'Paid']}
+          rows={shares.map(({ wallet, held, paid }) => ({ name: wallet, cells: [formatUsdc(held!), formatUsdc(paid!)] }))}
+          note="In USDC, with all six decimals, as the wallets themselves opened them."
+        />
+      )}
     </div>
   )
 }

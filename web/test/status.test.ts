@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { blockState, keeperStatus, publishText } from '../src/proof/status.ts'
+import { blockState, keeperStatus, publishText, roundState } from '../src/proof/status.ts'
 
 const NOW = 1_800_000_000
 const visit = { at: NOW - 600, succeeded: true, due: [] as string[] }
@@ -27,4 +27,12 @@ test('an old block means the page is behind', () => {
   assert.equal(blockState(3), 'verified')
   assert.equal(blockState(61), 'stale')
   assert.equal(blockState(-3600), 'stale', 'this device is behind, so nothing can be said')
+})
+
+test('a closed round is named by the rules of the contract', () => {
+  const round = { crowd: 3, disclosed: false, opensAt: NOW }
+  assert.equal(roundState(round, 3, NOW - 1), 'waiting')
+  assert.equal(roundState(round, 3, NOW), 'ready')
+  assert.equal(roundState({ ...round, disclosed: true }, 3, NOW), 'published')
+  assert.equal(roundState({ ...round, crowd: 2 }, 3, NOW + 1e6), 'hidden', 'two wallets are never enough, however long one waits')
 })

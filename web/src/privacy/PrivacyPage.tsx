@@ -12,7 +12,7 @@ import { PageTop } from '../ui/PageTop'
 import { SightTable } from '../ui/SightTable'
 import { SiteFooter } from '../ui/SiteFooter'
 import { SiteNav } from '../ui/SiteNav'
-import { FACTS, ROLES, type Fact, type Role } from './rules'
+import { FACTS, ROLES, sightOf, whoElse, type Fact, type Role } from './rules'
 import { ACCESS_LIST, STRANGER, useProbes } from './useProbes'
 
 const queries = new QueryClient()
@@ -31,15 +31,20 @@ export default function PrivacyPage() {
         <SiteNav />
         <Eyes />
         <main tabIndex={-1} className="mx-auto max-w-7xl px-5 py-16 sm:px-8 md:py-24">
+          <Openings />
           <LiveList />
           <section aria-labelledby="matrix" className="mt-24">
             <h2 id="matrix" className="title max-w-[18ch]">Everything at once</h2>
+            <p className="mt-5 max-w-[62ch] text-lg leading-relaxed">
+              A dark bar means hidden. Reads zero means that the contract shows a zero in place of a number that would give
+              somebody away.
+            </p>
             <div className="mt-8">
               <SightTable
                 dense
                 labelledBy="matrix"
                 viewers={ROLES.map(({ label }) => label)}
-                rows={FACTS.map((fact) => ({ what: fact.what, cells: ROLES.map(({ value }) => (fact.readers.includes(value) ? 'Visible' : null)) }))}
+                rows={FACTS.map((fact) => ({ what: fact.what, cells: ROLES.map(({ value }) => sightOf(fact, value)) }))}
               />
             </div>
           </section>
@@ -67,11 +72,6 @@ function Eyes() {
         <Choice name="role" legend="Who you are" options={ROLES} value={role} onChange={look} look="dark" />
       </div>
       <p role="status" className="mt-4 max-w-[62ch] text-lg font-medium">{TOP[role]}</p>
-      <p className="mt-3 max-w-[70ch] leading-relaxed text-paper/85">
-        At close, anyone can check solvency. A council member can then open the protected totals for the council.
-        After the delay, anyone can publish them. Requests and payouts require three withdrawing wallets.
-        Cash left requires three depositing wallets. Below each threshold the contract substitutes zero.
-      </p>
       <ul className="mt-6 divide-y divide-paper/15 border-t border-paper/15">
         {FACTS.map((fact) => (
           <Line key={fact.what} fact={fact} role={role} open={tried === fact.what} onTry={() => setTried(tried === fact.what ? undefined : fact.what)} />
@@ -98,10 +98,49 @@ function Line({ fact, role, open, onTry }: { fact: Fact; role: Role; open: boole
         <div role="status" className="rounded-2xl bg-deep p-4 md:col-span-3">
           <p className="flex items-center gap-2 font-semibold"><LockSimpleIcon aria-hidden="true" weight="bold" /> Refused</p>
           <p className="mt-1 max-w-[70ch] text-paper/90">{fact.why} {note}</p>
+          <p className="mt-1 max-w-[70ch] font-medium">{whoElse(fact)}</p>
           <p className="mt-2 text-[0.95rem] break-words text-paper/80">Checked by the contract test {fact.test}</p>
         </div>
       )}
     </li>
+  )
+}
+
+const OPENINGS = [
+  { title: 'Before the close', points: ['Everyone sees which wallets moved, and when.', 'You can read your own amounts. The council can read the locks its members suggest.'] },
+  { title: 'At the close', points: ['Anyone can have one answer opened: whether the fund holds what it owes.', 'A council member can open the round’s totals for the council.'] },
+  { title: 'After the delay', points: ['Anyone can publish what was requested and the net allocation, if at least three wallets moved.', 'The council cannot stop it. On testnet the delay is 30 minutes.'] },
+  { title: 'Never', points: ['A single request, payout or position.', 'Which way somebody moved, the cash of the open round, and how much was really locked.'] },
+]
+const WORDS = [
+  { word: 'Moved', means: 'The wallet sent something to the fund in this round. Its address and the time are public. The direction and the amount are not.' },
+  { word: 'Deposited', means: 'The move put money in. The cash left after a close reads zero unless at least three wallets did.' },
+  { word: 'Withdrew', means: 'The move asked for money. The requested total and the net allocation read zero unless at least three wallets did.' },
+  { word: 'Sent a blank', means: 'The move was zero both ways. It counts as moved, and not as company for a deposit or a withdrawal.' },
+]
+
+/** The same round in the order of time, and the four words that are easy to mix up. */
+function Openings() {
+  return (
+    <section aria-labelledby="openings" className="mb-24">
+      <h2 id="openings" className="title max-w-[18ch]">What opens, and when</h2>
+      <ol className="mt-10 grid gap-x-8 gap-y-8 md:grid-cols-2 lg:grid-cols-4">
+        {OPENINGS.map(({ title, points }, i) => (
+          <li key={title} className={cn('border-t-4 pt-4', i === OPENINGS.length - 1 ? 'border-ink' : 'border-cobalt')}>
+            <h3 className="text-xl font-semibold">{title}</h3>
+            {points.map((point) => <p key={point} className="mt-2 max-w-[38ch] leading-relaxed">{point}</p>)}
+          </li>
+        ))}
+      </ol>
+      <dl className="mt-14 grid gap-x-16 gap-y-5 md:grid-cols-2">
+        {WORDS.map(({ word, means }) => (
+          <div key={word} className="border-t border-ink/20 pt-3">
+            <dt className="font-semibold">{word}</dt>
+            <dd className="mt-1 max-w-[54ch] leading-relaxed">{means}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   )
 }
 
@@ -125,7 +164,7 @@ function LiveList() {
         {data ? (
           <>
             <p className="text-ink/80">Ciphertext handle at <a className="underline" href={`${EXPLORER}/block/${data.block}`}>block {data.block.toLocaleString('en-US')}</a></p>
-            <p className="mt-1 font-medium break-all">{data.handle}</p>
+            <p className="mt-1 font-mono text-[0.95rem] break-all">{data.handle}</p>
             <h3 className="mt-7 font-semibold">Who has access?</h3>
             <ul className="mt-2 divide-y divide-ink/15">
               {data.probes.map(({ who, allowed, expected }) => (
@@ -144,7 +183,7 @@ function LiveList() {
               <dl className="mt-3 space-y-2">
                 {Object.entries({ Fund: FUND, Council: data.council, Stranger: STRANGER }).map(([role, address]) => (
                   <div key={role}><dt className="font-medium">{role}</dt>
-                    <dd><a className="break-all underline" href={`${EXPLORER}/address/${address}#readContract`}>{address}</a></dd>
+                    <dd><a className="font-mono text-[0.95rem] break-all underline" href={`${EXPLORER}/address/${address}#readContract`}>{address}</a></dd>
                   </div>
                 ))}
               </dl>

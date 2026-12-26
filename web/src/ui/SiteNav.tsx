@@ -4,11 +4,12 @@ import { PillLink } from './PillLink'
 import { Mark } from './Mark'
 
 const LINKS = [
-  { href: '#how', label: 'How it works' },
-  { href: '#challenge', label: 'Challenge' },
-  { href: '#lab', label: 'Lab' },
-  { href: '#privacy', label: 'Privacy' },
-  { href: '#proof', label: 'Proof' },
+  { href: '#how', label: 'How it works', about: 'One round, step by step' },
+  { href: '#challenge', label: 'Challenge', about: 'Make a withdrawal decision' },
+  { href: '#demo', label: 'Demo', about: 'Explore settlement calculations' },
+  { href: '#lab', label: 'Lab', about: 'Simulate multiple rounds' },
+  { href: '#privacy', label: 'Privacy', about: 'Who can see what' },
+  { href: '#proof', label: 'Proof', about: 'Check the live contract' },
 ]
 const COMPACT_AFTER = 80
 const BAR_MIDDLE = 44
@@ -36,12 +37,15 @@ export function SiteNav({ action }: { action?: ReactNode }) {
       >
         Skip to the page
       </button>
-      <div id="site-menu" data-lenis-prevent inert={!open} data-open={open} className="site-menu on-dark fixed inset-0 overflow-y-auto overscroll-contain bg-night px-6 pt-24 pb-10 text-paper md:hidden">
+      <div id="site-menu" data-lenis-prevent inert={!open} data-open={open} className="site-menu on-dark fixed inset-0 overflow-y-auto overscroll-contain bg-night px-6 pt-20 pb-10 text-paper md:hidden">
         <ul>
-          {LINKS.map(({ href, label }) => (
+          {LINKS.map(({ href, label, about }) => (
             <li key={href} className="border-b border-paper/15">
-              <a href={href} aria-current={current === href ? 'page' : undefined} onClick={() => setOpen(false)} className="display flex min-h-18 items-center text-4xl">
-                {label}
+              <a href={href} aria-current={current === href ? 'page' : undefined} onClick={() => setOpen(false)} className="flex min-h-18 items-center py-3">
+                <span>
+                  <span className="display block text-3xl">{label}</span>
+                  <span className="block text-paper/80">{about}</span>
+                </span>
               </a>
             </li>
           ))}
@@ -57,12 +61,12 @@ export function SiteNav({ action }: { action?: ReactNode }) {
       >
         <a href="#" onClick={close} className="flex min-h-11 items-center gap-2 text-lg font-semibold tracking-tight">
           <span className="max-[390px]:sr-only">Parivault</span>
-          <Mark className="order-first w-6" />
+          <Mark className="order-first w-7" />
         </a>
-        <ul className="hidden items-center gap-4 font-mono text-[0.88rem] whitespace-nowrap md:flex lg:gap-6">
-          {LINKS.map(({ href, label }) => (
+        <ul className="hidden items-center gap-4 text-[0.98rem] font-medium whitespace-nowrap md:flex lg:gap-7">
+          {LINKS.map(({ href, label, about }) => (
             <li key={href}>
-              <a href={href} aria-current={current === href ? 'page' : undefined} className="nav-link flex min-h-11 items-center">
+              <a href={href} title={about} aria-current={current === href ? 'page' : undefined} className="nav-link flex min-h-11 items-center">
                 {label}
               </a>
             </li>

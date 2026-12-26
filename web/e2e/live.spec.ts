@@ -16,3 +16,15 @@ test('the live access list refuses everyone but the fund', async ({ page }) => {
   await expect(list.getByText('Yes')).toHaveCount(1, { timeout: 30_000 })
   await expect(list.getByText('No', { exact: true })).toHaveCount(3)
 })
+
+test('the fund and the proof page give round 3 the same published totals', async ({ page }) => {
+  await page.goto('/#proof')
+  const proof = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Round 3', exact: true }) })
+  await expect(proof).toContainText('exactly 2,000.015257', { timeout: 30_000 })
+  await expect(proof).toContainText('exactly 984.382509')
+  await page.goto('/#fund')
+  const fund = page.getByRole('listitem').filter({ hasText: /^Round 3, 3 wallets moved/ })
+  await fund.getByRole('button', { name: 'Read totals' }).click({ timeout: 30_000 })
+  await expect(fund).toContainText('exactly 2,000.015257', { timeout: 30_000 })
+  await expect(fund).toContainText('exactly 984.382509')
+})

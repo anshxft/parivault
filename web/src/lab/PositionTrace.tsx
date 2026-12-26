@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { fraction, micro, money } from '../lib/money'
 import type { Result, System } from '../sim/simulate'
+import { Exact } from '../ui/Exact'
 import type { StoryStep } from './steps'
 
-const usdc = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-const amount = (units: number) => usdc.format(units / 1e6)
+const amount = (units: number) => money(micro(units))
 
 /** Replay a single invented holder from the same frames that drive the crowd. */
 export function PositionTrace({ result, step }: { result: Result; step: StoryStep }) {
@@ -12,7 +13,10 @@ export function PositionTrace({ result, step }: { result: Result; step: StorySte
   const round = result.rounds[step.closed - 1]
   const shared = round?.frames.shared
   const assets = shared ? shared.cash + shared.locked : result.start.cash + result.start.locked
-  const positions = shared?.inside.reduce((sum, value) => sum + value, 0) ?? assets
+  const positions = useMemo(() => shared?.inside.reduce((sum, value) => sum + value, 0) ?? assets, [shared, assets])
+  /** What reached this person in one round, and not since the start. */
+  const paidIn = (r: number, system: System) =>
+    result.rounds[r]!.frames[system].received[index]! - (r > 0 ? result.rounds[r - 1]!.frames[system].received[index]! : 0)
   const first = result.leftIn[index]!
   const cost = round && round.fill > 0 ? (round.fill - round.pay) / round.fill : undefined
   const systems: [System, string][] = [['queue', 'Open queue'], ['shared', 'Public shares & Parivault']]
@@ -25,7 +29,7 @@ export function PositionTrace({ result, step }: { result: Result; step: StorySte
           <p className="mt-1">{step.closed ? `After round ${step.closed}` : 'Before the first payout'}, in simulated USDC</p>
         </div>
         <label className="flex w-full max-w-sm flex-wrap items-center justify-between gap-x-4 font-semibold">
-          Investor {index + 1} of {result.deposits.length}
+          Investor {(index + 1).toLocaleString('en-US')} of {result.deposits.length.toLocaleString('en-US')}
           <input type="range" min={1} max={result.deposits.length} value={index + 1}
             onChange={(event) => setIndex(Number(event.target.value) - 1)}
             className="h-11 w-full cursor-pointer accent-cobalt" />
@@ -49,6 +53,7 @@ export function PositionTrace({ result, step }: { result: Result; step: StorySte
                   style={{ transform: `scaleX(${paid + left ? paid / (paid + left) : 0})` }} />
               </div>
               <dl className="flex flex-wrap justify-between gap-x-6 gap-y-2">
+                {round && <div><dt>Paid in round {step.closed}</dt><dd className="text-xl font-semibold">{amount(paidIn(step.closed - 1, system))}</dd></div>}
                 <div><dt>Paid to date</dt><dd className="text-xl font-semibold text-cobalt">{amount(paid)}</dd></div>
                 <div><dt>Still held</dt><dd className="text-xl font-semibold">{amount(left)}</dd></div>
               </dl>
@@ -58,10 +63,21 @@ export function PositionTrace({ result, step }: { result: Result; step: StorySte
       </div>
       <p className="mt-5 max-w-[78ch]">
         {round && cost !== undefined && round.fill < 1
-          ? `Round ${step.closed} deducted ${(cost * 100).toFixed(2)}% of the gross allocation in both proportional funds. `
+          ? `Round ${step.closed} deducted ${fraction(cost)} of the gross allocation in both proportional funds. `
           : ''}
         Exit costs, later credits and rounding can change the total. On chain, Zama hides individual amounts from other investors.
       </p>
+      {step.closed > 0 && (
+        <Exact
+          label="See every round so far"
+          columns={['Queue paid', 'Parivault paid', 'Still in the queue', 'Still in Parivault']}
+          rows={result.rounds.slice(0, step.closed).map(({ frames }, r) => ({
+            name: `Round ${r + 1}`,
+            cells: [amount(paidIn(r, 'queue')), amount(paidIn(r, 'shared')), amount(frames.queue.inside[index]!), amount(frames.shared.inside[index]!)],
+          }))}
+          note="Payouts are for that round alone. What is still inside is the position after it closed."
+        />
+      )}
       <details className="mt-3">
         <summary className="min-h-11 cursor-pointer py-2 font-semibold underline underline-offset-4">Can the fund cover its positions?</summary>
         <p className="max-w-[78ch]">

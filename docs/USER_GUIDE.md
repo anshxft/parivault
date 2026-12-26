@@ -17,7 +17,8 @@ For a local build, replace the domain in each link with the local site and keep 
 ## Change the assumptions
 
 - In the [six-person demo](https://parivault.vercel.app/#demo), move the cash slider and choose **Close the round**.
-  Repeat with enough cash for every request. The exit cost disappears at full allocation.
+  Repeat with enough cash for every request. The exit cost disappears at full allocation. **See the exact figures** shows
+  every amount with all six decimals.
 - In the [Lab](https://parivault.vercel.app/#lab), select a scenario, press **Play**, pause or use the timeline's arrow keys.
   Jump to a round, then use **Follow one investor** to compare payouts and amounts still inside. Switch to **What anyone can
   see**. Count visible moves, then consider how many might be blank. Compare a returning lock with one that never pays back.
@@ -25,12 +26,27 @@ For a local build, replace the domain in each link with the local site and keep 
 ## Inspect the public record
 
 Open [Privacy](https://parivault.vercel.app/#privacy). Try reading the requested amount as **Another investor** and then as
-**You**. The role switch only changes the example. Below it, the browser can read actual permissions on the fund's cash handle.
+**You**. A refusal says why, who may read the number and whether that ever changes. The role switch only changes the example.
+**What opens, and when** puts the same rules in the order of time. Below it, the browser can read actual permissions on the
+fund's cash handle.
 
 In [Proof](https://parivault.vercel.app/#proof), check chain 97 and the [V3 address](DEPLOYMENT.md) first. Compare the latest
 block with the evidence snapshot's block. Open Sourcify for source matching and BscScan for transactions. A keeper job can
 succeed without a settlement. Before the first close there is no round solvency result to inspect. If a read fails, retry it
 before drawing conclusions. Never count a fork or a missing receipt as a public settlement.
+
+Amounts are rounded to the nearest cent. When rounding left something out, the exact amount stands beside it or one click away.
+**Net allocation** is what the contract set aside for all withdrawals of a round, after the exit cost. It is not a list of what
+people have collected, and the payouts can add up to a few millionths less.
+
+On the fund page every closed round has one of four states:
+
+| State | What it means |
+|---|---|
+| Closed, totals wait for the delay | At least three wallets moved. The totals can be published later |
+| Totals can be published | The delay is over. Anyone with a wallet can publish them |
+| Totals published | Anyone can read them. A total reads zero when fewer than three wallets withdrew |
+| Totals hidden for good | Fewer than three wallets moved, so these totals are never opened |
 
 A live round can appear before its saved report. Compare the round number and fund address before following a receipt.
 A missing report leaves that part of the demo unconfirmed.

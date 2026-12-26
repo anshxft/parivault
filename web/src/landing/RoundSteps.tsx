@@ -33,7 +33,7 @@ export function RoundSteps() {
   const root = useRef<HTMLElement>(null)
   useScrollScene(root, STAGE, turnWheel)
   return (
-    <section ref={root} id="how" aria-labelledby="how-title" className="relative stage:h-[420svh]">
+    <section ref={root} id="how" aria-labelledby="how-title" className="relative stage:h-[360svh]">
       <div className="overflow-x-clip px-5 pt-28 pb-24 sm:px-8 stage:sticky stage:top-0 stage:h-svh stage:overflow-clip stage:pt-[max(6rem,13svh)] stage:pb-0">
         <h2 id="how-title" className="title text-center">
           <Written>How a round works</Written>

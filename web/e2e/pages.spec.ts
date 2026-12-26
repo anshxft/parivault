@@ -1,7 +1,7 @@
 import { expect, openLanding, test } from './setup'
 
 const PAGES = [
-  { hash: '', title: 'Parivault', heading: /^Parivault encrypts your withdrawal/ },
+  { hash: '', title: 'Parivault', heading: /Private withdrawals, deposits and balances\. Fair settlement\./ },
   { hash: '#demo', title: 'Parivault, try a run without a wallet', heading: undefined },
   { hash: '#challenge', title: 'Parivault, the bank run challenge', heading: 'Your fund is in trouble. What do you do?' },
   { hash: '#lab', title: 'Parivault, the bank run lab', heading: 'Run on the fund as often as you like' },
@@ -39,7 +39,7 @@ test('a lock needs a second member, and the first cannot be both', async ({ page
 
 test('the first screen leads to everything a judge wants to see', async ({ page }) => {
   await openLanding(page)
-  for (const name of ['Take the bank run challenge', 'Try the demo', 'Check it on the chain', 'Read the documents']) {
+  for (const name of ['Take the bank run challenge', 'Try the demo', 'Check it on the chain']) {
     await expect(page.getByRole('main').getByRole('link', { name }).first()).toBeInViewport()
   }
 })

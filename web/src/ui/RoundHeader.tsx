@@ -37,7 +37,7 @@ export function RoundHeader({ state, now, canWrite, onChange }: Props) {
         <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
           <div className="grid gap-x-12 gap-y-7 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.2fr]">
             <div>
-              <p className="text-paper/80">Round {String(state.round + 1n)}</p>
+              <p className="text-paper/80">Round {String(state.round + 1n)} on BNB testnet</p>
               <p className="text-3xl font-semibold">{now === undefined ? 'Reading chain time…' : !ready ? `Closes in ${clock(left)}` : empty ? 'Open for the first move' : 'Ready to close'}</p>
               {ready && (
                 <>

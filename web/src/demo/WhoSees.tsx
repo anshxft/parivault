@@ -1,4 +1,4 @@
-import { formatUsdc } from '../fund/amount'
+import { money } from '../lib/money'
 import { SightTable, type SightRow } from '../ui/SightTable'
 import { MIN_CROWD, total, type Person } from './scenario'
 
@@ -11,7 +11,7 @@ export function WhoSees({ people }: { people: Person[] }) {
   const moved = people.filter((person) => person.moved)
   const neighbour = leavers.find((person) => !person.isYou)
   const open = leavers.length >= MIN_CROWD
-  const requested = formatUsdc(open ? total(leavers.map((person) => person.request)) : 0n)
+  const requested = money(open ? total(leavers.map((person) => person.request)) : 0n)
   const later = open ? `${requested}, after a delay` : 'Shows 0.00'
 
   const rows: SightRow[] = [

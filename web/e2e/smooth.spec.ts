@@ -1,8 +1,10 @@
 import { expect, openLanding, test } from './setup'
 
-test('the first screen shows the glass bars, and the vault waits below', async ({ page }) => {
+test('the first screen shows the glass bars, and the vault waits below', async ({ page, hasTouch }) => {
   await openLanding(page)
-  await expect(page.locator('main video').first()).toHaveAttribute('poster', /\/vault\/hero\.webp\?v=/)
+  // Phones get a light floating picture of the bars in place of the film.
+  if (hasTouch) await expect(page.locator('main img[src*="/vault/hero-still.webp?v="]')).toBeInViewport()
+  else await expect(page.locator('main video').first()).toHaveAttribute('poster', /\/vault\/hero\.webp\?v=/)
 })
 
 test('every rendered file has an address that changes with its content', async ({ page }) => {

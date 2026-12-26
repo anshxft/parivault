@@ -1,12 +1,14 @@
 import { useDecryptPublicValues } from '@zama-fhe/react-sdk'
-import { formatUsdc } from '../fund/amount'
 import { useAction } from '../fund/useAction'
 import { useFundWrites } from '../fund/useFundWrites'
 import { LAPSES_AFTER, lockState, NOTICE, type Tranche } from '../fund/lockState'
 import type { Ledger, PastRound } from '../fund/useLedger'
 import { clock } from '../lib/clock'
+import { ROUND_STATES, roundState } from '../proof/status'
+import { Amount } from './Amount'
 import { ActionNote } from './ActionNote'
 import { Button } from './Button'
+import { Journey } from './Journey'
 
 type Props = { ledger: Ledger; problem: string | undefined; round: bigint; roundLength: number; minCrowd: number; now: number | undefined; canWrite: boolean; onChange: () => Promise<void> }
 
@@ -45,6 +47,7 @@ export function History({ ledger, problem, round: open, roundLength, minCrowd, n
           </h2>
           <p className="mt-2 max-w-[52ch] text-ink/80">
             Anyone can publish a round's totals once the delay has passed. The council cannot stop it.
+            The net allocation is what was set aside for all withdrawals, after the exit cost.
           </p>
           {!rounds?.length && <p className="mt-5 font-medium">{rounds ? 'No round has closed yet.' : (problem ?? 'Reading the closed rounds…')}</p>}
           <ul className="mt-3 divide-y divide-ink/15">
@@ -52,6 +55,7 @@ export function History({ ledger, problem, round: open, roundLength, minCrowd, n
               <li key={String(round.id)} className="flex min-h-15 flex-wrap items-center justify-between gap-x-6 gap-y-1 py-2">
                 <span>
                   <span className="font-semibold">Round {String(round.id + 1n)}</span>, {walletCount(round.crowd)}
+                  {now !== undefined && <span className="block text-ink/80">{ROUND_STATES[roundState(round, minCrowd, now)]}</span>}
                 </span>
                 <RoundTotals round={round} minCrowd={minCrowd} now={now} canWrite={canWrite} busy={action.busy} onPublish={publishTotals} />
               </li>
@@ -70,6 +74,7 @@ export function History({ ledger, problem, round: open, roundLength, minCrowd, n
               <li key={String(tranche.id)} className="flex min-h-15 flex-wrap items-center justify-between gap-x-6 gap-y-1 py-2">
                 <span className="font-semibold">Lock {String(tranche.id + 1n)}</span>
                 <TrancheState tranche={tranche} startBy={startBy(tranche)} round={open} now={now} canWrite={canWrite} busy={action.busy} onStart={start} onReturn={returnMoney} />
+                {now !== undefined && <LockLife state={lockState(tranche, open, now, startBy(tranche))} />}
               </li>
             ))}
           </ul>
@@ -91,12 +96,12 @@ type TotalsProps = {
 
 function RoundTotals({ round, minCrowd, now, canWrite, busy, onPublish }: TotalsProps) {
   const read = useDecryptPublicValues()
-  if (round.crowd < minCrowd) return <span className="text-ink/80">Totals stay hidden, too few wallets</span>
+  if (round.crowd < minCrowd) return <span className="text-ink/80">Too few wallets moved</span>
   if (!round.disclosed) {
     const left = now === undefined ? undefined : round.opensAt - now
     if (left === undefined) return null
-    if (left > 0) return <span className="text-ink/80">Totals open in {clock(left)}</span>
-    if (!canWrite) return <span className="text-ink/80">Anyone can publish the totals now</span>
+    if (left > 0) return <span className="text-ink/80">In {clock(left)}</span>
+    if (!canWrite) return <span className="text-ink/80">Anyone can do it, with a wallet</span>
     return (
       <Button look="quiet" disabled={busy} onClick={() => onPublish(round.id)}>
         Publish totals
@@ -108,9 +113,10 @@ function RoundTotals({ round, minCrowd, now, canWrite, busy, onPublish }: Totals
   if (typeof requested === 'bigint' && typeof paid === 'bigint') {
     if (requested === 0n) return <span className="text-right">Fewer than {minCrowd} wallets withdrew</span>
     return (
-      <span className="text-right font-semibold">
-        {formatUsdc(requested)} asked, {formatUsdc(paid)} paid
-      </span>
+      <dl className="flex gap-x-6 text-right">
+        <div><dt className="text-ink/80">Requested</dt><dd className="font-semibold"><Amount units={requested} /></dd></div>
+        <div><dt className="text-ink/80">Net allocation</dt><dd className="font-semibold"><Amount units={paid} /></dd></div>
+      </dl>
     )
   }
   return (
@@ -146,6 +152,15 @@ function TrancheState({ tranche, startBy, round, now, canWrite, busy, onStart, o
       {starts ? 'Start the lock' : 'Return to cash'}
     </Button>
   )
+}
+
+const LIFE = ['Announced', 'Time to leave', 'Locked', 'Back in cash']
+const STANDS_AT: Partial<Record<ReturnType<typeof lockState>, number>> = { announced: 1, 'can start': 1, locked: 2, 'can return': 2, returned: 3 }
+
+/** The four stages every lock goes through. One that lapsed never got past the second. */
+function LockLife({ state }: { state: ReturnType<typeof lockState> }) {
+  const at = STANDS_AT[state]
+  return at === undefined ? null : <div className="w-full pb-2"><Journey steps={LIFE} at={at} /></div>
 }
 
 const walletCount = (crowd: number) => (crowd === 1 ? '1 wallet moved' : `${crowd} wallets moved`)

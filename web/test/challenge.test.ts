@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { PART, play, statement, verdict, yours, YOURS, type Decision } from '../src/challenge/play.ts'
+import { PART, play, standing, statement, verdict, wanted, yours, YOURS, type Decision } from '../src/challenge/play.ts'
 
 const TRIES = Array.from({ length: 60 }, (_, i) => i + 1)
 const DECISIONS: Decision[] = ['all', 'part', 'stay', 'blank']
@@ -14,7 +14,7 @@ test('the sentence always agrees with the numbers beside it', () => {
     const kind = hand === YOURS ? 'fast enough' : hand === 0 ? 'got nothing' : 'on your turn'
     assert.match(text, new RegExp(kind))
     assert.match(text, new RegExp(`number ${game.place} of ${game.leavers} `))
-    assert.equal(Math.round((yours(game, 0, 'shared').hand / YOURS) * 100), Number(/(\d+)%/.exec(text)![1]))
+    assert.equal(((yours(game, 0, 'shared').hand / YOURS) * 100).toFixed(2), /([\d.]+)%/.exec(text)![1])
     seen.add(kind)
   }
   assert.ok(seen.has('fast enough') && seen.has('got nothing'), 'both kinds of luck must be possible')
@@ -64,5 +64,23 @@ test('both closes reconcile across choices and queue positions', () => {
       assert.equal(s.value, s.net + s.recovery + s.inside)
       if (round === 1) assert.equal(s.recovery, s.left - (s.start - s.requested))
     }
+  }
+})
+
+test('the share in the sentence is what was paid out, not the allocation before the exit cost', () => {
+  const game = play('part', 1)
+  const s = statement(game, 0)
+  assert.ok(s.gross > s.net)
+  const said = Number(/([\d.]+)%/.exec(verdict(game))![1])
+  assert.ok(Math.abs(said - (s.net / s.requested) * 100) <= 0.005)
+  assert.ok(Math.abs(said - (s.gross / s.requested) * 100) > 0.1)
+})
+
+test('the standing never says paid in full to somebody who was not', () => {
+  for (const attempt of TRIES) for (const decision of DECISIONS) for (const round of [0, 1] as const) {
+    const game = play(decision, attempt)
+    const full = yours(game, round, 'queue').hand >= wanted(decision) && wanted(decision) > 0
+    assert.equal(standing(game, round, 'queue') === 'Paid in full', full)
+    assert.notEqual(standing(game, round, 'shared'), 'Paid in full')
   }
 })

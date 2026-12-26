@@ -49,6 +49,9 @@ what. Change an existing section before adding a new one. When behaviour changes
 ## Code
 
 - Small, focused changes in the style of the file around them. Reuse `web/src/ui` and the colours that exist.
+- Show money with `money()` and shares with `share()` from `web/src/lib/money.ts`, and put the exact figure beside it or in
+  `web/src/ui/Exact.tsx`. Do not round by hand. The total `paid` of a closed round is called **net allocation**.
+- Never put `<output>` inside a `<label>` with a slider. The label would name the output, and the slider would have no name.
 - No new dependency when the existing ones can do it. Ask first if one is really needed, and check that its licence allows it.
 - On the website, everything works with a keyboard, at 360 px width and with reduced motion. Animate only `transform` and `opacity`.
 - Fix a bug by writing the failing test first. Never delete, skip or loosen a test to make it pass.

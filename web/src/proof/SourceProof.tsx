@@ -15,7 +15,7 @@ export function SourceProof() {
         </h2>
         <Verdict />
         <p className="mt-8 text-paper/90">The fund lives at</p>
-        <a href={`${EXPLORER}/address/${FUND}`} className="mt-1 inline-block py-1 font-medium break-all underline underline-offset-4">
+        <a href={`${EXPLORER}/address/${FUND}`} className="mt-1 inline-block py-1 font-mono text-[0.95rem] break-all underline underline-offset-4">
           {FUND}
         </a>
         <PillLink look="light" className="mt-8 flex w-fit" href={`https://repo.sourcify.dev/${CHAIN_ID}/${FUND}`}>

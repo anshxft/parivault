@@ -34,19 +34,32 @@ export function Root() {
     document.title = title
   }, [title])
   return (
-    <Suspense fallback={<Opening />}>
+    <Suspense fallback={<Opening home={hash === ''} />}>
       <Page />
     </Suspense>
   )
 }
 
-function Opening() {
+const BLOCK = 'rounded-lg bg-ink/8'
+
+/** The shape of the page that is on its way: words on the paper of the home page, or on the panel that tops every other page. */
+function Opening({ home }: { home: boolean }) {
   return (
-    <div className="on-dark daylight flex min-h-dvh items-center justify-center gap-3 bg-night text-paper">
-      <Mark className="w-9" />
-      <p role="status" className="text-lg font-semibold">
-        Opening Parivault…
-      </p>
+    <div className="min-h-dvh">
+      <p role="status" className="sr-only">Opening Parivault</p>
+      <div aria-hidden="true">
+        <div className="fixed inset-x-3 top-3 flex h-14 items-center gap-2 rounded-full border border-ink/20 bg-page/80 px-5 text-lg font-semibold tracking-tight sm:inset-x-5 sm:top-4">
+          <Mark className="w-7" /> Parivault
+        </div>
+        <div className={home ? 'mx-auto max-w-[90rem] px-5 pt-32 sm:px-8' : 'mx-2 mt-2 min-h-[70svh] rounded-[1.75rem] bg-sky px-5 pt-28 sm:mx-3 sm:mt-3 sm:px-8'}>
+          <div className="mx-auto max-w-7xl space-y-4">
+            <div className={`h-12 w-4/5 max-w-lg ${BLOCK}`} />
+            <div className={`h-12 w-3/5 max-w-md ${BLOCK}`} />
+            <div className={`mt-8 h-5 w-full max-w-md ${BLOCK}`} />
+            <div className={`h-5 w-5/6 max-w-sm ${BLOCK}`} />
+          </div>
+        </div>
+      </div>
     </div>
   )
 }

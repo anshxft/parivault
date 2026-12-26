@@ -16,6 +16,8 @@ const SHOWN = [
 ]
 const LIMITS = [
   'Nobody outside the project has audited the contract.',
+  'It runs on a testnet with play money. The public run was played by one person with three wallets.',
+  'One person holds all three council keys on testnet, so the rule of two is tested and the power is not spread.',
   'Zama runs the encryption service. If it stops, amounts cannot be read or moved until it returns.',
   'The chain shows which wallets moved and when. Only the amounts and directions are hidden.',
   'The slow assets are time locks with play money. No real loan or bond stands behind them.',

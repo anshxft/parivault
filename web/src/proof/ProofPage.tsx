@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from 'react'
 import { SiteFooter } from '../ui/SiteFooter'
 import { SiteNav } from '../ui/SiteNav'
 import { VaultHeader } from '../ui/VaultHeader'
+import { Waiting } from '../ui/Waiting'
 
 const Checks = lazy(() => import('./Checks'))
 
@@ -18,7 +19,7 @@ export default function ProofPage() {
         </p>
       </VaultHeader>
       <main tabIndex={-1} className="mx-auto max-w-7xl px-5 py-16 sm:px-8 md:py-24">
-        <Suspense fallback={<p role="status" className="min-h-[150vh] text-lg font-medium">Asking the chain…</p>}>
+        <Suspense fallback={<div className="min-h-[150vh]"><Waiting>Asking the chain…</Waiting></div>}>
           <Checks onCrowd={setCrowd} />
         </Suspense>
       </main>

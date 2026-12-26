@@ -15,6 +15,7 @@ import { RoundHeader } from './ui/RoundHeader'
 import { FundTop, GoToConnect } from './ui/FundTop'
 import { SiteFooter } from './ui/SiteFooter'
 import { SiteNav } from './ui/SiteNav'
+import { Waiting } from './ui/Waiting'
 import { WalletSteps } from './ui/WalletSteps'
 import { Welcome } from './ui/Welcome'
 
@@ -96,10 +97,12 @@ function Desk({ account, state, ledger, now, refreshFund }: DeskProps) {
   const readError = ready.error ?? holder.error
   if (!ready.loaded || !holder.loaded) {
     return (
-      <div role="status" className="text-lg">
-        <p>{readError ? explain(readError) : ready.loaded ? 'Reading your position…' : 'Reading your wallet…'}</p>
-        {readError && <button type="button" className="min-h-11 underline" onClick={refresh}>Retry wallet and position</button>}
-      </div>
+      readError ? (
+        <div role="status" className="text-lg">
+          <p>{explain(readError)}</p>
+          <button type="button" className="min-h-11 underline" onClick={refresh}>Retry wallet and position</button>
+        </div>
+      ) : <Waiting rows={4}>{ready.loaded ? 'Reading your position…' : 'Reading your wallet…'}</Waiting>
     )
   }
   return (
@@ -110,6 +113,7 @@ function Desk({ account, state, ledger, now, refreshFund }: DeskProps) {
           <button type="button" className="min-h-11 underline" onClick={refresh}>Refresh balances</button>
         </p>
       )}
+      <p className="mb-8 text-xl"><span className="font-semibold">Next:</span> {nextStep(ready.complete, holder.payoutReady, holder.movedThisRound)}</p>
       <div className="grid gap-x-16 gap-y-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <div className="rounded-[1.75rem] bg-white p-6 sm:p-9">
           {ready.complete ? <MoveForm over={closesIn <= 0 && now !== undefined && state.crowd > 0} onMoved={refresh} /> : <WalletSteps ready={ready} />}
@@ -121,4 +125,11 @@ function Desk({ account, state, ledger, now, refreshFund }: DeskProps) {
       )}
     </>
   )
+}
+
+function nextStep(isSetUp: boolean, payoutReady: boolean, moved: boolean): string {
+  if (payoutReady) return 'collect your payout. Your round has closed.'
+  if (!isSetUp) return 'finish setting up your wallet.'
+  if (moved) return 'wait for the round to close. You can still add to your move.'
+  return 'make a move, or stay and do nothing.'
 }

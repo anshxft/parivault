@@ -31,3 +31,5 @@ export function play({ cash, others, choice }: Setup): Person[] {
 }
 
 export const total = (values: bigint[]) => values.reduce((all, value) => all + value, 0n)
+/** What a person started with, less what they were paid and what they still hold. */
+export const costOf = ({ paid, left }: Outcome) => HELD - paid - left

@@ -9,11 +9,12 @@ import { CouncilLock } from './CouncilLock'
 import { LastWords } from './LastWords'
 import { LinePosition } from './LinePosition'
 import { Opening } from './Opening'
+import { PublicRound } from './PublicRound'
 import { Questions } from './Questions'
 import { RoundSteps } from './RoundSteps'
 import { VaultStory } from './VaultStory'
 
-const LATER = [VaultStory, LinePosition, CardStack, RoundSteps, CouncilLock, Attacks, Questions]
+const LATER = [VaultStory, LinePosition, CardStack, RoundSteps, CouncilLock, PublicRound, Attacks, Questions]
 const NEXT_MS = 40
 
 /**

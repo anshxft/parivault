@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://parivault.vercel.app/sitemap.xml

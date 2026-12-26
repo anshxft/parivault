@@ -47,9 +47,10 @@ npm run build
 npm run e2e
 ```
 
-The [live suite](../web/e2e/live.spec.ts) checks the chain and Sourcify, then the access list. By default it runs only on
-desktop Chromium to limit requests to third parties. The same two checks across Firefox, WebKit, Android and iPhone account
-for the eight skips in the earlier report. To explicitly exercise those reads across the matrix, run this from `web`:
+The [live suite](../web/e2e/live.spec.ts) checks the chain and Sourcify, the access list, and that the fund
+and the proof page give round 3 the same totals. By default it runs only on
+desktop Chromium to limit requests to third parties. The same three checks across Firefox, WebKit, Android and iPhone
+account for twelve skips. To explicitly exercise those reads across the matrix, run this from `web`:
 
 ```sh
 FULL_LIVE_MATRIX=1 npm run e2e -- live.spec.ts
@@ -61,6 +62,11 @@ including simulated wallet rejection, network switching and endpoint failure cas
 hardware-wallet support or native phone performance.
 
 `web/e2e/access.spec.ts` runs axe on all seven pages. It finds faults in the markup, not everything that makes a page hard to use.
+
+`web/e2e/journeys.spec.ts` follows a visitor: the menu, a reload, back and forward, the phone menu, the home comparison, the demo,
+10,000 people in the lab, every role on the privacy page and a service that fails. It also opens each page at eleven screen
+sizes, from 320 to 1920 px wide. The sizes run in desktop Chromium only, which accounts for 28 skips. Tests for touch screens
+are skipped on desktop.
 
 ### Frontend captures and profiling
 

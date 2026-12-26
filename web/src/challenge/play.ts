@@ -1,4 +1,5 @@
 import { seeded } from '../lib/seeded.ts'
+import { micro, ratio, share } from '../lib/money.ts'
 import type { Crowd } from '../sim/crowd.ts'
 import { playOut, type Result, type System } from '../sim/simulate.ts'
 
@@ -6,8 +7,8 @@ export type Decision = 'all' | 'part' | 'stay' | 'blank'
 export const YOU = 0
 export const YOURS = 100_000
 export const PART = 40_000
-const PEOPLE = 40
-const CASH_PERCENT = 35
+export const PEOPLE = 40
+export const CASH_PERCENT = 35
 const OTHERS_LEAVING = 27
 const UNIT = 1e6
 const USD = 1_000_000n
@@ -57,18 +58,28 @@ export const wanted = (decision: Decision) => (decision === 'all' ? YOURS : deci
 /** What happened to you, in words. Luck in the queue is called luck, also when it was good for you. */
 export function verdict(game: Game): string {
   const { decision, place, leavers, paidInFull } = game
-  const share = Math.round(game.result.rounds[0]!.pay * 100)
   if (decision === 'stay' || decision === 'blank') {
     const extra = decision === 'blank' ? ' Your wallet was visible, but the move did not reveal an amount.' : ''
-    return `You kept your nerve while ${leavers} others asked for their money. The open queue left ${leavers - paidInFull} of them short. Parivault paid each of them ${share}%, and your position earns a share of the exit cost at the next close.${extra}`
+    return `You kept your nerve while ${leavers} others asked for their money. The open queue left ${leavers - paidInFull} of them short. Parivault paid each of them ${ratio(game.result.rounds[0]!.pay)} of their request, and your position earns a share of the exit cost at the next close.${extra}`
   }
+  const { net, requested } = statement(game, 0)
+  const got = share(micro(net), micro(requested))
   const hand = yours(game, 0, 'queue').hand
   const line = `You were number ${place} of ${leavers} in the open queue.`
   if (hand >= wanted(decision)) {
-    return `${line} You were fast enough and got everything, and ${leavers - paidInFull} people behind you did not. In Parivault speed counts for nothing: you all got ${share}%.`
+    return `${line} You were fast enough and got everything, and ${leavers - paidInFull} people behind you did not. In Parivault speed counts for nothing: everyone who asked got ${got}.`
   }
-  if (hand === 0) return `${line} The cash ran out before your turn, so you got nothing. In Parivault you got ${share}%, the same share as everyone who asked.`
-  return `${line} The cash ran out on your turn. In Parivault you got ${share}%, the same share as everyone who asked.`
+  if (hand === 0) return `${line} The cash ran out before your turn, so you got nothing. In Parivault you got ${got}, the same share as everyone who asked.`
+  return `${line} The cash ran out on your turn. In Parivault you got ${got}, the same share as everyone who asked.`
+}
+
+/** Where your request stands, in a word or two that also reads without the figures. */
+export function standing(game: Game, round: 0 | 1, system: System): string {
+  const asked = wanted(game.decision)
+  if (asked === 0) return 'You stayed in'
+  const { hand } = yours(game, round, system)
+  if (system === 'queue') return hand >= asked ? 'Paid in full' : hand === 0 ? 'Nothing yet, still in line' : 'Paid a part, still in line'
+  return round === 0 ? 'Paid a part' : 'Paid, less the exit cost'
 }
 
 /** Reconcile the two simulated closes in integer micro-USDC. Recovery re-requests

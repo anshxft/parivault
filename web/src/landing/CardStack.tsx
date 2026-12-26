@@ -74,17 +74,22 @@ function CrowdCard({ index }: { index: number }) {
       index={index}
       clip="bolts"
       title="A crowd too small to hide in stays hidden"
-      text="Try a simulated withdrawal round. With fewer than three withdrawing wallets, the requested total reads zero."
+      text="The requested and paid totals need three withdrawing wallets. The cash left needs three depositing ones. Below that they read zero."
     >
       <label className="block">
         <span className="flex items-baseline justify-between font-semibold">
-          Wallets that withdraw <output className="text-2xl">{leavers}</output>
+          Wallets that withdraw <span className="text-2xl">{leavers}</span>
         </span>
-        <input type="range" min={1} max={AMOUNTS.length} value={leavers} onChange={(event) => setLeavers(Number(event.target.value))} className="mt-1 h-11 w-full cursor-pointer accent-cobalt" />
+        <input type="range" min={0} max={AMOUNTS.length} value={leavers} onChange={(event) => setLeavers(Number(event.target.value))} className="mt-1 h-11 w-full cursor-pointer accent-cobalt" />
       </label>
-      <p className="mt-4 text-lg">The total everyone sees</p>
+      <p className="mt-4 text-lg">The requested total everyone sees</p>
       <p className="mt-3 flex items-end gap-4 text-cobalt">
         <DotNumber value={shown} /> <span className="font-mono text-ink">USDC</span>
+      </p>
+      <p role="status" className="mt-3 min-h-12 leading-snug">
+        {leavers === 0 ? 'Nobody withdrew, so this zero is real. From outside it looks the same as a hidden total.'
+          : leavers < MIN_CROWD ? 'This zero hides a total. It would give one person away.'
+          : `${leavers} wallets withdrew, so the total can be published. It still names nobody.`}
       </p>
     </Card>
   )

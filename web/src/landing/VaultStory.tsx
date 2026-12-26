@@ -19,7 +19,7 @@ export function VaultStory() {
   const track = useRef<HTMLElement>(null)
   useScrollScene(track, MOVING, TOUCH ? tellInSteps : tellStory)
   return (
-    <section ref={track} aria-label="How encrypted requests change a run" className="on-dark daylight relative text-paper motion-safe:h-[600svh]">
+    <section ref={track} aria-label="How encrypted requests change a run" className="on-dark daylight relative text-paper motion-safe:h-[500svh]">
       <div data-frame className="overflow-clip bg-night motion-safe:sticky motion-safe:top-0 motion-safe:h-svh">
         {/* Without motion the still stands above the words, so none of them lie on the dark door. */}
         <div className="relative h-[62svh] motion-safe:absolute motion-safe:inset-x-0 motion-safe:top-0 motion-safe:h-svh">

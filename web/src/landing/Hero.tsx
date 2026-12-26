@@ -1,22 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
-import { DOCS } from '../addresses'
 import { cn } from '../lib/utils'
 import { CENTER, mosaic } from '../mosaic/pattern'
 import { Tile } from '../mosaic/Tile'
-import { useReducedMotion } from '../lib/watch'
+import { TOUCH, useOnScreen, useReducedMotion } from '../lib/watch'
 import { Written } from '../motion/Written'
 import { Clip } from '../ui/Clip'
 import { vaultFile } from '../vault/file'
 import { PillLink } from '../ui/PillLink'
 import { RoundStatus } from './RoundStatus'
 
-const SECRETS = ['withdrawal', 'deposit', 'balance']
+const SECRETS = ['withdrawals.', 'deposits.', 'balances.']
 const SECRET_MS = 2600
-const MORE = [
-  { href: '#demo', label: 'Try the demo' },
-  { href: '#proof', label: 'Check it on the chain' },
-  { href: DOCS, label: 'Read the documents' },
-]
 const TILES = mosaic()
 const TURN_MS = 600
 const OPENING_TURNS = 7
@@ -24,31 +18,28 @@ const PHONE_REACH = 5 // columns either side of the middle that a phone draws at
 const NEAR = 4 // columns either side of the middle that are in view before you scroll
 export function Hero() {
   return (
-    <section aria-labelledby="hero-title" className="relative overflow-x-clip pt-24 pb-16 md:pt-26">
-      <div className="mx-auto grid max-w-[90rem] items-center gap-x-10 gap-y-10 px-5 sm:px-8 lg:grid-cols-[1.12fr_1fr]">
+    <section aria-labelledby="hero-title" className="relative overflow-x-clip pt-24 pb-16">
+      <div className="mx-auto grid max-w-[90rem] items-center gap-x-10 gap-y-10 px-5 sm:px-8 lg:grid-cols-[1.2fr_1fr]">
         <div>
-          <h1 id="hero-title" className="text-[clamp(2.1rem,10.4vw,4.75rem)] leading-[1.06] lg:text-[clamp(3rem,5.2vw,4.9rem)]">
-            <span className="sr-only">Parivault encrypts your withdrawal, your deposit or your balance</span>
+          <h1 id="hero-title" className="text-[clamp(1.75rem,9.4vw,4.75rem)] leading-[1.06] lg:text-[clamp(3rem,5vw,4.7rem)]">
+            <span className="sr-only">Private withdrawals, deposits and balances. Fair settlement.</span>
             <span aria-hidden="true">
-              <Written>Parivault encrypts</Written>
+              <Written>Private</Written> <span className="text-cobalt"><Secret /></span>
               <br />
-              your <span className="text-cobalt"><Secret /></span>
+              <Written>Fair settlement.</Written>
             </span>
           </h1>
-          <p className="mt-6 max-w-[46ch] text-lg leading-snug text-pretty lg:text-xl">
-            Zama FHE keeps requests encrypted. If the fund runs short, each withdrawal gets the same percentage in that round.
+          <p className="mt-6 max-w-[50ch] text-lg leading-snug text-pretty lg:text-xl">
+            Parivault encrypts your requests with Zama FHE. When cash runs short, everyone in the round gets the same share of
+            what they asked for, less the exit cost.
           </p>
-          <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2">
+          <div className="mt-8 flex flex-wrap items-center gap-3">
             <PillLink href="#challenge">Take the bank run challenge</PillLink>
-            <RoundStatus />
+            <a href="#demo" className="press inline-flex min-h-11 items-center rounded-full border border-ink/35 px-5 font-semibold transition-[border-color,transform] duration-160 hover:border-ink">
+              Try the demo
+            </a>
           </div>
-          <ul className="mt-3 flex flex-wrap gap-x-5 text-[0.95rem] font-medium">
-            {MORE.map(({ href, label }) => (
-              <li key={href}>
-                <a href={href} className="inline-flex min-h-11 items-center underline decoration-ink/35 underline-offset-4 hover:text-cobalt hover:decoration-current">{label}</a>
-              </li>
-            ))}
-          </ul>
+          <RoundStatus />
         </div>
         <Bars />
       </div>
@@ -57,10 +48,23 @@ export function Hero() {
   )
 }
 
-/** Two equal glass bars, the logo in glass. They stand on the page itself, without a frame. */
+/**
+ * Two equal glass bars, the logo in glass. They stand on the page itself, without a frame. A phone gets one picture with real
+ * transparency that floats: a film would have to be blended with the page, and some phones draw its white ground instead.
+ */
 function Bars() {
+  const box = useRef<HTMLDivElement>(null)
+  const visible = useOnScreen(box)
+  const size = 'mx-auto aspect-square w-[min(100%,26rem)] max-lg:-my-8 lg:mr-0 lg:w-[min(100%,66svh)]'
+  if (TOUCH) {
+    return (
+      <div ref={box} aria-hidden="true" data-paused={!visible} className={cn('floating relative', size)}>
+        <img src={vaultFile('hero-still.webp')} alt="" width={864} height={864} fetchPriority="high" className="size-full" />
+      </div>
+    )
+  }
   return (
-    <div aria-hidden="true" className="afloat mx-auto aspect-square w-[min(100%,26rem)] max-lg:-my-6 lg:mr-0 lg:w-[min(100%,70svh)]">
+    <div aria-hidden="true" className={cn('afloat', size)}>
       <Clip name="hero" className="bg-white" />
     </div>
   )

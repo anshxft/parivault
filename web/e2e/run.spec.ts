@@ -34,7 +34,7 @@ async function openWith(page: Page, run: object, status = 'ready', served = JSON
 test('the public run shows an equal share, the books and every receipt', async ({ page }) => {
   const run = await openWith(page, RUN)
   await expect(run.getByText('Each was paid the same share of what it held.')).toBeVisible({ timeout: 20_000 })
-  await expect(run.getByText(/, 49\.2%/)).toHaveCount(3)
+  await expect(run.getByText(/, 49\.22%/)).toHaveCount(3)
   await expect(run.getByText('Yes, any difference is within the exit cost and the interest.')).toBeVisible()
   await expect(run.getByText('It was refused.')).toBeVisible()
   await run.getByText('All 1 transactions').click()

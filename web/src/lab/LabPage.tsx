@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { memo, useMemo, useState } from 'react'
 import { PRESETS, type Setup as Settings } from '../sim/crowd'
 import { summarise, type Result, type System } from '../sim/simulate'
 import { useSimulation } from '../sim/useSimulation'
+import { fraction } from '../lib/money'
 import { cn } from '../lib/utils'
 import { Button } from '../ui/Button'
 import { Choice } from '../ui/Choice'
@@ -9,6 +10,7 @@ import { PageTop } from '../ui/PageTop'
 import { SightTable, type SightRow } from '../ui/SightTable'
 import { SiteFooter } from '../ui/SiteFooter'
 import { SiteNav } from '../ui/SiteNav'
+import { Waiting } from '../ui/Waiting'
 import { PeopleField } from './PeopleField'
 import { PositionTrace } from './PositionTrace'
 import { Player } from './Player'
@@ -18,7 +20,7 @@ import { people } from './steps'
 
 type View = 'got' | 'seen'
 const VIEWS: { value: View; label: string }[] = [
-  { value: 'got', label: 'What people got' },
+  { value: 'got', label: 'What people got so far' },
   { value: 'seen', label: 'What anyone can see' },
 ]
 const FUNDS: { name: string; system: System; encrypted: boolean; rule: string }[] = [
@@ -47,7 +49,7 @@ export default function LabPage() {
         ) : result && shownSetup ? (
           <Story key={JSON.stringify(shownSetup)} result={result} setup={shownSetup} />
         ) : (
-          <p role="status" className="min-h-[150vh] text-lg font-medium">Working out the first story…</p>
+          <div className="min-h-[150vh]"><Waiting>Working out the first story…</Waiting></div>
         )}
       </main>
       <SiteFooter onDemo />
@@ -59,6 +61,11 @@ function Story({ result, setup }: { result: Result; setup: Settings }) {
   const player = usePlayer(result)
   const [view, setView] = useState<View>('got')
   const { step } = player
+  const { closed } = step
+  const summaries = useMemo(
+    () => (closed > 0 ? { queue: summarise(result, closed - 1, 'queue'), shared: summarise(result, closed - 1, 'shared') } : undefined),
+    [result, closed],
+  )
   return (
     <>
       <Player result={result} player={player} />
@@ -69,7 +76,7 @@ function Story({ result, setup }: { result: Result; setup: Settings }) {
       <div className="mt-8 grid gap-x-12 gap-y-14 md:grid-cols-3">
         {FUNDS.map(({ name, system, encrypted, rule }) => {
           const hidden = encrypted && view === 'seen'
-          const summary = step.closed > 0 ? summarise(result, step.closed - 1, system) : undefined
+          const summary = summaries?.[system]
           const movers = step.asked > 0 ? result.rounds[step.asked - 1]!.moved.reduce((sum, one) => sum + one, 0) : 0
           const line = hidden
             ? `${movers === 0 ? 'No wallet has' : movers === 1 ? '1 wallet has' : `${movers.toLocaleString('en-US')} wallets have`} moved in this round. Some of them may be blanks.`
@@ -109,9 +116,8 @@ function Key({ view }: { view: View }) {
   )
 }
 
-const percent = (share: number) => `${(share * 100).toFixed(1)}%`
-
-function Findings({ result, setup }: { result: Result; setup: Settings }) {
+/** Sorts everyone in the fund several times, so it only runs again for another story. */
+const Findings = memo(function Findings({ result, setup }: { result: Result; setup: Settings }) {
   const last = result.rounds.length - 1
   const queue = summarise(result, last, 'queue')
   const shared = summarise(result, last, 'shared')
@@ -119,8 +125,8 @@ function Findings({ result, setup }: { result: Result; setup: Settings }) {
   const firstShared = summarise(result, 0, 'shared')
   const row = (what: string, pick: (summary: typeof queue) => string, a = queue, b = shared): SightRow => ({ what, cells: [pick(a), pick(b), pick(b)] })
   const rows = [
-    row('After round 1, the first tenth of the line has', (s) => percent(s.firstTenth), firstQueue, firstShared),
-    row('After round 1, the last tenth has', (s) => percent(s.lastTenth), firstQueue, firstShared),
+    row('After round 1, the first tenth of the line has', (s) => fraction(s.firstTenth), firstQueue, firstShared),
+    row('After round 1, the last tenth has', (s) => fraction(s.lastTenth), firstQueue, firstShared),
     row(`After round ${last + 1}, still paid nothing`, (s) => people(s.nothing)),
     { what: 'Others can see who wants out and with how much', cells: ['Yes', 'Yes', 'No'] },
     { what: 'Being faster gets you more', cells: ['Yes', 'No', 'No'] },
@@ -169,4 +175,4 @@ function Findings({ result, setup }: { result: Result; setup: Settings }) {
       </div>
     </section>
   )
-}
+})

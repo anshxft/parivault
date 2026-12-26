@@ -1,3 +1,4 @@
+import { ratio } from '../lib/money'
 import type { Result } from '../sim/simulate'
 
 export type Stage = 'opens' | 'unlocks' | 'asks' | 'closes'
@@ -28,7 +29,7 @@ export function tell(result: Result, { stage, round }: StoryStep): string {
   if (stage === 'unlocks') return `Before round ${round + 1} the locked money comes back.`
   if (stage === 'asks') return `Round ${round + 1}. By now ${people(now.asking)} ${now.asking === 1 ? 'has' : 'have'} asked for their money.`
   if (now.fill === 1) return `Round ${round + 1} closes. There is enough cash, so everyone who asked is paid in full.`
-  return `Round ${round + 1} closes short. The queue pays whoever came first. The other two pay everyone ${percent(now.pay)} of what they asked for.`
+  return `Round ${round + 1} closes short. The queue pays whoever came first. The other two pay everyone ${ratio(now.pay)} of what they asked for in this round.`
 }
 
 export const dollars = (units: number) => Math.round(units / 1e6).toLocaleString('en-US')

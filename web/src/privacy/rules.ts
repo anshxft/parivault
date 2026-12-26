@@ -14,6 +14,8 @@ export type Fact = {
   readers: Role[]
   /** Said to those who may read it only under a condition, or later. */
   when?: Partial<Record<Role, string>>
+  /** The contract puts zero in its place. */
+  masked?: true
   /** Why everyone else is refused. */
   why: string
   test: string
@@ -28,9 +30,27 @@ export const FACTS: Fact[] = [
   { what: 'What you were paid', value: '196.10', readers: ['you'], why: 'The payout is a private transfer. Only you and the contracts that handle it may read it.', test: 'test_onlyTheHolderReadsTheRequestAndThePayout' },
   { what: 'The share paid on every request', value: '49.0%', readers: [], when: { you: 'Not readable, but you can divide what you got by what you asked for.' }, why: 'The fund keeps it to itself. Anyone who withdrew can still work it out from their own payout.', test: 'test_nobodyReadsTheRatio' },
   { what: 'Total asked for, when three or more wallets withdrew', value: '1,850.00', readers: ['council', 'public', 'you', 'other'], when: { council: 'Once a member opens it after close', public: 'After public disclosure', you: 'After public disclosure', other: 'After public disclosure' }, why: '', test: 'test_disclosureOpensOnlyAfterDelay' },
-  { what: 'The same total, when only one or two withdrew', value: '0.00', readers: [], why: 'The contract puts zero in its place. A total over one or two people is close to reading them directly.', test: 'test_smallCrowdIsNeverDisclosed' },
+  { what: 'The same total, when only one or two withdrew', value: '0.00', readers: [], masked: true, why: 'The contract puts zero in its place. A total over one or two people is close to reading them directly.', test: 'test_smallCrowdIsNeverDisclosed' },
   { what: 'How much cash the fund has right now', value: '2,300.00', readers: [], why: 'Not even the council may read it. The difference between two looks would be somebody’s deposit.', test: 'test_managerCannotReadLiveLiquidity' },
   { what: 'How much the council wants to lock', value: '1,000.00', readers: ['council'], why: 'A suggestion is encrypted for the three members and nobody else.', test: 'test_onlyMembersReadAProposal' },
   { what: 'How much was really locked', value: '930.00', readers: [], why: 'It can be less than the council asked for, and the difference would tell them how much cash there was.', test: 'test_membersCannotReadSmallCrowdsLiveCashOrLockedAmounts' },
   { what: 'Whether the fund holds everything it owes', value: 'Yes', readers: ALL, why: '', test: 'testFuzz_fundNeverOwesMoreThanItHolds' },
 ]
+
+/** One word or two for the table: what this role gets to see, and when. */
+export function sightOf({ readers, when, masked }: Fact, role: Role): string | null {
+  if (masked) return 'Reads zero'
+  if (!readers.includes(role)) return null
+  const later = when?.[role]
+  if (later) return role === 'council' ? 'After the close' : 'After the delay'
+  if (readers.length === ALL.length) return 'Public'
+  return role === 'you' ? 'Only you' : 'Council only'
+}
+
+/** Who gets past a refusal, and whether that ever changes. */
+export function whoElse({ readers, masked }: Fact): string {
+  if (masked) return 'Everybody reads zero, now and later.'
+  if (readers.length === 0) return 'Nobody can read it, now or later.'
+  if (readers.includes('council')) return 'The three council members can read it as soon as it is suggested. It is never opened to anybody else.'
+  return 'Only you can read it, from the moment your move is in. That does not change when the round closes.'
+}

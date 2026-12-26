@@ -19,7 +19,7 @@ const RADIUS = 37 // percent of the ring's width
 /** Eight different moves circle the logo, then turn over one by one into the same coin. */
 export function SameMove() {
   return (
-    <section data-track aria-labelledby="same-move" className="relative stage:h-[300svh]">
+    <section data-track aria-labelledby="same-move" className="relative stage:h-[250svh]">
       <div data-stage className="mx-auto flex max-w-[90rem] flex-col px-5 pt-24 pb-24 sm:px-8 stage:sticky stage:top-0 stage:h-svh stage:pt-26 stage:pb-8">
         <p className="display text-[clamp(1.75rem,min(3.3vw,5.4svh),3.1rem)] leading-[1.12] stage:ml-[24%]">
           {STATEMENT.split(' ').map((word, i) => (

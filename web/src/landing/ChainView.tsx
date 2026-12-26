@@ -12,7 +12,7 @@ export function MoveControls({ move, setMove, amount, setAmount }: ReturnType<ty
       <Choice name="chain-move" legend="Your move" options={MOVES} value={move} onChange={setMove} />
       <label className={cn('mt-5 block transition-opacity', move === 'blank' && 'opacity-50')}>
         <span className="flex items-baseline justify-between font-semibold">
-          Amount <output className="text-2xl">{sent.toLocaleString('en-US')} USDC</output>
+          Amount <span className="text-2xl">{sent.toLocaleString('en-US')} USDC</span>
         </span>
         <input
           type="range"

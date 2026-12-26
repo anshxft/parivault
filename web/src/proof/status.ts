@@ -37,3 +37,15 @@ export function publishText(opensAt: number, now: number, date: string): string 
   if (now < opensAt) return `Not published yet. Anyone can publish them from ${date} (local time).`
   return 'Not published yet. Anyone can publish them now, with a wallet on the fund page.'
 }
+
+export type RoundState = 'hidden' | 'waiting' | 'ready' | 'published'
+export const ROUND_STATES: Record<RoundState, string> = {
+  hidden: 'Totals hidden for good', waiting: 'Closed, totals wait for the delay', ready: 'Totals can be published', published: 'Totals published',
+}
+
+/** Where the totals of a closed round stand, by the same rules as `disclose` in Parivault.sol. */
+export function roundState(round: { crowd: number; disclosed: boolean; opensAt: number }, minCrowd: number, now: number): RoundState {
+  if (round.crowd < minCrowd) return 'hidden'
+  if (round.disclosed) return 'published'
+  return now < round.opensAt ? 'waiting' : 'ready'
+}

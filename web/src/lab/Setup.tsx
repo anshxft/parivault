@@ -18,7 +18,15 @@ export function Setup({ setup, onChange }: Props) {
   return (
     <div className="mt-10">
       <div className="flex flex-wrap items-end gap-x-5 gap-y-4">
-        <label className="w-full max-w-sm">
+        <div role="group" aria-label="Pick a story" className="hidden w-full flex-wrap gap-2 md:flex">
+          {PRESETS.map(({ id, name, setup: ready }) => (
+            <button key={id} type="button" aria-pressed={preset?.id === id} onClick={() => onChange(ready)}
+              className="press min-h-11 rounded-full border border-paper/30 px-4 font-semibold transition-[background-color,transform] duration-160 hover:border-paper aria-pressed:border-paper aria-pressed:bg-paper aria-pressed:text-ink">
+              {name}
+            </button>
+          ))}
+        </div>
+        <label className="w-full max-w-sm md:hidden">
           <span className="font-semibold">Pick a story</span>
           <select
             value={preset?.id ?? ''}
@@ -95,7 +103,7 @@ function Slider({ label, name, setup, change, unit = '', none }: FieldProps & { 
   return (
     <label className="block">
       <span className="flex items-baseline justify-between gap-3 font-semibold">
-        {label} <output className="text-xl">{none && value === 0 ? none : `${value}${unit}`}</output>
+        {label} <span className="text-xl">{none && value === 0 ? none : `${value}${unit}`}</span>
       </span>
       <input type="range" min={min} max={max} value={value} onChange={(event) => change({ [name]: Number(event.target.value) })} className="mt-1 h-11 w-full cursor-pointer accent-paper" />
     </label>

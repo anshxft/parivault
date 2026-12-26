@@ -167,8 +167,8 @@ function Totals({ council, round, shared, minCrowd, onChange }: TotalsProps) {
         <PrivateAmounts
           unlockLabel="Show the totals"
           rows={[
-            { label: 'Asked for', handle: round.requested, contract: FUND },
-            { label: 'Paid', handle: round.paid, contract: FUND },
+            { label: 'Requested', handle: round.requested, contract: FUND },
+            { label: 'Net allocation', handle: round.paid, contract: FUND },
             { label: 'Cash left after the close', handle: round.cashAfter, contract: FUND },
           ]}
         />

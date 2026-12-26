@@ -1,14 +1,16 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { EXPLORER, FUND, IS_DEPLOYED } from '../addresses'
+import { formatUsdc } from '../fund/amount'
+import { micro, money, round as whole, share } from '../lib/money'
 import { cn } from '../lib/utils'
 import type { System } from '../sim/simulate'
 import { Button } from '../ui/Button'
-import { Hidden } from '../ui/Hidden'
 import { PillLink } from '../ui/PillLink'
+import { SightTable } from '../ui/SightTable'
 import { SiteFooter } from '../ui/SiteFooter'
 import { SiteNav } from '../ui/SiteNav'
 import { VaultHeader } from '../ui/VaultHeader'
-import { PART, play, statement, verdict, wanted, yours, YOURS, type Decision, type Game } from './play'
+import { CASH_PERCENT, PART, PEOPLE, play, standing, statement, verdict, wanted, yours, YOURS, type Decision, type Game } from './play'
 
 const CHOICES: { value: Decision; name: string; note: string }[] = [
   { value: 'all', name: 'Take out everything', note: 'You ask for all 100,000.' },
@@ -17,10 +19,11 @@ const CHOICES: { value: Decision; name: string; note: string }[] = [
   { value: 'blank', name: 'Send a blank move', note: 'You stay, but look like someone who acts.' },
 ]
 const FUNDS: { name: string; system: System; watched: boolean; who: string }[] = [
-  { name: 'Open queue', system: 'queue', watched: true, who: 'First come, first served (FIFO). Requests are public.' },
-  { name: 'Public equal shares', system: 'shared', watched: true, who: 'Everyone can read each public request.' },
-  { name: 'Parivault', system: 'shared', watched: false, who: 'Others saw at most that your wallet moved.' },
+  { name: 'Open queue', system: 'queue', watched: true, who: 'Pays in the order people came. Requests are public.' },
+  { name: 'Public equal shares', system: 'shared', watched: true, who: 'Pays everyone the same share. Requests are public.' },
+  { name: 'Parivault', system: 'shared', watched: false, who: 'Pays the same equal share, on encrypted requests.' },
 ]
+const USDC = 1_000_000
 type Scene = 'rumour' | 'closed' | 'recovered'
 
 /** One decision under pressure, played on three funds at once. */
@@ -55,9 +58,9 @@ export default function ChallengePage() {
           <>
             <h1 ref={outcome} tabIndex={-1} className="max-w-[13ch] text-[clamp(2.4rem,5.4vw,4.5rem)] leading-[1.05]">Your fund is in trouble. What do you do?</h1>
             <p className="mt-5 max-w-[42ch] text-lg leading-relaxed text-paper/90">
-              You have 100,000 USDC in a fund with 40 other people. Only about a third of the money is cash today. The rest is
-              locked, and people are starting to leave.
+              You have 100,000 USDC in a fund with {PEOPLE} other people, and people are starting to leave.
             </p>
+            <Liquidity />
             <ul className="mt-7 grid max-w-xl gap-2.5 sm:grid-cols-2">
               {CHOICES.map(({ value, name, note }) => (
                 <li key={value}>
@@ -82,7 +85,7 @@ export default function ChallengePage() {
             <p className="mt-5 max-w-[46ch] text-lg leading-relaxed text-paper/90">
               {scene === 'closed'
                 ? verdict(game)
-                : 'In this simulation the lock matures in round two. The queue pays those still waiting. Both proportional funds pay the outstanding requests when people ask again.'}
+                : 'The lock ended before round two. The queue paid those still waiting. Both proportional funds paid the rest once people asked for it again.'}
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               {scene === 'closed' && <Button look="light" className="min-h-13 px-6 text-lg" onClick={() => setScene('recovered')}>See what happens next</Button>}
@@ -109,42 +112,56 @@ function headline(game: Game): string {
   return hand >= asked ? 'You were quick enough' : hand === 0 ? 'You were too slow' : 'You nearly made it'
 }
 
-const usdc = (amount: number) => Math.floor(amount).toLocaleString('en-US')
+/** How much of the fund can be paid today. The reason why the decision is hard. */
+function Liquidity() {
+  return (
+    <div className="mt-6 max-w-xl">
+      <div aria-hidden="true" className="flex h-3 gap-0.5 overflow-hidden rounded-xs">
+        <span className="bg-cobalt" style={{ width: `${CASH_PERCENT}%` }} />
+        <span className="flex-1 bg-deep" />
+      </div>
+      <dl className="mt-2 flex justify-between gap-6 font-semibold">
+        <div className="flex gap-2"><dt>Cash today</dt><dd>{CASH_PERCENT}%</dd></div>
+        <div className="flex gap-2"><dt>Locked until later</dt><dd>{100 - CASH_PERCENT}%</dd></div>
+      </dl>
+    </div>
+  )
+}
 
 function Outcome({ game, round }: { game: Game; round: 0 | 1 }) {
-  const asked = wanted(game.decision)
   return (
     <section aria-labelledby="yours">
       <h2 id="yours" className="title max-w-[18ch]">{round === 0 ? 'Your 100,000, after the first day' : 'Your 100,000, in the end'}</h2>
-      <div className="mt-10 grid gap-x-12 gap-y-12 md:grid-cols-3">
-        {FUNDS.map(({ name, system, watched, who }) => {
+      <p className="mt-5 max-w-[58ch] text-lg leading-relaxed font-medium">{personal(game, round)}</p>
+      <div className="mt-10 grid gap-x-12 gap-y-10 md:grid-cols-3">
+        {FUNDS.map(({ name, system, who }) => {
           const { hand, inside } = yours(game, round, system)
           return (
             <section key={name} aria-label={name} className="border-t-2 border-ink pt-5">
               <h3 className="text-xl font-semibold">{name}</h3>
-              <p className="mt-4 text-ink/80">Paid so far, in USDC</p>
-              <p className="display text-[clamp(2.4rem,4.4vw,3.8rem)] leading-none">{usdc(hand)}</p>
-              <div aria-hidden="true" key={round} className="mt-4 flex h-3 gap-0.5 overflow-hidden rounded-xs">
+              <p className="mt-1 max-w-[34ch] text-ink/80 md:min-h-12">{who}</p>
+              <p className="mt-4 text-ink/80">Paid to you so far, in USDC</p>
+              <p className="display text-[clamp(2.2rem,3.6vw,3.2rem)] leading-tight">{money(micro(hand * USDC))}</p>
+              <div aria-hidden="true" key={round} className="mt-3 flex h-3 gap-0.5 overflow-hidden rounded-xs">
                 <span className="bar-in origin-left bg-cobalt" style={{ width: `${(hand / YOURS) * 100}%` }} />
                 <span className="bar-in origin-left bg-sky" style={{ width: `${(inside / YOURS) * 100}%` }} />
               </div>
-              <p className="mt-3"><span className="font-semibold">{usdc(inside)}</span> still in the fund</p>
-              <p className="mt-5 flex items-center gap-3">
-                <span>First move</span>
-                {watched ? <span className="font-semibold">{asked > 0 ? `you want ${usdc(asked)}` : game.decision === 'stay' ? 'no transaction' : 'blank move'}</span> : game.decision === 'stay' ? <strong>no transaction</strong> : <span className="w-24"><Hidden /></span>}
-              </p>
-              <p className="mt-2 max-w-[34ch] text-ink/80">{who}</p>
+              <p className="mt-3"><span className="font-semibold">{money(micro(inside * USDC))}</span> still in the fund</p>
+              <p className="mt-1 font-semibold">{standing(game, round, system)}</p>
             </section>
           )
         })}
       </div>
+      <SideBySide game={game} round={round} />
+      {round === 1 && <Recovery />}
       <Receipt game={game} round={round} />
       <div className="mt-16 grid gap-x-16 gap-y-10 border-t border-ink/20 pt-10 md:grid-cols-2">
         <div>
           <h3 className="text-2xl font-semibold tracking-tight">Same payout, different privacy</h3>
           <p className="mt-3 max-w-[54ch] leading-relaxed">
-            Proportional settlement gives each request the same fill rate in a round. Zama’s fully homomorphic encryption
-            (FHE) lets Parivault calculate that rate on encrypted requests. Wallet addresses and timing remain public.
+            Encryption does not pay you more. Public equal shares pays the same amount, because both funds give each request in a
+            round the same share. What Zama’s fully homomorphic encryption (FHE) adds is that Parivault can calculate that share
+            while the requests stay encrypted. Wallet addresses and timing remain public.
           </p>
           <p className="mt-4 max-w-[54ch] leading-relaxed">
             In a shortage, up to about 6.1% of the gross allocation funds later credits for active positions. If locked
@@ -155,10 +172,67 @@ function Outcome({ game, round }: { game: Game; round: 0 | 1 }) {
           <h3 className="text-2xl font-semibold tracking-tight">Now check that it is real</h3>
           <p className="max-w-[54ch] leading-relaxed">This page only plays with numbers. The contract that follows the same rules runs on BNB testnet.</p>
           <PillLink href="#proof">Check the evidence</PillLink>
-          {IS_DEPLOYED && <a className="underline underline-offset-4" href={`${EXPLORER}/address/${FUND}`}>Inspect the fund on BscScan ↗</a>}
-          <PillLink href="#lab">Change the whole story</PillLink>
+          <ul className="flex flex-wrap gap-x-6 font-medium">
+            <li><a className="inline-flex min-h-11 items-center underline underline-offset-4" href="#lab">Change the whole story in the lab</a></li>
+            {IS_DEPLOYED && <li><a className="inline-flex min-h-11 items-center underline underline-offset-4" href={`${EXPLORER}/address/${FUND}`}>Inspect the fund on BscScan</a></li>}
+          </ul>
         </div>
       </div>
+    </section>
+  )
+}
+
+/** Your own result in Parivault, in two sentences that add up. */
+function personal(game: Game, round: 0 | 1): string {
+  const s = statement(game, round)
+  const inside = money(micro(s.inside))
+  if (s.requested === 0) {
+    const credit = s.credits > 0 ? ` ${money(micro(s.credits))} of it was credited from the exit cost of others.` : ''
+    return `You asked for nothing. Your position in Parivault is ${inside} USDC.${credit}`
+  }
+  const cost = money(micro(s.cost))
+  const start = `You asked for ${whole(micro(s.requested))} USDC. `
+  if (round === 0) return `${start}Parivault paid you ${money(micro(s.net))} after an exit cost of ${cost}. Your remaining position is ${inside} USDC.`
+  return `${start}Parivault paid you ${money(micro(s.paid))} over two rounds, after an exit cost of ${cost}. ${s.inside > 0 ? `Your remaining position is ${inside} USDC.` : 'Nothing of yours is left in the fund.'}`
+}
+
+/** The same questions put to all three funds. */
+function SideBySide({ game, round }: { game: Game; round: 0 | 1 }) {
+  const asked = wanted(game.decision)
+  const s = statement(game, round)
+  const queue = yours(game, round, 'queue')
+  const requested = asked > 0 ? whole(micro(s.requested)) : 'Nothing'
+  const of = (paid: number) => (asked === 0 ? 'No request' : share(micro(paid), micro(s.requested)))
+  const cost = money(micro(s.cost))
+  const seen = asked > 0 ? `That you want ${requested}` : game.decision === 'stay' ? 'Nothing' : 'A move of zero'
+  const both = <T,>(value: T) => [value, value]
+  const rows = [
+    { what: 'You asked for', cells: [requested, ...both(requested)] },
+    { what: 'Paid to you so far', cells: [money(micro(queue.hand * USDC)), ...both(money(micro(s.paid)))] },
+    { what: 'Share of your request', cells: [of(queue.hand * USDC), ...both(of(s.paid))] },
+    { what: 'Exit cost', cells: ['0.00', ...both(cost)] },
+    { what: 'Still in the fund', cells: [money(micro(queue.inside * USDC)), ...both(money(micro(s.inside)))] },
+    ...(game.place ? [{ what: 'Your place', cells: [`${game.place} of ${game.leavers}`, ...both('No order')] }] : []),
+    { what: 'What others could see', cells: [seen, seen, game.decision === 'stay' ? 'Nothing' : 'That you moved'] },
+  ]
+  return (
+    <section aria-labelledby="side" className="mt-14">
+      <h3 id="side" className="text-2xl font-semibold">Side by side</h3>
+      <div className="mt-4"><SightTable dense labelledBy="side" viewers={FUNDS.map(({ name }) => name)} rows={rows} /></div>
+    </section>
+  )
+}
+
+/** What had to happen between the first screen and this one. */
+function Recovery() {
+  return (
+    <section aria-labelledby="recovery" className="mt-14">
+      <h3 id="recovery" className="text-2xl font-semibold">How the rest was paid</h3>
+      <ol className="mt-4 grid gap-x-12 gap-y-5 md:grid-cols-3">
+        <li><p className="font-semibold">1. The lock ended</p><p className="mt-1 text-ink/85">The locked money came back as cash. Anyone can return a lock whose time is up.</p></li>
+        <li><p className="font-semibold">2. People asked again</p><p className="mt-1 text-ink/85">In both proportional funds the unpaid part had stayed invested, so it had to be asked for again. The open queue kept its line.</p></li>
+        <li><p className="font-semibold">3. Everyone was paid</p><p className="mt-1 text-ink/85">There was enough cash for every request, so the second round had no exit cost.</p></li>
+      </ol>
     </section>
   )
 }
@@ -176,12 +250,11 @@ function Rules() {
   )
 }
 
-const precise = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 6 })
-const exact = (micro: number) => precise.format(micro / 1_000_000)
+const exact = (units: number) => formatUsdc(micro(units))
 
 function Receipt({ game, round }: { game: Game; round: 0 | 1 }) {
   const s = statement(game, round)
-  const gap = s.start - s.paid - s.inside
+  const gap = s.start - s.paid - s.inside // in whole millionths, so nothing is lost
   const entries: [string, number][] = [
     ['Initial investment', s.start], ['Requested withdrawal', s.requested],
     ['Gross allocation', s.gross], ['Exit cost', s.cost],
@@ -194,16 +267,16 @@ function Receipt({ game, round }: { game: Game; round: 0 | 1 }) {
       <div>
         <h3 id="receipt" className="text-2xl font-semibold">{round ? 'Final value' : 'Value after settlement'}</h3>
         <p className="mt-2">Simulated round {round + 1} of 2, in USDC</p>
-        <p className="display mt-2 text-[clamp(1.8rem,5vw,3.5rem)] leading-tight tabular-nums">{exact(s.value)}</p>
-        <p className="mt-2">{exact(s.paid)} paid + {exact(s.inside)} still invested</p>
+        <p className="display mt-2 text-[clamp(1.8rem,5vw,3.5rem)] leading-tight tabular-nums">{money(micro(s.value))}</p>
+        <p className="mt-2">{money(micro(s.paid))} paid + {money(micro(s.inside))} still invested</p>
         <p className="mt-5 max-w-[46ch] leading-relaxed">
           {gap > 0
-            ? <>The {exact(gap)} difference comes from the {exact(s.cost)} exit cost and {exact(s.rounding)} in rounding, less any credits.</>
+            ? <>The {money(micro(gap))} difference comes from the {money(micro(s.cost))} exit cost and {money(micro(s.rounding))} in rounding, less any credits.</>
             : gap < 0
-              ? <>Your position earned {exact(s.credits)} from exit costs on other requests.{s.cost > 0 && ' This more than offset your own cost and rounding.'}</>
+              ? <>Your position earned {money(micro(s.credits))} from exit costs on other requests.{s.cost > 0 && ' This more than offset your own cost and rounding.'}</>
               : 'Your entire investment remains in the fund.'}
         </p>
-        <p className="mt-3 max-w-[46ch] text-ink/80">The comparison above drops fractions of a USDC. This statement uses all six decimal places where needed. Both proportional funds use these figures.</p>
+        <p className="mt-3 max-w-[46ch] text-ink/80">Amounts on this page are rounded to the nearest cent. The list beside this keeps all six decimals, so it adds up exactly. Both proportional funds use these figures.</p>
       </div>
       <dl className="divide-y divide-ink/15">
         {entries.map(([label, amount]) => (

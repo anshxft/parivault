@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent, type RefObject } from 'react'
 import { fairRound, openQueueRound } from '../demo/round'
+import { micro, money } from '../lib/money'
+import { Button } from '../ui/Button'
 import { Written } from '../motion/Written'
 import { gsap, STAGE, useScrollScene, type Build } from '../motion/scroll'
 
@@ -8,6 +10,7 @@ const ASK = 1_000
 const UNIT = 1_000_000n
 const HEIGHT = 340
 const PAD = { top: 20, right: 8, bottom: 34, left: 48 }
+const START = { cash: 50, place: 14 }
 const RANGE = 'mt-1 h-11 w-full cursor-pointer accent-cobalt'
 
 const requests = Array.from({ length: PEOPLE }, () => BigInt(ASK) * UNIT)
@@ -15,15 +18,19 @@ const usd = (value: number) => Math.round(value).toLocaleString('en-US')
 
 function payouts(cashPercent: number) {
   const cash = (BigInt(PEOPLE * ASK) * UNIT * BigInt(cashPercent)) / 100n
-  const paid = (round: typeof fairRound) => round(cash, requests, requests).map((one) => Number(one.paid) / Number(UNIT))
-  return { open: paid(openQueueRound), fair: paid(fairRound) }
+  const fair = fairRound(cash, requests, requests)
+  const inUsdc = (paid: bigint) => Number(paid) / Number(UNIT)
+  const { paid: net, left } = fair[0]! // every place gets the same
+  const gross = requests[0]! - left
+  return { open: openQueueRound(cash, requests, requests).map((one) => inUsdc(one.paid)), fair: fair.map((one) => inUsdc(one.paid)), gross, net, left }
 }
 
 /** What each place in line is paid, in an open queue and in Parivault, by the contract's own arithmetic. */
 export function LinePosition() {
-  const [cash, setCash] = useState(50)
-  const [place, setPlace] = useState(14)
-  const { open, fair } = payouts(cash)
+  const [cash, setCash] = useState(START.cash)
+  const [place, setPlace] = useState(START.place)
+  const { open, fair, gross, net, left } = payouts(cash)
+  const inQueue = open[place - 1]!
 
   const root = useRef<HTMLElement>(null)
   useScrollScene(root, STAGE, raisePanel)
@@ -44,23 +51,34 @@ export function LinePosition() {
             </p>
             <label className="mt-10 block">
               <span className="flex items-baseline justify-between gap-4 font-semibold">
-                Your place in line <output className="text-2xl">{place}</output>
+                Your place in line <span className="text-2xl">{place}</span>
               </span>
               <input type="range" min={1} max={PEOPLE} value={place} onChange={(event) => setPlace(Number(event.target.value))} className={RANGE} />
             </label>
             <label className="mt-5 block">
               <span className="flex items-baseline justify-between gap-4 font-semibold">
-                Cash the fund has <output className="text-2xl">{cash}%</output>
+                Cash the fund has <span className="text-2xl">{cash}%</span>
               </span>
               <input type="range" min={10} max={100} step={5} value={cash} onChange={(event) => setCash(Number(event.target.value))} className={RANGE} />
             </label>
+            <p role="status" className="mt-5 min-h-14 max-w-[36ch] leading-relaxed">
+              {inQueue === ASK ? 'The queue reaches you before the cash is gone.' : inQueue > 0 ? 'The cash runs out while the queue is paying you.' : 'The cash is gone before the queue reaches you.'}{' '}
+              In Parivault every place gets the same.
+            </p>
+            <Button look="quiet" className="mt-3" onClick={() => { setCash(START.cash); setPlace(START.place) }}>Reset</Button>
           </div>
-          <figure>
+          <figure className="min-w-0">
             <figcaption className="grid gap-x-10 gap-y-5 sm:grid-cols-2">
               <Paid name="An open queue pays you" color="queue-line" value={open[place - 1]!} />
               <Paid name="Parivault pays you" color="bg-cobalt" value={fair[place - 1]!} />
             </figcaption>
             <Chart open={open} fair={fair} place={place} onPlace={setPlace} />
+            <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-ink/20 pt-4 sm:grid-cols-4">
+              <Part name="Your share of the cash" value={money(gross)} />
+              <Part name="Exit cost" value={money(gross - net)} />
+              <Part name="Paid to you" value={money(net)} />
+              <Part name="Still yours, inside" value={money(left)} />
+            </dl>
             <details className="mt-3">
               <summary className="min-h-11 cursor-pointer py-2.5 font-medium underline underline-offset-4">See the numbers</summary>
               <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Payout by place in line">
@@ -76,8 +94,8 @@ export function LinePosition() {
                     {open.map((value, i) => (
                       <tr key={i} className="border-b border-ink/15">
                         <th scope="row" className="py-1.5 text-left font-medium">{i + 1}</th>
-                        <td>{usd(value)}</td>
-                        <td>{usd(fair[i]!)}</td>
+                        <td>{money(micro(value * 1e6))}</td>
+                        <td>{money(micro(fair[i]! * 1e6))}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -109,6 +127,15 @@ function Squares() {
       {SQUARES.map(([x, y, opacity]) => (
         <span key={`${x}-${y}`} className="absolute size-[6.67vw] bg-white" style={{ left: `${x * 6.67}vw`, top: `${y * 6.67}vw`, opacity }} />
       ))}
+    </div>
+  )
+}
+
+function Part({ name, value }: { name: string; value: string }) {
+  return (
+    <div>
+      <dt className="text-ink/85">{name}</dt>
+      <dd className="text-xl font-semibold">{value}</dd>
     </div>
   )
 }
