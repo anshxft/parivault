@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-26T19:54:13.979Z",
+  "ranAt": "2026-12-26T20:14:37.286Z",
   "note": "Run by Playwright on a computer. WebKit is not Safari on an iPhone, and the phones are screen sizes, not devices.",
   "browsers": [
     {
@@ -10,8 +10,8 @@
     },
     {
       "browser": "Firefox",
-      "passed": 63,
-      "failed": 1,
+      "passed": 64,
+      "failed": 0,
       "skipped": 18
     },
     {
@@ -22,14 +22,14 @@
     },
     {
       "browser": "Android phone",
-      "passed": 66,
-      "failed": 1,
+      "passed": 67,
+      "failed": 0,
       "skipped": 15
     },
     {
       "browser": "iPhone",
-      "passed": 66,
-      "failed": 1,
+      "passed": 67,
+      "failed": 0,
       "skipped": 15
     }
   ],
