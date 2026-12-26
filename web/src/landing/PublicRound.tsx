@@ -1,7 +1,8 @@
 import { EXPLORER, FUND } from '../addresses'
+import { formatUsdc } from '../fund/amount'
 import { money, share } from '../lib/money'
 import { Written } from '../motion/Written'
-import { sharesOf } from '../proof/run'
+import { interestIn, sharesOf } from '../proof/run'
 import { PillLink } from '../ui/PillLink'
 import { LIVE_VERSION } from './findings'
 
@@ -12,6 +13,7 @@ export function PublicRound() {
   if (!RUN || RUN.fund.toLowerCase() !== FUND.toLowerCase()) return null
   const { shortage, refused, transactions } = RUN
   const wallets = sharesOf(shortage)
+  const interest = interestIn(shortage)
   const day = new Date(shortage.closedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
   return (
     <section id="run" aria-labelledby="run-title" className="scroll-mt-20 px-5 pt-24 sm:px-8 md:pt-32">
@@ -52,7 +54,7 @@ export function PublicRound() {
               <div><dt className="text-ink/85">Net allocation</dt><dd className="display text-3xl sm:text-4xl">{money(BigInt(shortage.totals.paid))}</dd></div>
             </dl>
           )}
-          <p className="mt-4 max-w-[60ch] text-ink/85">In play USDC. The part that was not paid stayed in each position, less the exit cost.</p>
+          <p className="mt-4 max-w-[60ch] text-ink/85">In play USDC, rounded to the cent. {interest > 0n && `The total requested includes ${formatUsdc(interest)} of simulated interest, which the wallets had earned by then. `}The part that was not paid stayed in each position, less the exit cost.</p>
         </div>
       </div>
       <Kinds round={shortage.round} heldEnough={shortage.fundHeldEnough} />

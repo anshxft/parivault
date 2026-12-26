@@ -44,40 +44,38 @@ export function useSeen(target: RefObject<HTMLElement | null>): boolean {
   return seen
 }
 
-const IDLE_LIMIT_MS = 1_500
 const SHOW_MS = 500 // a slow phone needs this long to bring a drawn page to its screen
+const IDLE_LIMIT_MS = 1_500
 const SAFARI_WAIT_MS = 400 // it has no requestIdleCallback
+const LONGEST_WAIT_MS = 4_000 // a picture that never arrives must not hold up the page for good
 
 /**
- * False until the page is drawn, everything it asked for has arrived and the browser has a moment to spare. For what is
- * heavy and may come last, so that it cannot hold up the words, nor somebody who already wants to press something.
+ * False until everything the page asked for has arrived, the words have had time to show and the browser has a moment to spare.
+ * For what is heavy and may come last, so that it cannot hold up the words, nor somebody who already wants to press something.
+ * Only timers: a tab in the background draws nothing, and has to be ready when somebody turns to it.
  */
 export function useSettled(): boolean {
   const [settled, setSettled] = useState(false)
   useEffect(() => {
-    let cancel = () => {}
+    const done = () => setSettled(true)
+    const latest = setTimeout(done, LONGEST_WAIT_MS)
+    let shown = 0
+    let idle = 0
+    const canIdle = 'requestIdleCallback' in window
     const whenIdle = () => {
-      const done = () => setSettled(true)
-      if ('requestIdleCallback' in window) {
-        const id = window.requestIdleCallback(done, { timeout: IDLE_LIMIT_MS })
-        cancel = () => window.cancelIdleCallback(id)
-      } else {
-        const id = setTimeout(done, SAFARI_WAIT_MS)
-        cancel = () => clearTimeout(id)
-      }
+      idle = canIdle ? window.requestIdleCallback(done, { timeout: IDLE_LIMIT_MS }) : window.setTimeout(done, SAFARI_WAIT_MS)
     }
-    const afterPaint = () => {
-      const frame = requestAnimationFrame(() => {
-        const id = setTimeout(whenIdle, SHOW_MS) // a frame callback runs just before drawing, a timer after it
-        cancel = () => clearTimeout(id)
-      })
-      cancel = () => cancelAnimationFrame(frame)
+    const whenLoaded = () => {
+      shown = window.setTimeout(whenIdle, SHOW_MS)
     }
-    if (document.readyState === 'complete') afterPaint()
-    else window.addEventListener('load', afterPaint, { once: true })
+    if (document.readyState === 'complete') whenLoaded()
+    else window.addEventListener('load', whenLoaded, { once: true })
     return () => {
-      window.removeEventListener('load', afterPaint)
-      cancel()
+      window.removeEventListener('load', whenLoaded)
+      clearTimeout(latest)
+      clearTimeout(shown)
+      if (canIdle) window.cancelIdleCallback(idle)
+      else clearTimeout(idle)
     }
   }, [])
   return settled

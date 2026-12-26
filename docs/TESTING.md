@@ -48,9 +48,9 @@ npm run e2e
 ```
 
 The [live suite](../web/e2e/live.spec.ts) checks the chain and Sourcify, the access list, that the fund and the
-proof page give a published round the same totals, what a connected wallet is told, and that both pages fit with real answers. By default it runs only on
-desktop Chromium to limit requests to third parties. The same six checks across Firefox, WebKit, Android and iPhone
-account for 24 skips. To explicitly exercise those reads across the matrix, run this from `web`:
+proof page give a published round the same totals, that the page gives up on a silent Zama and can ask again, what a connected wallet is told, and that both pages fit with real answers. By default it runs only on
+desktop Chromium to limit requests to third parties. The same seven checks across Firefox, WebKit, Android and iPhone
+account for 28 skips. To explicitly exercise those reads across the matrix, run this from `web`:
 
 ```sh
 FULL_LIVE_MATRIX=1 npm run e2e -- live.spec.ts
@@ -68,9 +68,10 @@ hardware-wallet support or native phone performance.
 sizes, from 320 to 1920 px wide. The sizes run in desktop Chromium only, which accounts for 28 skips. Tests for touch screens
 are skipped on desktop.
 
-`web/e2e/outage.spec.ts` takes away the chain, Sourcify and Zama in turn on the proof page, then the whole connection, and goes quickly from page
-to page while nothing answers. Each check has to fail on its own, with its own words. `web/test/tour.test.ts` holds the figures of a
-40,000 USDC request in the challenge, which must add up to the last decimal, and the states on the privacy page.
+`web/e2e/outage.spec.ts` takes away the chain, Sourcify and the keeper in turn on the proof page, then the whole connection, and goes quickly from page
+to page while nothing answers. Each check has to fail on its own, with its own words. A Zama that never answers is in the live suite,
+because the page needs a real round to ask about. `web/test/tour.test.ts` holds the figures of a
+40,000 USDC request in the challenge, which must add up to the last decimal, and the states on the privacy page. It also adds up the recorded shortage from `evidence/testnet-run.json`: payouts, totals and interest.
 
 ### Frontend captures and profiling
 

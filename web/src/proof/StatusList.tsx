@@ -66,7 +66,7 @@ function Row({ name, state, limit, again, children }: { name: string; state?: St
         {children}
         {limit && <span className="mt-1 block max-w-[60ch] text-ink/80">{limit}</span>}
         {again && state === 'unavailable' && (
-          <button type="button" onClick={again} className="block min-h-11 cursor-pointer font-semibold underline underline-offset-4">Ask again</button>
+          <button type="button" aria-label={`Ask again: ${name}`} onClick={again} className="block min-h-11 cursor-pointer font-semibold underline underline-offset-4">Ask again</button>
         )}
       </dd>
       {state && Icon && (

@@ -64,3 +64,17 @@ test('going quickly from page to page leaves only the last one', async ({ page }
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
   await expect(page.getByRole('contentinfo')).toHaveCount(1)
 })
+
+test('without the keeper the page says so, and the other checks still answer', async ({ page }) => {
+  await page.route('**/api/keeper', (route) => route.abort())
+  await page.goto('/#proof')
+  const now = page.getByRole('region', { name: 'Right now' })
+  await expect(now).toContainText('The hosted keeper does not answer.', { timeout: 30_000 })
+  await expect(now).toContainText('Sourcify built the public source and got this code.')
+})
+
+test('a picture that never arrives does not hold up the checks', async ({ page }) => {
+  await page.route(/dial-header\.webp/, () => undefined)
+  await page.goto('/#proof', { waitUntil: 'commit' })
+  await expect(page.getByRole('region', { name: 'Right now' })).toContainText('Sourcify built the public source and got this code.', { timeout: 15_000 })
+})

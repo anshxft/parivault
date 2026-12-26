@@ -17,9 +17,15 @@ export type TestnetRun = {
   chainId: number
   fund: string
   rounds?: PlayedRound[]
-  books?: { putIn: string; received: string; stillInFund: string; balanced: boolean }
+  books?: { putIn: string; received: string; stillInFund: string; balanced: boolean; interestAtMost: string }
   readBySomeoneElse?: { denied: boolean }
   transactions: { what: string; hash: string; block: number; gasUsed: number; succeeded: boolean }[]
+}
+/** What was asked for beyond what the wallets put in: the simulated interest they had earned by then, which `held` leaves out. */
+export function interestIn({ held, totals }: PlayedRound): bigint {
+  const all = Object.values(held ?? {}).map(amount)
+  if (!totals || all.length === 0 || all.includes(undefined)) return 0n
+  return BigInt(totals.requested) - all.reduce<bigint>((sum, one) => sum + one!, 0n)
 }
 export type Share = { who: Who; wallet: string; held?: bigint; paid?: bigint; percent?: number }
 

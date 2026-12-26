@@ -134,6 +134,10 @@
       transform: translate(-50%, 0);
       transition-delay: 120ms;
     }
+    /* The mouse can rest on one link while the keyboard is on another. */
+    ul:has(.nav-link:focus-visible) .nav-link:hover:not(:focus-visible) + .nav-about {
+      opacity: 0;
+    }
   }
   .site-menu a[aria-current]::after {
     content: '';

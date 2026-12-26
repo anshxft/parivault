@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { formatUsdc } from '../src/fund/amount.ts'
 import { play, statement } from '../src/challenge/play.ts'
 import { EXAMPLE, STEPS } from '../src/landing/request.ts'
 import { AFTER, TOUR } from '../src/lib/places.ts'
 import { micro, money, share } from '../src/lib/money.ts'
+import { interestIn, sharesOf, type TestnetRun } from '../src/proof/run.ts'
 import { FACTS, ROLES, sightOf, stateOf, tally } from '../src/privacy/rules.ts'
 
 test('the tour leads from one stop to the next, and never to the page you are on', () => {
@@ -37,4 +40,19 @@ test('every line of the privacy page is counted once, and a masked total is neve
     assert.equal(FACTS.filter((fact) => sightOf(fact, role) === null || fact.masked).length, never)
     for (const fact of FACTS) if (fact.masked) assert.equal(stateOf(fact, role), 'Reads zero for everybody')
   }
+})
+
+test('the recorded shortage adds up: payouts, totals and the interest between them', () => {
+  const run = JSON.parse(readFileSync(new URL('../../evidence/testnet-run.json', import.meta.url), 'utf8')) as TestnetRun
+  const shortage = run.rounds!.find(({ name }) => name === 'shortage')!
+  const wallets = sharesOf(shortage)
+  const sum = (key: 'held' | 'paid') => wallets.reduce((total, wallet) => total + wallet[key]!, 0n)
+  const { requested, paid } = shortage.totals!
+  assert.equal(sum('held') + interestIn(shortage), BigInt(requested))
+  assert.equal(formatUsdc(interestIn(shortage)), '0.015257')
+  assert.ok(interestIn(shortage) <= BigInt(run.books!.interestAtMost))
+  // Each payout rounds down by itself, so the total can be ahead by less than one unit for each wallet.
+  const rounding = BigInt(paid) - sum('paid')
+  assert.ok(rounding >= 0n && rounding < BigInt(wallets.length))
+  assert.equal(money(BigInt(paid)), '984.38')
 })

@@ -37,6 +37,20 @@ test('the fund and the proof page give a published round the same totals', async
   }
 })
 
+test('when Zama never answers, the page says so after a while and can ask again', async ({ page }) => {
+  let asked = 0
+  await page.route(/zama\.org/, () => void asked++) // no answer, and no error either
+  await page.clock.install()
+  await page.goto('/#proof')
+  const now = page.getByRole('region', { name: 'Right now' })
+  await expect(now).toContainText('asking Zama to open the answer', { timeout: 40_000 })
+  await expect.poll(() => asked, { timeout: 30_000 }).toBeGreaterThan(0)
+  await page.clock.fastForward(41_000)
+  await expect(now).toContainText('Zama does not answer')
+  await now.getByRole('button', { name: 'Ask again: Holds what it owes' }).click()
+  await expect(now).toContainText('asking Zama to open the answer')
+})
+
 test('a connected wallet is told its next step, and signs nothing', async ({ page }) => {
   await installWallet(page, { chain: 97 })
   await page.goto('/#fund')

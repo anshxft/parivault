@@ -7,10 +7,12 @@ import type { PastRound } from '../fund/useLedger'
 /** Zama usually takes five to fifteen seconds. After this the page says that there is no answer, and offers to ask again. */
 const PATIENCE_MS = 40_000
 
+class TooLate extends Error {}
+
 function inTime<T>(answer: Promise<T>): Promise<T> {
   let timer = 0
   const late = new Promise<never>((_, reject) => {
-    timer = window.setTimeout(() => reject(new Error('Zama did not answer in time.')), PATIENCE_MS)
+    timer = window.setTimeout(() => reject(new TooLate('Zama did not answer in time.')), PATIENCE_MS)
   })
   return Promise.race([answer, late]).finally(() => window.clearTimeout(timer))
 }
@@ -26,7 +28,7 @@ export function useAnswer(round: PastRound, minCrowd: number) {
   return useQuery({
     queryKey: ['answer', ...handles],
     staleTime: Infinity, // a closed round never changes
-    retry: 1,
+    retry: (failures, error) => failures < 1 && !(error instanceof TooLate), // the visitor has waited long enough
     queryFn: async (): Promise<Answer> => {
       const { clearValues } = await inTime(sdk.decryption.decryptPublicValues(handles))
       const solvent = clearValues[round.solvent]
