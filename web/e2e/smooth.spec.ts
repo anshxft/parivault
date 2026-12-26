@@ -10,14 +10,16 @@ test('the first screen shows the glass bars, and the vault waits below', async (
 test('the words and the glass bars fit on the first screen', async ({ page }) => {
   await openLanding(page)
   const height = page.viewportSize()!.height
-  const { bars, buttons, mosaic } = await page.evaluate(() => {
+  const { width, bars, buttons, mosaic } = await page.evaluate(() => {
     const picture = document.querySelector('main .bars')!.getBoundingClientRect()
     return {
+      width: picture.width,
       bars: { top: picture.top + picture.height * 0.24, bottom: picture.top + picture.height * 0.8 }, // without the empty edge of the picture
       buttons: document.querySelector('main a[href="#demo"]')!.getBoundingClientRect().bottom,
       mosaic: document.querySelector('main .mosaic')!.getBoundingClientRect().top,
     }
   })
+  expect(width).toBeGreaterThan(180)
   expect(buttons).toBeLessThan(height)
   expect(bars.top).toBeGreaterThan(60)
   expect(bars.bottom).toBeLessThanOrEqual(height)
