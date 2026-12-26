@@ -64,9 +64,9 @@ export function VaultStory() {
 }
 
 function Beat({ name, first, second, foot }: { name: string; first: string; second: string; foot: ReactNode }) {
-  const half = 'display block text-[clamp(1.9rem,4.2vw,3.75rem)] leading-[1.08]'
+  const half = 'display block text-[clamp(1.9rem,3.5vw,4.25rem)] leading-[1.08]'
   return (
-    <div data-beat={name} className="relative mx-auto flex min-h-[70svh] max-w-[90rem] flex-col justify-between gap-8 px-6 pt-28 pb-8 sm:px-14 motion-safe:absolute motion-safe:inset-0 md:pt-32 md:pb-12">
+    <div data-beat={name} className="relative flex min-h-[70svh] flex-col justify-between gap-8 px-6 pt-28 pb-8 sm:px-14 motion-safe:absolute motion-safe:inset-0 md:pt-32 md:pb-12">
       <h2 className="contents">
         <span data-first className={cn(half, 'max-w-[11ch]')}>
           {first}{' '}
@@ -75,7 +75,7 @@ function Beat({ name, first, second, foot }: { name: string; first: string; seco
           {second}
         </span>
       </h2>
-      <p data-foot className="max-w-[46ch] leading-relaxed text-paper/90 md:absolute md:bottom-12 md:left-14 md:max-w-[34ch] motion-reduce:md:static">
+      <p data-foot className="max-w-[46ch] leading-relaxed text-paper/90 md:absolute md:bottom-12 md:left-14 md:max-w-[25ch] motion-reduce:md:static">
         {foot}
       </p>
     </div>

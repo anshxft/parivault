@@ -233,8 +233,8 @@
   }
   .chapter-shade {
     background:
-      radial-gradient(46% 42% at 0% 0%, rgb(214 225 255 / 0.9), transparent),
-      radial-gradient(50% 50% at 0% 100%, rgb(214 225 255 / 0.95), transparent),
+      radial-gradient(38% 48% at 0% 0%, rgb(214 225 255 / 0.94) 38%, transparent),
+      radial-gradient(38% 56% at 0% 100%, rgb(214 225 255 / 0.96) 52%, transparent),
       radial-gradient(46% 46% at 100% 100%, rgb(214 225 255 / 0.96) 30%, transparent);
   }
   .footer-shade {
