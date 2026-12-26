@@ -8,7 +8,7 @@ const MEMBERS = [1, 2, 3]
 const ROUNDS = [
   { name: 'Round 5', title: 'The lock is announced', text: 'Everyone can see that a lock is coming. The amount stays encrypted.' },
   { name: 'Round 6', title: 'Everyone has time to leave', text: 'Ask by the end of this round, and this lock cannot lower your share.' },
-  { name: 'Round 7', title: 'The lock may start', text: 'Anyone can start it. It cannot take cash below a quarter of what the fund owes. If nobody starts it in time, it lapses.' },
+  { name: 'Round 7', title: 'The lock may start', text: 'Anyone can start it. It cannot take cash below a quarter of what the fund owes. If nobody starts it in time, it lapses. When its term ends, anyone can return the money to cash.' },
 ]
 
 type Vote = { suggestedBy?: number; agreedBy?: number; refused?: boolean }

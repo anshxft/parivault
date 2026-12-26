@@ -15,6 +15,7 @@ export default function RoundVault({ bolts, locked, ...props }: SceneProps & Rou
 
 /** Loaded with this file, and shared by every page that shows the door. */
 const light = loadStudio()
+light.catch(() => undefined) // whoever draws the door hears of it. Without a door, for example on leaving, nobody has to
 const DOOR = vaultFile('door.glb')
 
 type Part = { geometry: BufferGeometry; material: Material }

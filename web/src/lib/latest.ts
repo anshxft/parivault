@@ -4,11 +4,18 @@ const AGAIN_MS = 60_000
 /**
  * For code that is downloaded later. A page left open during an update asks for a file that is no longer there, and would turn
  * white. It loads the new version instead, but not over and over when the network is the problem.
+ *
+ * Leaving the page also breaks off a download. That is no reason to load anything: a reload would get in the way of the visitor.
  */
-export const latest = <T>(load: () => Promise<T>) => () =>
-  load().catch((error: unknown) => {
+export const latest = <T>(load: () => Promise<T>) => () => {
+  let leaving = false
+  const leave = () => { leaving = true }
+  window.addEventListener('beforeunload', leave)
+  return load().catch((error: unknown) => {
+    if (leaving) return new Promise<T>(() => undefined)
     if (Date.now() - Number(sessionStorage.getItem(RELOADED)) < AGAIN_MS) throw error
     sessionStorage.setItem(RELOADED, String(Date.now()))
     window.location.reload()
     return new Promise<T>(() => undefined) // what is on screen stays until the new page is there
-  })
+  }).finally(() => window.removeEventListener('beforeunload', leave))
+}

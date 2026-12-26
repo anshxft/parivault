@@ -18,13 +18,24 @@ export function RoundStatus() {
     const stop = new AbortController()
     const read = () => {
       if (document.hidden) return
-      readRound(AbortSignal.any([stop.signal, AbortSignal.timeout(PATIENCE_MS)])).then(
-        (round) => {
-          setReading({ round, at: new Date() })
-          setMissed(false)
-        },
-        () => !stop.signal.aborted && setMissed(true),
-      )
+      // Older iPhones cannot join two signals into one, so the time limit gets a controller of its own.
+      const one = new AbortController()
+      const giveUp = () => one.abort()
+      const late = window.setTimeout(giveUp, PATIENCE_MS)
+      stop.signal.addEventListener('abort', giveUp, { once: true })
+      readRound(one.signal)
+        .then(
+          (round) => {
+            if (stop.signal.aborted) return
+            setReading({ round, at: new Date() })
+            setMissed(false)
+          },
+          () => !stop.signal.aborted && setMissed(true),
+        )
+        .finally(() => {
+          window.clearTimeout(late)
+          stop.signal.removeEventListener('abort', giveUp)
+        })
     }
     read()
     const timer = window.setInterval(read, AGAIN_MS)
