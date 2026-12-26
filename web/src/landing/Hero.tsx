@@ -18,35 +18,42 @@ const PHONE_REACH = 5 // columns either side of the middle that a phone draws at
 const NEAR = 4 // columns either side of the middle that are in view before you scroll
 export function Hero() {
   return (
-    <section aria-labelledby="hero-title" className="relative overflow-x-clip pt-24 pb-16">
-      <div className="mx-auto grid max-w-[90rem] items-center gap-x-10 gap-y-10 px-5 sm:px-8 lg:grid-cols-[1.2fr_1fr]">
-        <div>
-          <h1 id="hero-title" className="text-[clamp(1.75rem,9.4vw,4.75rem)] leading-[1.06] lg:text-[clamp(3rem,5vw,4.7rem)]">
-            <span className="sr-only">Private withdrawals, deposits and balances. Fair settlement.</span>
-            <span aria-hidden="true">
-              <Written>Private</Written> <span className="text-cobalt"><Secret /></span>
-              <br />
-              <Written>Fair settlement.</Written>
-            </span>
-          </h1>
-          <p className="mt-6 max-w-[50ch] text-lg leading-snug text-pretty lg:text-xl">
-            Parivault encrypts your requests with Zama FHE. When cash runs short, everyone in the round gets the same share of
-            what they asked for, less the exit cost.
-          </p>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <PillLink href="#challenge">Take the bank run challenge</PillLink>
-            <a href="#demo" className="press inline-flex min-h-11 items-center rounded-full border border-ink/35 px-5 font-semibold transition-[border-color,transform] duration-160 hover:border-ink">
-              Try the demo
-            </a>
+    <section aria-labelledby="hero-title" className="relative overflow-x-clip pt-20 pb-16 sm:pt-24">
+      {/* The words and the bars fill the first screen exactly. On a phone the state of the round comes right after it. */}
+      <div className="mx-auto max-w-[90rem] px-5 sm:px-8 lg:grid lg:min-h-[min(calc(100svh-6rem),75rem)] lg:grid-cols-[1.2fr_1fr] lg:grid-rows-[1fr_auto_auto_1fr] lg:gap-x-10">
+        <div className="flex min-h-[calc(100svh-5rem)] flex-col sm:min-h-[calc(100svh-6rem)] lg:contents">
+          <div className="lg:row-start-2">
+            <h1 id="hero-title" className="text-[clamp(1.75rem,9.4vw,4.75rem)] leading-[1.06] lg:text-[clamp(3rem,5vw,4.7rem)]">
+              <span className="sr-only">Private withdrawals, deposits and balances. Fair settlement.</span>
+              <span aria-hidden="true">
+                <Written>Private</Written> <span className="text-cobalt"><Secret /></span>
+                <br />
+                <Written>Fair settlement.</Written>
+              </span>
+            </h1>
+            <p className="mt-4 max-w-[50ch] text-[1.0625rem] leading-snug text-pretty sm:mt-6 sm:text-lg lg:text-xl">
+              Parivault encrypts your requests with Zama FHE. When cash runs short, everyone in the round gets the same share of
+              what they asked for, less the exit cost.
+            </p>
+            <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 sm:mt-8">
+              <PillLink href="#challenge">Take the bank run challenge</PillLink>
+              <a href="#demo" className="press inline-flex min-h-11 items-center rounded-full border border-ink/35 px-5 font-semibold transition-[border-color,transform] duration-160 hover:border-ink">
+                Try the demo
+              </a>
+            </div>
           </div>
+          <Bars />
+        </div>
+        <div className="lg:col-start-1 lg:row-start-3">
           <RoundStatus />
         </div>
-        <Bars />
       </div>
       <Mosaic />
     </section>
   )
 }
+
+const BARS_PLACE = '@container-size pointer-events-none relative mt-3 min-h-40 flex-1 lg:mt-0 lg:col-start-2 lg:row-span-4 lg:row-start-1'
 
 /**
  * Two equal glass bars, the logo in glass. They stand on the page itself, without a frame. A phone gets one picture with real
@@ -55,17 +62,20 @@ export function Hero() {
 function Bars() {
   const box = useRef<HTMLDivElement>(null)
   const visible = useOnScreen(box)
-  const size = 'mx-auto aspect-square w-[min(100%,26rem)] max-lg:-my-8 lg:mr-0 lg:w-[min(100%,66svh)]'
   if (TOUCH) {
     return (
-      <div ref={box} aria-hidden="true" data-paused={!visible} className={cn('floating relative', size)}>
-        <img src={vaultFile('hero-still.webp')} alt="" width={864} height={864} fetchPriority="high" className="size-full" />
+      <div ref={box} aria-hidden="true" className={BARS_PLACE}>
+        <div data-paused={!visible} className="floating bars">
+          <img src={vaultFile('hero-still.webp')} alt="" width={864} height={864} fetchPriority="high" className="size-full" />
+        </div>
       </div>
     )
   }
   return (
-    <div aria-hidden="true" className={cn('afloat', size)}>
-      <Clip name="hero" className="bg-white" />
+    <div aria-hidden="true" className={BARS_PLACE}>
+      <div className="afloat bars">
+        <Clip name="hero" className="bg-white" />
+      </div>
     </div>
   )
 }

@@ -407,6 +407,18 @@
   .drawn[data-seen='true'] .shelf::after {
     animation: shelve 1000ms var(--ease-in-out) 250ms backwards;
   }
+  /*
+   * The glass bars, as large as their place allows. In the square picture they and their shadow stand between 22% and 98% of
+   * the height and 15% and 87% of the width, so the empty edge may reach over the place, and the middle is lower than the half.
+   */
+  .bars {
+    --side: min(124cqw, 131cqh, 46rem);
+    position: absolute;
+    width: var(--side);
+    height: var(--side);
+    left: calc(50cqw - var(--side) * 0.51);
+    top: calc(50cqh - var(--side) * 0.6);
+  }
   /* The object on the first screen. Its film is on white, and multiplied with the page white is the page. See /blender/lay.py. */
   .afloat {
     mix-blend-mode: multiply;

@@ -7,6 +7,23 @@ test('the first screen shows the glass bars, and the vault waits below', async (
   else await expect(page.locator('main video').first()).toHaveAttribute('poster', /\/vault\/hero\.webp\?v=/)
 })
 
+test('the words and the glass bars fit on the first screen', async ({ page }) => {
+  await openLanding(page)
+  const height = page.viewportSize()!.height
+  const { bars, buttons, mosaic } = await page.evaluate(() => {
+    const picture = document.querySelector('main .bars')!.getBoundingClientRect()
+    return {
+      bars: { top: picture.top + picture.height * 0.24, bottom: picture.top + picture.height * 0.8 }, // without the empty edge of the picture
+      buttons: document.querySelector('main a[href="#demo"]')!.getBoundingClientRect().bottom,
+      mosaic: document.querySelector('main .mosaic')!.getBoundingClientRect().top,
+    }
+  })
+  expect(buttons).toBeLessThan(height)
+  expect(bars.top).toBeGreaterThan(60)
+  expect(bars.bottom).toBeLessThanOrEqual(height)
+  expect(mosaic).toBeGreaterThanOrEqual(height)
+})
+
 test('every rendered file has an address that changes with its content', async ({ page }) => {
   const asked: string[] = []
   page.on('request', (request) => asked.push(new URL(request.url()).pathname + new URL(request.url()).search))
