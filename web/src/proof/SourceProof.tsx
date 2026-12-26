@@ -18,7 +18,7 @@ export function SourceProof() {
         <a href={`${EXPLORER}/address/${FUND}`} className="mt-1 inline-block py-1 font-medium break-all underline underline-offset-4">
           {FUND}
         </a>
-        <PillLink look="light" className="mt-8 flex" href={`https://repo.sourcify.dev/${CHAIN_ID}/${FUND}`}>
+        <PillLink look="light" className="mt-8 flex w-fit" href={`https://repo.sourcify.dev/${CHAIN_ID}/${FUND}`}>
           Read the code
         </PillLink>
       </div>
