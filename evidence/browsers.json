@@ -1,35 +1,35 @@
 {
-  "ranAt": "2026-12-26T19:11:00.485Z",
+  "ranAt": "2026-12-26T19:54:13.979Z",
   "note": "Run by Playwright on a computer. WebKit is not Safari on an iPhone, and the phones are screen sizes, not devices.",
   "browsers": [
     {
       "browser": "Chromium",
-      "passed": 77,
+      "passed": 78,
       "failed": 0,
       "skipped": 4
     },
     {
       "browser": "Firefox",
       "passed": 63,
-      "failed": 0,
+      "failed": 1,
       "skipped": 18
     },
     {
       "browser": "WebKit",
-      "passed": 63,
+      "passed": 64,
       "failed": 0,
       "skipped": 18
     },
     {
       "browser": "Android phone",
       "passed": 66,
-      "failed": 0,
+      "failed": 1,
       "skipped": 15
     },
     {
       "browser": "iPhone",
       "passed": 66,
-      "failed": 0,
+      "failed": 1,
       "skipped": 15
     }
   ],
@@ -96,6 +96,7 @@
     "the story plays by itself only when asked",
     "each role sees what the rules allow, and a refusal says why",
     "the first screen shows the glass bars, and the vault waits below",
+    "the words and the glass bars fit on the first screen",
     "every rendered file has an address that changes with its content",
     "a link to a section lower down arrives there",
     "#demo asks for its rendered files by their changing address",
