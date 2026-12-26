@@ -1,36 +1,36 @@
 {
-  "ranAt": "2026-12-26T14:28:44.970Z",
+  "ranAt": "2026-12-26T16:37:47.789Z",
   "note": "Run by Playwright on a computer. WebKit is not Safari on an iPhone, and the phones are screen sizes, not devices.",
   "browsers": [
     {
       "browser": "Chromium",
-      "passed": 44,
+      "passed": 64,
       "failed": 0,
-      "skipped": 2
+      "skipped": 3
     },
     {
       "browser": "Firefox",
-      "passed": 42,
+      "passed": 51,
       "failed": 0,
-      "skipped": 4
+      "skipped": 16
     },
     {
       "browser": "WebKit",
-      "passed": 42,
+      "passed": 51,
       "failed": 0,
-      "skipped": 4
+      "skipped": 16
     },
     {
       "browser": "Android phone",
-      "passed": 44,
+      "passed": 54,
       "failed": 0,
-      "skipped": 2
+      "skipped": 13
     },
     {
       "browser": "iPhone",
-      "passed": 44,
+      "passed": 54,
       "failed": 0,
-      "skipped": 2
+      "skipped": 13
     }
   ],
   "checks": [
@@ -41,8 +41,29 @@
     "axe finds no accessibility problem on #privacy",
     "axe finds no accessibility problem on #proof",
     "axe finds no accessibility problem on #fund",
+    "the landing page fits eleven screens, and cuts nothing off",
+    "#challenge fits eleven screens, and cuts nothing off",
+    "#demo fits eleven screens, and cuts nothing off",
+    "#lab fits eleven screens, and cuts nothing off",
+    "#privacy fits eleven screens, and cuts nothing off",
+    "#proof fits eleven screens, and cuts nothing off",
+    "#fund fits eleven screens, and cuts nothing off",
+    "the menu, a reload, back and forward all lead to the right page",
+    "the phone menu holds the page still, keeps the focus and closes with Escape",
+    "the comparison on the landing page adds up, and goes back to the start",
+    "a hidden total and a real zero are told apart",
+    "the demo settles a shortage, and a blank pays nothing",
+    "ten thousand people are worked out without holding up the page",
+    "every role is refused what the rules keep from it, and told who may read it",
+    "one service that fails does not hide the others",
+    "with less motion nothing waits for an animation",
+    "every slider has a name",
     "the proof page reads the chain and Sourcify",
     "the live access list refuses everyone but the fund",
+    "the fund and the proof page give a published round the same totals",
+    "a connected wallet is told its next step, and signs nothing",
+    "#proof fits small and middle screens with real answers",
+    "#fund fits small and middle screens with real answers",
     "landing opens and fits the screen",
     "#demo opens and fits the screen",
     "#challenge opens and fits the screen",
