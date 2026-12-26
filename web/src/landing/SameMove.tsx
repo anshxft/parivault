@@ -57,10 +57,10 @@ export function SameMove() {
             <h2 id="same-move" className="title max-w-[14ch]">
               <Written>On chain, every move looks the same</Written>
             </h2>
-            <p className="mt-5 max-w-[42ch] text-lg leading-relaxed">
+            <Written as="p" className="mt-5 max-w-[42ch] text-lg leading-relaxed">
               A deposit, a withdrawal and a move of zero can't be told apart. Outsiders see that a wallet took part. They
               cannot see which way its money went, or how much.
-            </p>
+            </Written>
           </div>
         </div>
       </div>

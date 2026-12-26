@@ -104,8 +104,8 @@ function Card({ index, clip, title, text, under, children }: CardProps) {
       <article data-card-face className="grid overflow-hidden rounded-[1.75rem] bg-white shadow-[0_24px_60px_-30px_rgb(16_37_47/0.35)] lg:grid-cols-[1.08fr_1fr] stage:h-[min(34rem,calc(100svh-9.5rem))]">
         <div className="flex min-w-0 flex-col gap-6 p-6 sm:p-9">
           <div>
-            <h3 className="display max-w-[20ch] text-[clamp(1.6rem,2.5vw,2.25rem)] leading-[1.08]">{title}</h3>
-            <p className="mt-3 max-w-[46ch] text-lg leading-snug">{text}</p>
+            <h3 className="display max-w-[20ch] text-[clamp(1.6rem,2.5vw,2.25rem)] leading-[1.08]"><Written>{title}</Written></h3>
+            <Written as="p" className="mt-3 max-w-[46ch] text-lg leading-snug">{text}</Written>
           </div>
           <div className="mt-auto">{children}</div>
         </div>

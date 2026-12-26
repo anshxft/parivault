@@ -1,3 +1,4 @@
+import { Written } from '../motion/Written'
 import { cn } from '../lib/utils'
 import { useEvidence, type Benchmarks, type Cost } from './useEvidence'
 
@@ -19,7 +20,7 @@ export function Costs() {
   const { data, isError } = useEvidence<Benchmarks>('benchmarks.json')
   return (
     <section aria-labelledby="costs" className="mt-24 md:mt-32">
-      <h2 id="costs" className="title max-w-[18ch]">How close is it to the limit?</h2>
+      <h2 id="costs" className="title max-w-[18ch]"><Written>How close is it to the limit?</Written></h2>
       <p className="mt-5 max-w-[62ch] text-lg leading-relaxed">
         Computing on encrypted numbers is slow, so the network caps it. Closing a round is the heaviest call. If it went over,
         nobody could be paid. {data?.after.cost.seal && `Closing uses ${millions(data.after.cost.seal.total)} of ${data.limits.total / 1e6}M units, for any number of people. `}

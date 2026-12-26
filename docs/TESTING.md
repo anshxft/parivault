@@ -68,6 +68,9 @@ hardware-wallet support or native phone performance.
 sizes, from 320 to 1920 px wide. The sizes run in desktop Chromium only, which accounts for 28 skips. Tests for touch screens
 are skipped on desktop.
 
+`web/e2e/writing.spec.ts` checks that words are written when they come into view and end as plain text, that they are there at once with
+less motion, and that the lower cards of a phone can be swiped and reached by their dots.
+
 `web/e2e/outage.spec.ts` takes away the chain, Sourcify and the keeper in turn on the proof page, then the whole connection, and goes quickly from page
 to page while nothing answers. Each check has to fail on its own, with its own words. A Zama that never answers is in the live suite,
 because the page needs a real round to ask about. `web/test/tour.test.ts` holds the figures of a

@@ -13,7 +13,7 @@ export function Rolling({ children: text }: { children: string }) {
   return (
     <span ref={box}>
       <span className="sr-only">{text}</span>
-      <span aria-hidden="true" className="inline-flex h-[1em] overflow-hidden leading-none">
+      <span aria-hidden="true" data-seen={seen} className="rolling inline-flex h-[1em] overflow-hidden leading-none">
         {[...text].map((sign, i) =>
           /\d/.test(sign) ? (
             <span key={i} className="roll flex flex-col" style={{ '--wait': `${i * WAIT_MS}ms`, transform: `translateY(${seen ? -Number(sign) : 0}em)` } as CSSProperties}>

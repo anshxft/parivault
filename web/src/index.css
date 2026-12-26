@@ -15,7 +15,7 @@
   --color-sky: #bccfff;
   --color-haze: #dde4f4;
   --color-dusk: #94abdf;
-  --color-write: #ff5a8a; /* only while a line or a letter is being written */
+  --color-write: #ff5cc8; /* only while a line or a letter is being written */
   --color-alert: #a8281c; /* errors only */
   --color-wait: #855300; /* old, late or waiting for somebody */
 
@@ -317,15 +317,95 @@
     scale: 1;
   }
 
-  /* Letters arrive in pink, cool to blue and dry as ink. */
-  .letter {
-    animation: write 800ms linear backwards;
-    animation-delay: calc(var(--i) * 26ms);
+  /* Text that is written when it comes into view: see motion/Written.tsx. Pink while the pen moves, then it dries as ink. */
+  [data-ink='waiting'] {
+    opacity: 0;
   }
-  /* On phones the whole heading rises instead: that runs beside the scroll, where a change of colour would repaint the page. */
-  .rise {
-    display: inline-block;
-    animation: rise 700ms var(--ease-out) backwards;
+  ::highlight(pen) {
+    color: var(--color-write);
+  }
+  ::highlight(blank) {
+    color: transparent;
+  }
+  [data-ink='writing'] a {
+    text-decoration-color: transparent;
+  }
+  [data-ink='drying'] {
+    animation: dry 700ms ease;
+  }
+  [data-ink='rising'] {
+    animation: rise 700ms var(--ease-out);
+  }
+
+  /* On a phone some cards stand side by side, and the one in the middle comes forward: see ui/Swipe.tsx. */
+  @media (max-width: 767.98px) {
+    .swipe {
+      --card: min(20rem, 76vw);
+      position: relative;
+      display: flex;
+      gap: 0.25rem;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      padding: 1rem calc(50vw - var(--card) / 2) 2.5rem;
+    }
+    .swipe > * {
+      flex: 0 0 var(--card);
+      scroll-snap-align: center;
+    }
+    .swipe > * > * {
+      transition:
+        transform 350ms var(--ease-out),
+        background-color 350ms ease;
+    }
+    .swipe > * > * {
+      transform-origin: 100% 50%;
+    }
+    .swipe > [data-front='true'] ~ * > * {
+      transform-origin: 0 50%;
+    }
+    .swipe > [data-front='false'] > * {
+      transform: scale(0.9);
+    }
+    .swipe > [data-front='true'] > .swipe-face {
+      background-color: var(--color-sky) !important; /* over the white of the wider layout */
+    }
+  }
+  .swipe-dot span {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--color-cobalt);
+    transition:
+      transform 250ms var(--ease-out),
+      box-shadow 250ms ease;
+  }
+  .swipe-dot[aria-current] span {
+    background: var(--color-page);
+    box-shadow:
+      0 0 0 2px var(--color-cobalt),
+      0 0 0 7px var(--color-page),
+      0 0 0 9px var(--color-cobalt);
+  }
+
+  /* A box of the evidence: its frame and its two shelves are drawn, one after another. */
+  .shelf {
+    position: relative;
+  }
+  .shelf::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: rgb(16 37 47 / 0.22);
+    transform-origin: 0 50%;
+  }
+  .drawn[data-seen='false'] .shelf::after {
+    transform: scaleX(0);
+  }
+  .drawn[data-seen='true'] .shelf::after {
+    animation: shelve 1000ms var(--ease-in-out) 250ms backwards;
   }
   /* The object on the first screen. Its film is on white, and multiplied with the page white is the page. See /blender/lay.py. */
   .afloat {
@@ -366,21 +446,32 @@
     animation: draw 1200ms var(--ease-in-out) backwards;
     animation-delay: var(--wait, 0ms);
   }
+  /* The digits roll in pink, and dry when they stand still. */
+  .rolling[data-seen='false'] {
+    opacity: 0;
+  }
+  .rolling[data-seen='true'] {
+    animation: dry 700ms ease 1500ms backwards;
+  }
   .roll {
     transition: transform 1400ms var(--ease-in-out);
     transition-delay: var(--wait, 0ms);
   }
 }
 
-@keyframes write {
-  0% {
-    color: transparent;
-  }
-  12% {
+@keyframes dry {
+  from {
     color: var(--color-write);
   }
-  45% {
-    color: var(--color-cobalt);
+}
+@keyframes shelve {
+  from {
+    transform: scaleX(0);
+    background: var(--color-write);
+  }
+  70% {
+    transform: none;
+    background: var(--color-write);
   }
 }
 @keyframes rise {
@@ -436,8 +527,9 @@
 @media (prefers-reduced-motion: reduce) {
   .bar-in,
   .settle-in,
-  .letter,
-  .rise,
+  [data-ink],
+  .rolling,
+  .drawn[data-seen] .shelf::after,
   .afloat,
   .floating img,
   .floating::before,
@@ -455,6 +547,8 @@
   .tile-art,
   .swap-word,
   .roll,
+  .swipe > * > *,
+  .swipe-dot span,
   .answer::details-content {
     transition-duration: 0s;
     transition-delay: 0s;

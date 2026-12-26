@@ -1,3 +1,4 @@
+import { Written } from '../motion/Written'
 import { useEvidence, type EvidenceIndex, type Kind } from './useEvidence'
 
 const KINDS: { value: Kind; name: string; what: string }[] = [
@@ -13,7 +14,7 @@ export function Evidence() {
   const { data, isError } = useEvidence<EvidenceIndex>('index.json')
   return (
     <section aria-labelledby="evidence" className="mt-24 md:mt-32">
-      <h2 id="evidence" className="title max-w-[18ch]">What we can show you</h2>
+      <h2 id="evidence" className="title max-w-[18ch]"><Written>What we can show you</Written></h2>
       {!data ? (
         <p role="status" className="mt-8 text-lg font-medium">{isError ? 'The list could not be loaded.' : 'Loading the list…'}</p>
       ) : (

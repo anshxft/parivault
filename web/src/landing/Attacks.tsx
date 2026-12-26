@@ -3,6 +3,7 @@ import { cn } from '../lib/utils'
 import { Rolling } from '../motion/Rolling'
 import { Written } from '../motion/Written'
 import { Tile, type Shape } from '../mosaic/Tile'
+import { Swipe } from '../ui/Swipe'
 import { FINDINGS, FORK_TESTS, LIVE_VERSION } from './findings'
 
 const CHECKS: { count: string; what: string; color: string; shape: Shape }[] = [
@@ -19,42 +20,50 @@ export function Attacks() {
           <h2 id="security-title" className="title max-w-[12ch]">
             <Written>We attacked our own fund. It leaked twice.</Written>
           </h2>
-          <p className="mt-5 max-w-[34ch] text-lg leading-relaxed">
+          <Written as="p" className="mt-5 max-w-[34ch] text-lg leading-relaxed">
             Both leaks came out in our own tests, to the cent. Both are closed in {LIVE_VERSION} of the contract, the one that is live now.
-          </p>
+          </Written>
           {IS_DEPLOYED && (
             <a href="#proof" className="mt-4 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
               Check the live fund yourself
             </a>
           )}
         </div>
-        <div className="grid gap-3 sm:gap-5 md:grid-cols-6">
-          {FINDINGS.map(({ stolen, color, title, how, impact, fix, test }) => (
-            <article key={title} className={cn('flex flex-col rounded-[1.75rem] p-6 sm:p-8 md:col-span-3', color)}>
-              <p className="display text-[clamp(3rem,5.6vw,5.25rem)] leading-none">
-                <Rolling>{stolen}</Rolling> <span className="font-mono text-lg tracking-normal">USDC</span>
-              </p>
-              <h3 className="mt-8 text-2xl font-semibold tracking-tight">{title}</h3>
-              <p className="mt-3 leading-relaxed">{how}</p>
-              <p className="mt-3 mb-6 leading-relaxed font-semibold">{impact}</p>
-              <div className="on-dark mt-auto rounded-2xl bg-ink p-5 text-paper">
-                <p className="leading-relaxed">{fix}</p>
-                <p className="mt-3 text-paper/85">
-                  This test tries it again on every change:{' '}
-                  <a href={`${REPO}/blob/main/contracts/test/Leaks.t.sol`} className="font-mono text-[0.85rem] break-all text-sky underline underline-offset-4">{test}</a>
-                </p>
-              </div>
-            </article>
-          ))}
-          {CHECKS.map(({ count, what, color, shape }) => (
-            <div key={what} className={cn('relative flex min-h-60 flex-col justify-between overflow-hidden rounded-[1.75rem] p-6 md:col-span-2', color)}>
-              <p className="max-w-[20ch] text-lg leading-snug font-medium">{what}</p>
-              <p className="display text-8xl leading-none"><Rolling>{count}</Rolling></p>
-              <div aria-hidden="true" className="absolute right-0 bottom-0 [--tile:6.5rem]">
-                <Tile shape={shape} back="transparent" front={color.includes('text-paper') ? 'var(--color-sky)' : 'var(--color-ink)'} />
-              </div>
-            </div>
-          ))}
+        <div className="min-w-0 space-y-5">
+          <Swipe label="The two leaks" count={FINDINGS.length} className="max-md:-mx-3 sm:max-md:-mx-8 gap-5 md:grid md:grid-cols-2">
+            {FINDINGS.map(({ stolen, color, title, how, impact, fix, test }) => (
+              <li key={title}>
+                <article className={cn('flex h-full flex-col rounded-[1.75rem] p-6 sm:p-8', color)}>
+                  <p className="display text-[clamp(3rem,5.6vw,5.25rem)] leading-none">
+                    <Rolling>{stolen}</Rolling> <span className="font-mono text-lg tracking-normal">USDC</span>
+                  </p>
+                  <h3 className="mt-8 text-2xl font-semibold tracking-tight"><Written>{title}</Written></h3>
+                  <Written as="p" className="mt-3 leading-relaxed">{how}</Written>
+                  <Written as="p" className="mt-3 mb-6 leading-relaxed font-semibold">{impact}</Written>
+                  <div className="on-dark mt-auto rounded-2xl bg-ink p-5 text-paper">
+                    <Written as="p" className="leading-relaxed">{fix}</Written>
+                    <p className="mt-3 text-paper/85">
+                      This test tries it again on every change:{' '}
+                      <a href={`${REPO}/blob/main/contracts/test/Leaks.t.sol`} className="font-mono text-[0.85rem] break-all text-sky underline underline-offset-4">{test}</a>
+                    </p>
+                  </div>
+                </article>
+              </li>
+            ))}
+          </Swipe>
+          <Swipe label="Tests and audits" count={CHECKS.length} className="max-md:-mx-3 sm:max-md:-mx-8 gap-5 md:grid md:grid-cols-3">
+            {CHECKS.map(({ count, what, color, shape }) => (
+              <li key={what}>
+                <div className={cn('relative flex h-full min-h-60 flex-col justify-between overflow-hidden rounded-[1.75rem] p-6', color)}>
+                  <Written as="p" className="max-w-[20ch] text-lg leading-snug font-medium">{what}</Written>
+                  <p className="display text-8xl leading-none"><Rolling>{count}</Rolling></p>
+                  <div aria-hidden="true" className="absolute right-0 bottom-0 [--tile:6.5rem]">
+                    <Tile shape={shape} back="transparent" front={color.includes('text-paper') ? 'var(--color-sky)' : 'var(--color-ink)'} />
+                  </div>
+                </div>
+              </li>
+            ))}
+          </Swipe>
         </div>
       </div>
     </section>

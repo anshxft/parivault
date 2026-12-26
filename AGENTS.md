@@ -33,6 +33,9 @@ always run `git pull --rebase` right before the push. If both changed the same l
 - What each role can see. No feature may reveal an amount, a direction, the live cash or a total over fewer than three wallets, in
   the interface, in a log or in a public file.
 
+- Words, frames and numbers that come into view are written in pink and dry as ink, on phones too: `web/src/motion/Written.tsx`,
+  `Drawn.tsx` and `Rolling.tsx`. On a phone the steps of a round and the security cards are swiped sideways: `web/src/ui/Swipe.tsx`.
+
 ## Only claim what is proven
 
 - Never invent a transaction, a test result, a number, an audit, a user or a partner.

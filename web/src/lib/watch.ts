@@ -36,7 +36,7 @@ export function useSeen(target: RefObject<HTMLElement | null>): boolean {
         setSeen(true)
         observer.disconnect()
       },
-      { rootMargin: '0px 0px -12% 0px' },
+      { rootMargin: target.current.closest('.swipe') ? '0px -16% -12% -16%' : '0px 0px -12% 0px' } // the edge of the next card is not in view yet,
     )
     observer.observe(target.current)
     return () => observer.disconnect()

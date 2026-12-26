@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { gsap, STAGE, useScrollScene, type Build } from '../motion/scroll'
 import { Written } from '../motion/Written'
 import { Clip, type ClipName } from '../ui/Clip'
+import { Swipe } from '../ui/Swipe'
 
 const RADIUS = 1150
 const STEP = 29 // degrees between two cards on the wheel
@@ -38,30 +39,30 @@ export function RoundSteps() {
         <h2 id="how-title" className="title text-center">
           <Written>How a round works</Written>
         </h2>
-        <p className="mx-auto mt-4 max-w-[46ch] text-center text-lg text-ink/85">
+        <Written as="p" className="mx-auto mt-4 max-w-[46ch] text-center text-lg text-ink/85">
           On testnet a round takes minutes. A fund with real assets would run one over days.
-        </p>
+        </Written>
         <div data-wheel className="relative mt-12 stage:mt-[7svh]" style={{ transformOrigin: `50% ${RADIUS}px` }}>
           <Dial />
-          <ol className="grid gap-5 md:grid-cols-2 stage:block">
+          <Swipe label="The four steps of a round" count={STEPS.length} className="gap-5 max-md:-mx-5 md:grid md:grid-cols-2 stage:block">
             {STEPS.map(({ title, clip, points }, i) => (
               <li
                 key={title}
                 className="stage:absolute stage:left-1/2 stage:w-[23rem] stage:rotate-(--turn) stage:-ml-[11.5rem]"
                 style={{ '--turn': `${i * STEP}deg`, transformOrigin: `50% ${RADIUS}px` } as React.CSSProperties}
               >
-                <article className="flex h-full flex-col overflow-hidden rounded-[1.75rem] bg-white shadow-[0_24px_60px_-30px_rgb(16_37_47/0.35)]">
-                  <div className="h-52 overflow-hidden">
+                <article className="swipe-face max-md:p-4 max-md:shadow-none flex h-full flex-col overflow-hidden rounded-[1.75rem] bg-white shadow-[0_24px_60px_-30px_rgb(16_37_47/0.35)]">
+                  <div className="h-52 overflow-hidden max-md:rounded-2xl">
                     <Clip name={clip} />
                   </div>
-                  <div className="p-6">
+                  <div className="p-6 max-md:px-2 max-md:pb-2">
                     <h3 className="display text-2xl">
-                      {i + 1}. {title}
+                      <Written>{`${i + 1}. ${title}`}</Written>
                     </h3>
                     <ul className="mt-3 divide-y divide-ink/12">
                       {points.map((point) => (
                         <li key={point} className="py-2.5 leading-snug">
-                          {point}
+                          <Written>{point}</Written>
                         </li>
                       ))}
                     </ul>
@@ -69,7 +70,7 @@ export function RoundSteps() {
                 </article>
               </li>
             ))}
-          </ol>
+          </Swipe>
         </div>
       </div>
     </section>

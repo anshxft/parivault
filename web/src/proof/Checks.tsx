@@ -1,3 +1,4 @@
+import { Written } from '../motion/Written'
 import { useEffect, useState } from 'react'
 import { EXPLORER, FUND, IS_DEPLOYED } from '../addresses'
 import { explain } from '../fund/errors'
@@ -37,7 +38,7 @@ function Answers({ onCrowd }: ChecksProps) {
     <>
       <Contents />
       <section aria-labelledby="now">
-        <h2 id="now" className="title max-w-[18ch]">Right now</h2>
+        <h2 id="now" className="title max-w-[18ch]"><Written>Right now</Written></h2>
         <p className="mt-5 max-w-[60ch] text-lg leading-relaxed">
           These answers come live from BNB testnet, Sourcify, Zama and the keeper. Each one is asked for on its own, so one that
           fails does not hide the others.
@@ -45,9 +46,9 @@ function Answers({ onCrowd }: ChecksProps) {
         <StatusList ledger={newest} failed={Boolean(error ?? newestError)} minCrowd={state?.minCrowd ?? 0} />
       </section>
       <section aria-labelledby="rounds" className="mt-24 md:mt-32">
-        <h2 id="rounds" className="title scroll-mt-28 max-w-[18ch]">
+        <h2 id="rounds" className="title scroll-mt-28 max-w-[18ch]"><Written>
           Did the fund hold what it owed?
-        </h2>
+        </Written></h2>
         <p className="mt-5 max-w-[60ch] text-lg leading-relaxed">
           Each time a round closes, the contract compares its cash and locks with everything it owes. It does so on
           encrypted numbers and publishes only a yes or a no.

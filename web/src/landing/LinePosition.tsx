@@ -46,9 +46,9 @@ export function LinePosition() {
       <div data-panel className="relative mx-3 rounded-[1.75rem] bg-page text-ink sm:mx-5">
         <div className="mx-auto grid max-w-[84rem] gap-x-20 gap-y-12 px-5 py-12 sm:px-10 lg:grid-cols-[1fr_1.7fr] lg:py-16">
           <div>
-            <p className="max-w-[34ch] text-xl leading-relaxed font-medium">
+            <Written as="p" className="max-w-[34ch] text-xl leading-relaxed font-medium">
               Twenty people each ask for {usd(ASK)} USDC on the same day. Move the cash and your place in line.
-            </p>
+            </Written>
             <label className="mt-10 block">
               <span className="flex items-baseline justify-between gap-4 font-semibold">
                 Your place in line <span className="text-2xl">{place}</span>

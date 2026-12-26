@@ -2,6 +2,7 @@ import { vaultFile } from '../vault/file'
 import type { ReactNode } from 'react'
 import { DOCS, EXPLORER, FUND, IS_DEPLOYED, REPO } from '../addresses'
 import { Drawn } from '../motion/Drawn'
+import { Written } from '../motion/Written'
 import { CHALLENGE, DEMO, LAB, LIVE, TOUR, type Next } from '../lib/places'
 import { Mark } from './Mark'
 import { PillLink } from './PillLink'
@@ -43,8 +44,8 @@ export function SiteFooter({ before, next }: { before?: ReactNode; next: Next })
         <div className={`mx-auto max-w-4xl px-3 pb-3 sm:px-5 sm:pb-8 ${before ? '' : 'pt-24 md:pt-32'}`}>
           <div className="rounded-[1.75rem] bg-page p-5 text-ink sm:p-8">
             <Drawn className="grid place-items-center rounded-[1.1rem] px-4 py-14 text-center sm:py-20">
-              <p className="display max-w-[18ch] text-[clamp(1.9rem,4.6vw,3.25rem)] leading-[1.08]">{next.title}</p>
-              <p className="mt-4 mb-7 max-w-[38ch] text-lg leading-snug text-pretty">{next.note}</p>
+              <p className="display max-w-[18ch] text-[clamp(1.9rem,4.6vw,3.25rem)] leading-[1.08]"><Written>{next.title}</Written></p>
+              <Written as="p" className="mt-4 mb-7 max-w-[38ch] text-lg leading-snug text-pretty">{next.note}</Written>
               <PillLink href={next.href}>{next.label}</PillLink>
             </Drawn>
             <nav aria-label="Four stops, no wallet needed" className="mt-6">

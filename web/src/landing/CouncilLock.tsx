@@ -43,10 +43,10 @@ export function CouncilLock() {
       <div className="on-dark rounded-[1.75rem] bg-night text-paper">
         <div className="mx-auto max-w-[84rem] px-5 py-14 sm:px-10 md:py-20">
           <h2 id="council-title" className="title max-w-[18ch]"><Written>One member can't lock your money</Written></h2>
-          <p className="mt-5 max-w-[62ch] text-lg leading-relaxed">
+          <Written as="p" className="mt-5 max-w-[62ch] text-lg leading-relaxed">
             Three people form the council. All it can do with the fund's money is lock cash for a fixed time, and that takes two of
             them and two rounds of notice. Try it.
-          </p>
+          </Written>
           <div role="group" aria-label="The three council members" className="mt-10 grid gap-3 sm:grid-cols-3">
             {MEMBERS.map((member) => {
               const signed = member === vote.suggestedBy || member === vote.agreedBy
@@ -89,7 +89,7 @@ export function CouncilLock() {
                   />
                 </span>
                 <h3 className="mt-4 text-xl font-semibold tracking-tight">{name}. {title}</h3>
-                <p className="mt-1.5 max-w-[40ch] leading-relaxed">{text}</p>
+                <Written as="p" className="mt-1.5 max-w-[40ch] leading-relaxed">{text}</Written>
               </li>
             ))}
           </ol>

@@ -25,10 +25,10 @@ export function OneRequest() {
     <section aria-labelledby="request" className="px-3 pt-24 sm:px-8 md:pt-32">
       <div className="mx-auto max-w-[84rem]">
         <h2 id="request" className="title max-w-[17ch] px-2 sm:px-0"><Written>One request, and three views of it</Written></h2>
-        <p className="mt-5 max-w-[60ch] px-2 text-lg leading-relaxed sm:px-0">
+        <Written as="p" className="mt-5 max-w-[60ch] px-2 text-lg leading-relaxed sm:px-0">
           Zama’s fully homomorphic encryption (FHE) lets a contract calculate with numbers it cannot read. Follow a withdrawal
           from your browser to your payout.
-        </p>
+        </Written>
         <div role="group" aria-label="Steps of a request" className="mt-10 grid grid-cols-2 gap-x-3 sm:gap-x-5 lg:grid-cols-4">
           {STEPS.map(({ value, label }, i) => (
             <button key={value} type="button" aria-pressed={i === at} onClick={() => setAt(i)}
@@ -54,8 +54,8 @@ export function OneRequest() {
         <dl className="mt-12 grid gap-x-16 gap-y-7 px-2 sm:px-0 md:grid-cols-2">
           {WHY.map(({ claim, then }) => (
             <div key={claim}>
-              <dt className="text-xl font-semibold tracking-tight">{claim}</dt>
-              <dd className="mt-1.5 max-w-[52ch] text-lg leading-relaxed">{then}</dd>
+              <Written as="dt" className="text-xl font-semibold tracking-tight">{claim}</Written>
+              <Written as="dd" className="mt-1.5 max-w-[52ch] text-lg leading-relaxed">{then}</Written>
             </div>
           ))}
         </dl>

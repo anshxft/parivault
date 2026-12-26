@@ -1,3 +1,4 @@
+import { Written } from '../motion/Written'
 import { CHAIN_ID } from '../config'
 import { EXPLORER, FUND } from '../addresses'
 import { formatUsdc } from '../fund/amount'
@@ -21,7 +22,7 @@ export function PublicRun() {
   const ours = run?.chainId === CHAIN_ID && run.fund.toLowerCase() === FUND.toLowerCase()
   return (
     <section aria-labelledby="public-run" className="mt-24 md:mt-32">
-      <h2 id="public-run" className="title max-w-[18ch]">A run on BNB testnet, from start to end</h2>
+      <h2 id="public-run" className="title max-w-[18ch]"><Written>A run on BNB testnet, from start to end</Written></h2>
       <p className="mt-5 max-w-[62ch] text-lg leading-relaxed">
         This is a recording from version 3, the contract that is live now. One person played three wallets. It shows that the contract does this with real encryption, and not how strangers would
         behave. On the chain the payouts are encrypted. We opened our own to show them here.

@@ -1,3 +1,4 @@
+import { Written } from '../motion/Written'
 import { useState } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { EyeIcon } from '@phosphor-icons/react/dist/csr/Eye'
@@ -35,7 +36,7 @@ export default function PrivacyPage() {
           <Openings />
           <LiveList />
           <section aria-labelledby="matrix" className="mt-24">
-            <h2 id="matrix" className="title max-w-[18ch]">Everything at once</h2>
+            <h2 id="matrix" className="title max-w-[18ch]"><Written>Everything at once</Written></h2>
             <p className="mt-5 max-w-[62ch] text-lg leading-relaxed">
               A dark bar means hidden. Reads zero means that the contract shows a zero in place of a number that would give
               somebody away.
@@ -147,7 +148,7 @@ const WORDS = [
 function Openings() {
   return (
     <section aria-labelledby="openings" className="mb-24">
-      <h2 id="openings" className="title max-w-[18ch]">What opens, and when</h2>
+      <h2 id="openings" className="title max-w-[18ch]"><Written>What opens, and when</Written></h2>
       <ol className="mt-10 grid gap-x-8 gap-y-8 md:grid-cols-2 lg:grid-cols-4">
         {OPENINGS.map(({ title, points }, i) => (
           <li key={title} className={cn('border-t-4 pt-4', i === OPENINGS.length - 1 ? 'border-ink' : 'border-cobalt')}>
@@ -176,7 +177,7 @@ function LiveList() {
   return (
     <section aria-labelledby="live" className="grid gap-x-16 gap-y-10 md:grid-cols-2">
       <div>
-        <h2 id="live" className="title max-w-[14ch]">Now the real fund</h2>
+        <h2 id="live" className="title max-w-[14ch]"><Written>Now the real fund</Written></h2>
         <p className="mt-5 max-w-[52ch] text-lg leading-relaxed">
           Inspect the handle that points to the encrypted cash balance. Your browser checks Zama’s access list at one block on BNB testnet. No wallet, signature or decryption is needed.
         </p>
@@ -232,7 +233,7 @@ function LiveList() {
 function Limits() {
   return (
     <section aria-labelledby="leaks" className="mt-24">
-      <h2 id="leaks" className="title max-w-[16ch]">What still shows</h2>
+      <h2 id="leaks" className="title max-w-[16ch]"><Written>What still shows</Written></h2>
       <ul className="mt-6 grid max-w-[64ch] list-disc gap-3 pl-5 text-lg leading-relaxed marker:text-cobalt">
         <li>Your address and the time of each move. If your wallet has your name on it, people know that you did something.</li>
         <li>Whoever withdraws even a little learns the share that was paid, and so whether that round was short.</li>

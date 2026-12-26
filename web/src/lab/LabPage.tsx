@@ -1,3 +1,4 @@
+import { Written } from '../motion/Written'
 import { memo, useMemo, useState } from 'react'
 import { PRESETS, type Setup as Settings } from '../sim/crowd'
 import { summarise, type Result, type System } from '../sim/simulate'
@@ -146,7 +147,7 @@ const Findings = memo(function Findings({ result, setup }: { result: Result; set
   }
   return (
     <section aria-labelledby="findings" className="mt-24">
-      <h2 id="findings" className="title max-w-[18ch]">What each part is good for</h2>
+      <h2 id="findings" className="title max-w-[18ch]"><Written>What each part is good for</Written></h2>
       <p className="mt-5 max-w-[62ch] text-lg leading-relaxed">
         Proportional settlement gives everyone the same share of their request within a round. FHE lets Parivault
         calculate that share while keeping individual requests encrypted. Wallet addresses and timing remain public.

@@ -1,3 +1,4 @@
+import { Written } from '../motion/Written'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { EXPLORER, FUND, IS_DEPLOYED } from '../addresses'
 import { formatUsdc } from '../fund/amount'
@@ -277,7 +278,7 @@ function Recovery() {
 function Rules() {
   return (
     <section aria-labelledby="rules" className="grid gap-x-16 gap-y-8 md:grid-cols-2">
-      <h2 id="rules" className="title max-w-[14ch]">One decision, three funds</h2>
+      <h2 id="rules" className="title max-w-[14ch]"><Written>One decision, three funds</Written></h2>
       <p className="max-w-[56ch] text-lg leading-relaxed">
         Whatever you choose happens in three funds at the same time, among the same people. One pays in the order of the line.
         One pays everyone the same share in public. The third is Parivault, which does that on encrypted amounts. How fast you
