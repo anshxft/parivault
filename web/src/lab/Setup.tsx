@@ -40,7 +40,7 @@ export function Setup({ setup, onChange }: Props) {
         <Button look="light" className="min-h-12" onClick={() => change({ seed: setup.seed + 1 })}>
           Draw other people
         </Button>
-        {!preset && <Button look="quiet" className="min-h-12 border-ink/50" onClick={() => onChange(PRESETS[1]!.setup)}>Reset</Button>}
+        {!preset && <Button look="quiet" className="min-h-12 border-paper/30 hover:border-paper" onClick={() => onChange(PRESETS[1]!.setup)}>Reset</Button>}
       </div>
       <details className="answer mt-6">
         <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold underline underline-offset-4">Change the numbers</summary>
