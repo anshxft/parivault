@@ -1,36 +1,36 @@
 {
-  "ranAt": "2026-12-26T18:14:34.072Z",
+  "ranAt": "2026-12-26T19:11:00.485Z",
   "note": "Run by Playwright on a computer. WebKit is not Safari on an iPhone, and the phones are screen sizes, not devices.",
   "browsers": [
     {
       "browser": "Chromium",
-      "passed": 74,
+      "passed": 77,
       "failed": 0,
-      "skipped": 3
+      "skipped": 4
     },
     {
       "browser": "Firefox",
-      "passed": 60,
+      "passed": 63,
       "failed": 0,
-      "skipped": 17
+      "skipped": 18
     },
     {
       "browser": "WebKit",
-      "passed": 60,
+      "passed": 63,
       "failed": 0,
-      "skipped": 17
+      "skipped": 18
     },
     {
       "browser": "Android phone",
-      "passed": 63,
+      "passed": 66,
       "failed": 0,
-      "skipped": 14
+      "skipped": 15
     },
     {
       "browser": "iPhone",
-      "passed": 63,
+      "passed": 66,
       "failed": 0,
-      "skipped": 14
+      "skipped": 15
     }
   ],
   "checks": [
@@ -110,6 +110,10 @@
     "header Connect moves keyboard focus to the wallet choice without requesting access",
     "the top of the fund page does not wait for the wallet code",
     "the proof page says so and marks nothing as checked",
-    "the fund page says that it could not read the fund"
+    "the fund page says that it could not read the fund",
+    "words are written when they come into view, and end as plain text",
+    "with less motion every word is there at once",
+    "on a phone the lower cards stand side by side, and a dot leads to each",
+    "on a wide screen the cards have no dots"
   ]
 }
