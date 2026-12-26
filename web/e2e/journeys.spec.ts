@@ -70,6 +70,7 @@ test('the comparison on the landing page adds up, and goes back to the start', a
 
 test('a hidden total and a real zero are told apart', async ({ page }) => {
   await openLanding(page)
+  await wholePage(page)
   const card = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'A crowd too small to hide in stays hidden' }) })
   const leavers = card.getByRole('slider')
   await expect(card.getByRole('status')).toContainText('This zero hides a total')

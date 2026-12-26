@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { IS_DEPLOYED } from '../addresses'
 import { cn } from '../lib/utils'
 import { CENTER, mosaic } from '../mosaic/pattern'
 import { Tile } from '../mosaic/Tile'
@@ -40,6 +41,11 @@ export function Hero() {
               <a href="#demo" className="press inline-flex min-h-11 items-center rounded-full border border-ink/35 px-5 font-semibold transition-[border-color,transform] duration-160 hover:border-ink">
                 Try the demo
               </a>
+              {IS_DEPLOYED && (
+                <a href="#proof" className="ml-1 inline-flex min-h-11 items-center font-semibold underline decoration-ink/35 underline-offset-4 hover:decoration-current">
+                  Check it on the chain
+                </a>
+              )}
             </div>
           </div>
           <Bars />

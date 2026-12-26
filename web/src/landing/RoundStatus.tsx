@@ -55,11 +55,6 @@ export function RoundStatus() {
         <a href="#fund" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{lineOf(reading, missed)}</a>
       </p>
       <p className="text-ink/80">Testnet software with play money. Nobody outside has audited it.</p>
-      <p>
-        <a href="#proof" className="inline-flex min-h-11 items-center font-semibold text-ink underline decoration-ink/35 underline-offset-4 hover:decoration-current">
-          Check it on the chain
-        </a>
-      </p>
     </div>
   )
 }
