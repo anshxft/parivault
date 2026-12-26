@@ -1,17 +1,18 @@
 import { lazy, Suspense, useEffect, useSyncExternalStore } from 'react'
 import { preload } from 'react-dom'
+import { latest } from './lib/latest'
 import { Mark } from './ui/Mark'
 import { HEADER_PICTURE } from './vault/headerPicture'
 
 // Separate downloads: the landing page and the demo open without the wallet and encryption code.
 const PAGES = {
-  '': { title: 'Parivault', Page: lazy(() => import('./landing/LandingPage')) },
-  '#demo': { title: 'Parivault, try a run without a wallet', Page: lazy(() => import('./demo/DemoPage')) },
-  '#challenge': { title: 'Parivault, the bank run challenge', Page: lazy(() => import('./challenge/ChallengePage')) },
-  '#lab': { title: 'Parivault, the bank run lab', Page: lazy(() => import('./lab/LabPage')) },
-  '#privacy': { title: 'Parivault, who can see what', Page: lazy(() => import('./privacy/PrivacyPage')) },
-  '#proof': { title: 'Parivault, check the fund yourself', Page: lazy(() => import('./proof/ProofPage')) },
-  '#fund': { title: 'Parivault, the live fund', Page: lazy(() => import('./FundPage')) },
+  '': { title: 'Parivault', Page: lazy(latest(() => import('./landing/LandingPage'))) },
+  '#demo': { title: 'Parivault, try a run without a wallet', Page: lazy(latest(() => import('./demo/DemoPage'))) },
+  '#challenge': { title: 'Parivault, the bank run challenge', Page: lazy(latest(() => import('./challenge/ChallengePage'))) },
+  '#lab': { title: 'Parivault, the bank run lab', Page: lazy(latest(() => import('./lab/LabPage'))) },
+  '#privacy': { title: 'Parivault, who can see what', Page: lazy(latest(() => import('./privacy/PrivacyPage'))) },
+  '#proof': { title: 'Parivault, check the fund yourself', Page: lazy(latest(() => import('./proof/ProofPage'))) },
+  '#fund': { title: 'Parivault, the live fund', Page: lazy(latest(() => import('./FundPage'))) },
 }
 type Hash = keyof typeof PAGES
 

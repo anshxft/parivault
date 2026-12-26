@@ -1,34 +1,34 @@
 {
-  "ranAt": "2026-12-26T14:17:47.088Z",
+  "ranAt": "2026-12-26T14:28:44.970Z",
   "note": "Run by Playwright on a computer. WebKit is not Safari on an iPhone, and the phones are screen sizes, not devices.",
   "browsers": [
     {
       "browser": "Chromium",
-      "passed": 43,
+      "passed": 44,
       "failed": 0,
       "skipped": 2
     },
     {
       "browser": "Firefox",
-      "passed": 41,
+      "passed": 42,
       "failed": 0,
       "skipped": 4
     },
     {
       "browser": "WebKit",
-      "passed": 41,
+      "passed": 42,
       "failed": 0,
       "skipped": 4
     },
     {
       "browser": "Android phone",
-      "passed": 43,
+      "passed": 44,
       "failed": 0,
       "skipped": 2
     },
     {
       "browser": "iPhone",
-      "passed": 43,
+      "passed": 44,
       "failed": 0,
       "skipped": 2
     }
@@ -72,6 +72,7 @@
     "#proof asks for its rendered files by their changing address",
     "a phone keeps its own scroll",
     "on a phone the story of the vault comes step by step",
+    "a page left open during an update loads the new version",
     "without a wallet the way in explains what is missing",
     "a declined connection sends nothing and says so",
     "a wallet that leaves the network is asked to come back",

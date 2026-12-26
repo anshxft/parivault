@@ -26,7 +26,9 @@ for (const hash of ['#demo', '#challenge', '#proof']) {
     const asked: string[] = []
     page.on('request', (request) => asked.push(request.url()))
     await page.goto(`/${hash}`)
-    await expect.poll(() => asked.some((url) => url.includes('/vault/door.glb'))).toBe(true)
+    // Firefox on the build server has no 3D, and rightly keeps the picture. Everywhere else the live door follows.
+    const has3D = await page.evaluate(() => document.createElement('canvas').getContext('webgl2') !== null)
+    await expect.poll(() => asked.some((url) => url.includes(has3D ? '/vault/door.glb' : '/vault/dial-header.webp')), { timeout: 20_000 }).toBe(true)
     expect(asked.filter((url) => url.includes('/vault/') && !/\?v=[0-9a-f]{10}$/.test(url))).toEqual([])
   })
 }
@@ -54,4 +56,13 @@ test('on a phone the story of the vault comes step by step', async ({ page, hasT
       await expect(story.getByText(text)).toBeVisible({ visible: name === seen })
     }
   }
+})
+
+test('a page left open during an update loads the new version', async ({ page }) => {
+  await openLanding(page)
+  let refused = 0
+  await page.route(/\/assets\/PrivacyPage-.*\.js/, (route) => (refused++ === 0 ? route.fulfill({ status: 404 }) : route.continue()))
+  await page.evaluate(() => (window.location.hash = '#privacy'))
+  await expect(page.getByRole('heading', { name: 'Look at one round as somebody else' })).toBeVisible({ timeout: 20_000 })
+  expect(refused).toBeGreaterThan(1)
 })

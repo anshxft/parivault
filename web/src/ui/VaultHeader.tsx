@@ -1,7 +1,8 @@
 import { lazy, type ReactNode } from 'react'
+import { latest } from '../lib/latest'
 import { Backdrop } from '../vault/Backdrop'
 
-const RoundVault = lazy(() => import('../vault/RoundVault'))
+const RoundVault = lazy(latest(() => import('../vault/RoundVault')))
 
 type Props = { bolts?: number; locked?: boolean; children: ReactNode; label: string }
 
