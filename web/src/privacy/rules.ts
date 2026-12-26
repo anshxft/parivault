@@ -52,5 +52,5 @@ export function whoElse({ readers, masked }: Fact): string {
   if (masked) return 'Everybody reads zero, now and later.'
   if (readers.length === 0) return 'Nobody can read it, now or later.'
   if (readers.includes('council')) return 'The three council members can read it as soon as it is suggested. It is never opened to anybody else.'
-  return 'Only you can read it, from the moment your move is in. That does not change when the round closes.'
+  return 'Only you can read it. That does not change when the round closes or its totals are published.'
 }

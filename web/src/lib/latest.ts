@@ -1,5 +1,7 @@
 const RELOADED = 'parivault-reloaded-at'
 const AGAIN_MS = 60_000
+/** iPhones often send only the second. */
+const SIGNS = ['beforeunload', 'pagehide']
 
 /**
  * For code that is downloaded later. A page left open during an update asks for a file that is no longer there, and would turn
@@ -10,12 +12,12 @@ const AGAIN_MS = 60_000
 export const latest = <T>(load: () => Promise<T>) => () => {
   let leaving = false
   const leave = () => { leaving = true }
-  window.addEventListener('beforeunload', leave)
+  for (const sign of SIGNS) window.addEventListener(sign, leave)
   return load().catch((error: unknown) => {
     if (leaving) return new Promise<T>(() => undefined)
     if (Date.now() - Number(sessionStorage.getItem(RELOADED)) < AGAIN_MS) throw error
     sessionStorage.setItem(RELOADED, String(Date.now()))
     window.location.reload()
     return new Promise<T>(() => undefined) // what is on screen stays until the new page is there
-  }).finally(() => window.removeEventListener('beforeunload', leave))
+  }).finally(() => SIGNS.forEach((sign) => window.removeEventListener(sign, leave)))
 }

@@ -16,7 +16,7 @@ const GROUPS: { name: string; questions: Question[] }[] = [
       {
         ask: 'What if I am the only one leaving?',
         answer:
-          'With fewer than three withdrawing wallets, the contract masks the requested and paid totals as zero. People can still see that your wallet moved, and blank moves from others give you company. In a very quiet round that is short of cash, a large holder may be able to estimate a lone deposit from their own payout.',
+          'With fewer than three withdrawing wallets, the requested total and the net allocation read zero. People can still see that your wallet moved, and blank moves from others give you company. In a very quiet round that is short of cash, a large holder may be able to estimate a lone deposit from their own payout.',
       },
     ],
   },

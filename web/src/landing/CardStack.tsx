@@ -74,7 +74,7 @@ function CrowdCard({ index }: { index: number }) {
       index={index}
       clip="bolts"
       title="A crowd too small to hide in stays hidden"
-      text="The requested and paid totals need three withdrawing wallets. The cash left needs three depositing ones. Below that they read zero."
+      text="The requested total and the net allocation need three withdrawing wallets. The cash left needs three depositing ones. Below that they read zero."
     >
       <label className="block">
         <span className="flex items-baseline justify-between font-semibold">

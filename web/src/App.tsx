@@ -94,6 +94,7 @@ function Desk({ account, state, ledger, now, refreshFund }: DeskProps) {
     await Promise.all([refreshFund(), ready.refresh(), holder.refresh()])
   }
   const closesIn = now === undefined ? 0 : state.startedAt + state.roundLength - now
+  const over = closesIn <= 0 && now !== undefined && state.crowd > 0
   const readError = ready.error ?? holder.error
   if (!ready.loaded || !holder.loaded) {
     return (
@@ -113,10 +114,10 @@ function Desk({ account, state, ledger, now, refreshFund }: DeskProps) {
           <button type="button" className="min-h-11 underline" onClick={refresh}>Refresh balances</button>
         </p>
       )}
-      <p className="mb-8 text-xl"><span className="font-semibold">Next:</span> {nextStep(ready.complete, holder.payoutReady, holder.movedThisRound)}</p>
+      <p className="mb-8 text-xl"><span className="font-semibold">Next:</span> {nextStep({ isSetUp: ready.complete, payoutReady: holder.payoutReady, moved: holder.movedThisRound, over })}</p>
       <div className="grid gap-x-16 gap-y-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <div className="rounded-[1.75rem] bg-white p-6 sm:p-9">
-          {ready.complete ? <MoveForm over={closesIn <= 0 && now !== undefined && state.crowd > 0} onMoved={refresh} /> : <WalletSteps ready={ready} />}
+          {ready.complete ? <MoveForm over={over} onMoved={refresh} /> : <WalletSteps ready={ready} />}
         </div>
         <Holdings holder={holder} walletHandle={ready.walletHandle} closesIn={closesIn} onChange={refresh} />
       </div>
@@ -127,9 +128,12 @@ function Desk({ account, state, ledger, now, refreshFund }: DeskProps) {
   )
 }
 
-function nextStep(isSetUp: boolean, payoutReady: boolean, moved: boolean): string {
+type Standing = { isSetUp: boolean; payoutReady: boolean; moved: boolean; over: boolean }
+
+function nextStep({ isSetUp, payoutReady, moved, over }: Standing): string {
   if (payoutReady) return 'collect your payout. Your round has closed.'
   if (!isSetUp) return 'finish setting up your wallet.'
+  if (over) return 'close the round above. Its time is up, and it takes no more moves.'
   if (moved) return 'wait for the round to close. You can still add to your move.'
   return 'make a move, or stay and do nothing.'
 }

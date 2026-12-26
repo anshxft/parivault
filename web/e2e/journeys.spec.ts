@@ -115,7 +115,7 @@ test('every role is refused what the rules keep from it, and told who may read i
     await expect(page.getByRole('button', { name: /^Try to read it/ })).toHaveCount(refusals)
   }
   await page.getByRole('button', { name: 'Try to read it: What you were paid' }).click()
-  await expect(page.getByText('Only you can read it, from the moment your move is in.')).toBeVisible()
+  await expect(page.getByText('Only you can read it. That does not change')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'What opens, and when' })).toBeAttached()
 })
 

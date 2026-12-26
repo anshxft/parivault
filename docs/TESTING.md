@@ -47,10 +47,10 @@ npm run build
 npm run e2e
 ```
 
-The [live suite](../web/e2e/live.spec.ts) checks the chain and Sourcify, the access list, and that the fund
-and the proof page give round 3 the same totals. By default it runs only on
-desktop Chromium to limit requests to third parties. The same three checks across Firefox, WebKit, Android and iPhone
-account for twelve skips. To explicitly exercise those reads across the matrix, run this from `web`:
+The [live suite](../web/e2e/live.spec.ts) checks the chain and Sourcify, the access list, that the fund and the
+proof page give a published round the same totals, what a connected wallet is told, and that both pages fit with real answers. By default it runs only on
+desktop Chromium to limit requests to third parties. The same six checks across Firefox, WebKit, Android and iPhone
+account for 24 skips. To explicitly exercise those reads across the matrix, run this from `web`:
 
 ```sh
 FULL_LIVE_MATRIX=1 npm run e2e -- live.spec.ts

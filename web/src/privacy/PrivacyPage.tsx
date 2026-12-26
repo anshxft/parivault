@@ -108,7 +108,7 @@ function Line({ fact, role, open, onTry }: { fact: Fact; role: Role; open: boole
 
 const OPENINGS = [
   { title: 'Before the close', points: ['Everyone sees which wallets moved, and when.', 'You can read your own amounts. The council can read the locks its members suggest.'] },
-  { title: 'At the close', points: ['Anyone can have one answer opened: whether the fund holds what it owes.', 'A council member can open the round’s totals for the council.'] },
+  { title: 'At the close', points: ['Anyone can have one answer opened: whether the fund holds what it owes.', 'Anyone can also open the round’s totals to the three council members, and only to them.'] },
   { title: 'After the delay', points: ['Anyone can publish what was requested and the net allocation, if at least three wallets moved.', 'The council cannot stop it. On testnet the delay is 30 minutes.'] },
   { title: 'Never', points: ['A single request, payout or position.', 'Which way somebody moved, the cash of the open round, and how much was really locked.'] },
 ]

@@ -61,7 +61,7 @@ payout. The fund can compute on them. The system relies on Zama's coprocessor, k
 behind it would be [too expensive with real money](MAINNET_READINESS.md#the-interest-reserve).
 
 **What does the council know?** After close, anyone can call `shareTotals` to grant members access to masked aggregates.
-Requested and paid totals require three withdrawing wallets. Closing liquidity requires three depositing wallets. Members can
+The requested total and the net allocation require three withdrawing wallets. Closing liquidity requires three depositing wallets. Members can
 read proposed lock amounts. The live cash balance and actual locked amount remain restricted.
 
 **Can someone infer a shortage?** A withdrawal can reveal the approximate net rate to its holder. The exit cost can reach about 6.1% of the gross payout. Three wallets can also

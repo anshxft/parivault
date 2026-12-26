@@ -20,9 +20,8 @@ export async function openLanding(page: Page) {
 }
 
 /** A wallet that lives in the page and signs nothing. `answers` decides how it reacts. */
-export async function installWallet(page: Page, { chain, refuses = false }: { chain: number; refuses?: boolean }) {
-  await page.addInitScript(({ chain, refuses }) => {
-    const account = '0x70997970c51812dc3a010c7d01b50e0d17dc79c8'
+export async function installWallet(page: Page, { chain, refuses = false, account = '0x70997970c51812dc3a010c7d01b50e0d17dc79c8' }: { chain: number; refuses?: boolean; account?: string }) {
+  await page.addInitScript(({ chain, refuses, account }) => {
     const declined = Object.assign(new Error('User rejected the request.'), { code: 4001 })
     const listeners: Record<string, ((value: unknown) => void)[]> = {}
     let current = chain
@@ -53,5 +52,5 @@ export async function installWallet(page: Page, { chain, refuses = false }: { ch
       },
     }
     Object.assign(window, { ethereum: provider, moveWalletTo: moveTo })
-  }, { chain, refuses })
+  }, { chain, refuses, account })
 }

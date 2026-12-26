@@ -24,7 +24,7 @@ const STEPS: { title: string; clip: ClipName; points: string[] }[] = [
   {
     title: 'The totals open',
     clip: 'clock',
-    points: ['After 30 minutes anyone can publish the round totals.', 'With fewer than three withdrawing wallets, requested and paid totals read zero.'],
+    points: ['After 30 minutes anyone can publish the round totals.', 'With fewer than three withdrawing wallets, the requested total and the net allocation read zero.'],
   },
 ]
 

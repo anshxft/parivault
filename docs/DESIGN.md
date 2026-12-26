@@ -96,7 +96,7 @@ approve a number they cannot read. Members are fixed. Losing one key leaves two,
 and nothing else: old locks return, rounds close and people are paid.
 
 **Totals need a real crowd.** A total over one person is that person's amount. The contract counts, in encrypted form, how many
-wallets really withdrew or deposited. It masks requested and paid totals below three withdrawers and closing liquidity below three depositors. See [Confidentiality](CONFIDENTIALITY.md).
+wallets really withdrew or deposited. It masks the requested total and the net allocation below three withdrawers and closing liquidity below three depositors. See [Confidentiality](CONFIDENTIALITY.md).
 
 **An answer may not depend on the open round.** A depositor learns whether their deposit was accepted. That test uses only the
 public move count and the total from the last close. Our first version used the live total, and it leaked.
