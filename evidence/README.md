@@ -13,11 +13,12 @@ node evidence/validate.mjs --live   # also checks that copy, and every transacti
 listed as `pending`. `contractSource` is a hash of the contracts. When it no longer fits, the evidence belongs to other code, and
 validation fails.
 
-Three files come from runs of their own:
+Four files come from runs of their own:
 
 | File | Made by |
 |---|---|
 | `mutations.json` | `cd contracts && node mutations/run.mjs ../evidence/mutations.json` |
+| `proofs.json` | `cd contracts && python proofs/prove.py ../evidence/proofs.json`, after `pip install -r proofs/requirements.txt` |
 | `browsers.json` | `cd web && npm run e2e`, then `generate.mjs` picks it up |
 | `testnet-run.json` | `cd keeper && npm run shortage -- --account <name> --send --stay --recovery --low-fees --evidence ../evidence/testnet-run.json` |
 

@@ -130,15 +130,16 @@ shortage half of the cash was locked and all three asked for everything. Each wa
 ## What has been tested
 
 These are the counts of the last recorded run. They come from [tests.json](evidence/tests.json),
-[mutations.json](evidence/mutations.json) and [browsers.json](evidence/browsers.json), which the test commands write.
+[mutations.json](evidence/mutations.json), [proofs.json](evidence/proofs.json) and [browsers.json](evidence/browsers.json), which the test commands write.
 
 | What | Result | What it is |
 |---|---|---|
 | Contract tests | 93 passed, 0 failed | Rules, attacks, random rounds against a second version of the rules |
-| Keeper tests | 71 passed, 0 failed | The service that closes rounds |
+| Keeper tests | 75 passed, 0 failed | The service that closes rounds |
 | Website logic | 52 passed, 0 failed | Money, shares and the simulator |
 | Website in browsers | 385 passed, 0 failed, 70 skipped | Chromium, Firefox, WebKit, and the screens of an Android phone and an iPhone |
 | Safeguards taken out one at a time | 40 of 40 noticed | Each time one is removed, a test has to fail |
+| Arithmetic of a round | 8 claims proved for every amount up to 3.4 billion USDC | No round pays out more than its cash, and equal requests get equal shares. Proved on formulas we wrote from the code, not on the encrypted code itself |
 | Three rounds on BNB testnet | 35 transactions | [Real transactions](evidence/testnet-run.json), played by one person with three wallets |
 | A job done by the keeper | 1 transaction | [Published the totals of round 1](evidence/keeper-run.json) from a wallet with no special rights, started by hand |
 
@@ -218,9 +219,9 @@ bash publish.sh hero wide tall clips stills
 |---|---|
 | A first look | [Judge guide](docs/JUDGE_GUIDE.md), [User guide](docs/USER_GUIDE.md) |
 | How it works | [Architecture](docs/ARCHITECTURE.md), [Design](docs/DESIGN.md), [Economic model](docs/ECONOMIC_MODEL.md), [Fairness](docs/FAIRNESS.md) |
-| Privacy and safety | [Confidentiality](docs/CONFIDENTIALITY.md), [Threat model](docs/THREAT_MODEL.md), [Safeguards](docs/SAFEGUARDS.md) |
+| Privacy and safety | [Confidentiality](docs/CONFIDENTIALITY.md), [Threat model](docs/THREAT_MODEL.md), [Safeguards](docs/SAFEGUARDS.md), [Report a problem](SECURITY.md) |
 | Proof | [Testing](docs/TESTING.md), [Benchmarks](docs/BENCHMARKS.md), [Protocol report](docs/PROTOCOL_REPORT.md), [Evidence files](evidence) |
-| Running it | [Keeper](docs/KEEPER.md), [Deployment](docs/DEPLOYMENT.md) |
+| Running it | [Keeper](docs/KEEPER.md), [Runbook](docs/RUNBOOK.md), [Deployment](docs/DEPLOYMENT.md) |
 | Honest limits | [Limitations](docs/LIMITATIONS.md), [Mainnet readiness](docs/MAINNET_READINESS.md) |
 | The submission | [HackQuest draft](docs/HACKQUEST.md), [Demo kit](docs/DEMO_KIT.md) |
 

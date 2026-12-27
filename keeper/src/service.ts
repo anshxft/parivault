@@ -1,8 +1,8 @@
 import { setTimeout as sleep } from 'node:timers/promises'
 import type { Fund } from './fund.ts'
 import type { Health, Look } from './health.ts'
-import { describe, nextJobIn, plan, type Policy } from './plan.ts'
-import { NotEnoughGas } from './send.ts'
+import { describe, isDone, nextJobIn, plan, type Job, type Policy } from './plan.ts'
+import { NotEnoughGas, type Result } from './send.ts'
 import { reason, say } from './terminal.ts'
 
 const LOOK_AGAIN_MS = 60_000
@@ -32,7 +32,7 @@ export async function tend(fund: Fund, duty: Duty, stop?: AbortSignal, health?: 
     // A transaction on its way is always waited for. Only the next one is not started.
     if (stop?.aborted) break
     if (!duty.send) { say(`Due: ${describe(job)}`, { ...where, job: job.do }); continue }
-    const result = await fund.run(job)
+    const result = await unlessDoneByOthers(fund, duty, job, await fund.run(job))
     health?.ran(job.do, result)
     if (result.status === 'sent') say(`${describe(job)}: done, gas ${result.gasUsed}, ${result.hash}`, { ...where, job: job.do, gas: result.gasUsed, hash: result.hash })
     else say(`${describe(job)}: ${result.status}, ${result.reason}`, { ...where, job: job.do }, result.status === 'failed' ? 'error' : 'info')
@@ -47,6 +47,16 @@ export async function tend(fund: Fund, duty: Duty, stop?: AbortSignal, health?: 
   const roundsOfGas = duty.send ? await fund.roundsOfGas() : undefined
   if (roundsOfGas !== undefined && roundsOfGas < LOW_ON_GAS) say(`The wallet can pay for ${roundsOfGas} more rounds. Send it some test BNB.`, { roundsOfGas }, 'error')
   return { round: state.round, crowd: state.crowd, due: duty.send ? 0 : jobs.length, failures, roundsOfGas, nextJobIn: nextJobIn(state) }
+}
+
+/**
+ * Two keepers can send the same job in the same block. The second transaction is reverted, which is no reason to wake anybody:
+ * the work is done. If the chain cannot be read now, nobody knows that, and the failure stands.
+ */
+async function unlessDoneByOthers(fund: Fund, duty: Duty, job: Job, result: Result): Promise<Result> {
+  if (result.status !== 'failed') return result
+  const now = await fund.snapshot(duty.payHolders, duty.fromBlock).catch(() => undefined)
+  return now && isDone(job, now) ? { status: 'skipped', reason: 'somebody else was faster' } : result
 }
 
 /** Twice as long after each failure in a row, up to five minutes. */

@@ -30,6 +30,12 @@ for (const [name, { passed, failed }] of Object.entries({ contracts, web, keeper
 for (const [call, { total, depth }] of Object.entries(load('benchmarks.json').after.cost)) expect(total <= GUARD.total && depth <= GUARD.depth, `${call} costs more than we allow.`)
 for (const { id, contractAgrees } of load('scenarios.json').scenarios) expect(contractAgrees, `Story ${id} was not confirmed on the contract.`)
 for (const { name, caughtBy } of load('mutations.json')?.mutations ?? []) expect(caughtBy.length > 0, `No test noticed: ${name}`)
+const proofs = load('proofs.json')
+if (proofs) {
+  expect(proofs.contractSource === sourceHash(), 'The contracts changed after the proof. Run contracts/proofs/prove.py again.')
+  for (const { claim, proved } of proofs.claims) expect(proved, `Not proved: ${claim}`)
+  for (const { rule, caught } of proofs.wrongRules) expect(caught, `The proof accepts a wrong rule: ${rule}`)
+}
 for (const { browser, failed } of load('browsers.json')?.browsers ?? []) expect(failed === 0, `${browser}: ${failed} checks failed.`)
 
 // Right after a change to the contract this is expected. Before the site goes live it must be true.
@@ -51,7 +57,7 @@ if (story) {
 
 // The documents name tests and link to each other. Both go stale silently.
 const tests = ['', 'fork'].flatMap((folder) => filesIn(`contracts/test/${folder}`, '.t.sol')).map(readText).join('\n')
-for (const path of [join(ROOT, 'README.md'), ...filesIn('docs', '.md')]) {
+for (const path of [join(ROOT, 'README.md'), join(ROOT, 'SECURITY.md'), ...filesIn('docs', '.md')]) {
   const text = readText(path)
   for (const [, name] of text.matchAll(/`(test(?:Fuzz)?_\w+)`/g)) expect(tests.includes(`function ${name}(`), `${path} names ${name}, which does not exist.`)
   for (const [, target] of text.matchAll(/\]\((?!https?:|#)([^)#]+)[^)]*\)/g)) expect(existsSync(join(dirname(path), target)), `${path} links to ${target}, which does not exist.`)

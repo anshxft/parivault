@@ -140,7 +140,8 @@ may read it.
 ```
 
 `problem` holds the reason when `ok` is false. A value that is not known is left out. `GET /metrics` has counters for Prometheus.
-The site reads `/api/keeper` instead, which says when the hosted keeper last looked and what was due.
+The site reads `/api/keeper` instead, which says when the hosted keeper last looked and what was due. `/api/health` says the same to an
+uptime monitor: 200, or 503 with `problem`.
 
 Up to 30 minutes can pass between two looks of the hosted keeper, and a lock waits only 20. For locks, run `keeper/compose.yml` on a machine
 that is always on, or press the button.
@@ -151,11 +152,12 @@ that is always on, or press the button.
 |---|---|---|
 | Contracts | 93 passed. The random sequences now also end with everybody leaving in full once the locks are back | local test |
 | Safeguards taken out | 40 of 40 noticed, 13 of them new. One was missed at first: nothing tested that a lock returns only once. `test_aLockComesBackOnce` does now | local test |
-| Keeper | 71 passed | local test |
-| Website logic | 33 passed | local test |
+| Arithmetic as formulas, for every amount up to 3.4 billion USDC | 8 claims proved, and four wrong rules caught | local test |
+| Keeper | 75 passed | local test |
+| Website logic | 52 passed | local test |
 | Live code and live tokens | 3 passed: the live fund runs this source, a deposit and a withdrawal with the live token, and closes within the live limits | fork test |
 | All three rounds, 35 transactions, with every receipt checked | Passed, except for reading amounts, which a copy does not allow | fork test |
-| The keeper carries a shortage to the end by itself | Passed | local test |
+| The keeper carries a shortage to the end by itself, and two of them race for one round | Passed | local test |
 | Cost of a close | 18.13M in total, 3.93M in a row, of 20M and 5M. Our tests still fail at 18.5M and 4.0M | local test |
 
 The cost did not change, because the live code did not. Making a close cheaper needs a new deployment, and it fits the limits as it is.

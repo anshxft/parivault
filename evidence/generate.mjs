@@ -1,5 +1,5 @@
 // Runs the tests, asks the chain and Sourcify, and writes what came back. Usage: node evidence/generate.mjs
-// mutations.json and testnet-run.json come from longer runs of their own: see evidence/README.md.
+// mutations.json, proofs.json and testnet-run.json come from longer runs of their own: see evidence/README.md.
 // The site keeps its old copy until evidence/publish.mjs replaces it.
 import { execFile } from 'node:child_process'
 import { existsSync, writeFileSync } from 'node:fs'
@@ -151,6 +151,7 @@ function writeIndex() {
     { file: 'scenarios.json', title: 'Ten stories', kind: 'local test', what: 'What each round paid, from a normal day to locks that never return.' },
     { file: 'tests.json', title: 'Test results', kind: 'local test', what: 'Every contract test by name, and the counts for the website and the keeper.' },
     { file: 'mutations.json', title: 'Safeguards taken out on purpose', kind: 'local test', what: 'One safeguard removed at a time, and which test noticed.' },
+    { file: 'proofs.json', title: 'Proofs of the arithmetic', kind: 'local test', what: 'What holds for every amount in a round, and wrong rules that the proof has to catch.' },
     { file: 'browsers.json', title: 'Browser checks', kind: 'local test', what: 'The site in Chromium, Firefox, WebKit and phone sizes.' },
   ]
   const index = {

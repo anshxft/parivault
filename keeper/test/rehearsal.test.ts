@@ -10,7 +10,7 @@ import { join } from 'node:path'
 import { after, before, test } from 'node:test'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
-import { createTestClient, http, publicActions, type Address } from 'viem'
+import { createTestClient, http, parseEther, publicActions, type Address } from 'viem'
 import { fundAbi } from '../../web/src/fund/abi.ts'
 
 const PORT = 8561
@@ -62,8 +62,12 @@ test('the keeper carries a shortage from the run to the published totals', { tim
 
   await step('run(address)', fund)
   await pass(5 * 60)
+  const second = await secondWallet()
+  const both = (await inOneBlock([keeper('--send', '--account', second), keeper('--send')])).join('\n')
+  assert.equal(count(both, /Close round 3: done/g), 1, 'one of two keepers closes the round')
+  assert.equal(count(both, /Close round 3: skipped, somebody else was faster/g), 1, 'and the other does not call that a failure')
+  assert.equal(await round(), 3n)
   const closed = await keeper('--send', '--pay-holders')
-  assert.match(closed, /Close round 3: done/)
   assert.equal(count(closed, /Pay 0x\w+: done/g), 3)
   assert.match(await keeper('--pay-holders'), /Nothing to do/)
 
@@ -78,6 +82,26 @@ test('the keeper carries a shortage from the run to the published totals', { tim
 })
 
 const round = () => chain.readContract({ address: fund, abi: fundAbi, functionName: 'currentEpoch' })
+/** A keeper of somebody else, with a wallet of its own. */
+async function secondWallet(): Promise<string> {
+  const made = await output('cast', ['wallet', 'new', join(home, '.foundry', 'keystores'), 'second-wallet', '--unsafe-password', 'testpassword'], {})
+  await chain.setBalance({ address: made.match(/0x[0-9a-fA-F]{40}/)![0] as Address, value: parseEther('1') })
+  return 'second-wallet'
+}
+/** Holds the next block back until each of them has sent something, so that neither sees the other's work before it sends. */
+async function inOneBlock<T>(runs: Promise<T>[]): Promise<T[]> {
+  await chain.setAutomine(false)
+  try {
+    for (let tries = 0; (await chain.getTxpoolStatus()).pending < runs.length; tries++) {
+      if (tries > 100) throw new Error('Not everybody sent a transaction.')
+      await sleep(300)
+    }
+  } finally {
+    await chain.mine({ blocks: 1 })
+    await chain.setAutomine(true)
+  }
+  return Promise.all(runs)
+}
 const count = (text: string, pattern: RegExp) => [...text.matchAll(pattern)].length
 async function pass(seconds: number) {
   await chain.increaseTime({ seconds })

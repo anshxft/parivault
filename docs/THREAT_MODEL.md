@@ -128,10 +128,11 @@ Connections may go to any address over https, because Zama says where its public
 ## Checks run
 
 Everything we run, and how to repeat it, is in [Testing](TESTING.md). The results are in the [evidence folder](../evidence). In short:
-unit and attack tests, a second version of the rules in plain numbers, random calls with the books checked after each, and 24
-safeguards taken out one at a time, each noticed by a test.
+unit and attack tests, a second version of the rules in plain numbers, random calls with the books checked after each, 40
+safeguards taken out one at a time, each noticed by a test, and a proof of the arithmetic, on formulas we wrote from the code.
 
-Slither 0.11.6 gives 34 findings on version 3, none exploitable on review. 16 are ignored return values, 7 are state or events after
-calls to contracts that do not call back (Zama's coprocessor, and the fund for the council), and 7 are uses of block time for timers.
-Three are in the interest arithmetic: a remainder it takes for a random number, a division before a multiplication that rounds on
-purpose, and a comparison with zero. The last is an array in the division that it calls unset, which the loop below it fills.
+Slither 0.11.6 gives 35 findings on version 3, none exploitable on review. 16 are ignored return values, 8 are about block time, 7 are
+state or events after calls to contracts that do not call back, 3 are in the interest arithmetic, and one is an array it calls unset.
+[reviewed.json](../contracts/review/reviewed.json) lists every one with the reason, and GitHub fails on a new one.
+
+How to report a problem is in [SECURITY.md](../SECURITY.md). What to do when something breaks is in the [runbook](RUNBOOK.md).

@@ -1,0 +1,72 @@
+{
+  "what": "Proved with Z3 on the formulas of the contract, for every amount up to the bound.",
+  "contractSource": "f88cdff423031017d36306628898cd0b738ecaca083642dfc9ec4bee6e1fca00",
+  "largestTotal": "3377699720527872",
+  "fillRatios": 4097,
+  "creditRates": 4097,
+  "divisionSteps": 22,
+  "claims": [
+    {
+      "claim": "The encrypted division gives the exact share, rounded down, and nothing in it overflows.",
+      "proved": true
+    },
+    {
+      "claim": "The payout share and the exit cost add up to the share that is filled. The cost is at most 6.25% of it.",
+      "proved": true
+    },
+    {
+      "claim": "A round never pays out more than the cash it had, exit cost included.",
+      "proved": true
+    },
+    {
+      "claim": "However many people ask, their payouts add up to no more than the round set aside.",
+      "proved": true
+    },
+    {
+      "claim": "Payouts and returned requests add up to no more than was asked for, less the exit cost.",
+      "proved": true
+    },
+    {
+      "claim": "Besides the exit cost, rounding costs one person less than two millionths of a USDC in a round.",
+      "proved": true
+    },
+    {
+      "claim": "Two people who ask in one round get the same share. The larger request never gets less money.",
+      "proved": true
+    },
+    {
+      "claim": "Credits never use more than the exit costs collected, and people are never promised more than was booked, over any number of rounds.",
+      "proved": true
+    }
+  ],
+  "wrongRules": [
+    {
+      "rule": "free exit",
+      "caught": true
+    },
+    {
+      "rule": "round up",
+      "caught": true
+    },
+    {
+      "rule": "book down",
+      "caught": true
+    },
+    {
+      "rule": "credit twice",
+      "caught": true
+    }
+  ],
+  "takenForGranted": [
+    "no total passes largestTotal",
+    "requests add up to the total of their round",
+    "positions add up to the base for credits"
+  ],
+  "notCovered": [
+    "that the formulas, written by hand, say the same as the code",
+    "who may call what",
+    "the encryption",
+    "the tokens",
+    "the clock and interest over time"
+  ]
+}

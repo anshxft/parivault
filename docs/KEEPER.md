@@ -34,6 +34,9 @@ The site's own host looks at the fund. `web/vercel.json` starts `web/api/keep.ts
 public address and no wallet, so it can send nothing. It notes when it looked and what was due, and the proof page shows that through
 `/api/keeper`. The note sits in a cache that may forget it. The page then says that there is no record.
 
+`/api/health` answers 200 while the last look is recent and nothing has been due for over an hour, and 503 with the reason otherwise. It
+is made for an uptime monitor. None is connected yet: see the [runbook](RUNBOOK.md#how-to-notice).
+
 Schedules are a beta feature of Vercel. The free plan allows 5,000 runs a month and this uses about 3,000. Past the limit Vercel skips
 runs and charges nothing.
 
@@ -78,7 +81,8 @@ to read both.
 |---|---|---|
 | No complete look for three minutes | The endpoints do not answer. It tries the next one and waits longer each time, up to 5 minutes | Give it another with `--rpc <url>`, more than once if you like |
 | The wallet is out of test BNB | It stops sending and keeps looking. `roundsOfGasLeft` warns you before | Send it a little from a faucet |
-| A transaction failed | Often somebody else was faster. It looks again and carries on | Read the log if it happens twice |
+| "skipped, somebody else was faster" | Another keeper or a visitor did the same job first | Nothing. This is not counted as a failure |
+| A transaction failed | The work is still due. It looks again and carries on | Read the log if it happens twice |
 | It asks to try later | Zama's network is at its limit for this block | Nothing. It tries again |
 | It does not start | The chain is not BNB testnet, or the password is wrong | It says which |
 

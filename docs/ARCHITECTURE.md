@@ -69,6 +69,8 @@ sequenceDiagram
 |---|---|
 | `contracts/src` | `Parivault.sol` is the fund, `Council.sol` its manager, `EncryptedRatio.sol` the encrypted division |
 | `contracts/test` | Unit, attack, model, invariant and story tests. `fork` needs an endpoint |
+| `contracts/proofs` | Proves the arithmetic of a round for every amount |
+| `contracts/review` | Slither's findings, each with our explanation |
 | `contracts/mutations` | Takes out one safeguard at a time and checks that a test fails |
 | `keeper` | Works out what is due from public data, tries it, then sends it. Also plays the shortage on testnet |
 | `web/src/sim` | One simulator for the challenge and the lab. Its arithmetic is compared with the encrypted contract |

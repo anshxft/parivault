@@ -1,0 +1,80 @@
+{
+  "tool": "slither-analyzer 0.11.6",
+  "groups": [
+    {
+      "why": "Not a random number. It keeps the remainder of a division, so that no interest is lost to rounding.",
+      "findings": [
+        "weak-prng: Parivault._accrueYield() uses a weak PRNG: \"_growthCarry = uint64(scaled % YEAR_BPS)\""
+      ]
+    },
+    {
+      "why": "Rounded down on purpose: the same rounded rate is paid out and reserved.",
+      "findings": [
+        "divide-before-multiply: Parivault._accrueYield() performs a multiplication on the result of a division"
+      ]
+    },
+    {
+      "why": "Nothing to add when the interest rounds to zero. The remainder is kept for the next call.",
+      "findings": [
+        "incorrect-equality: Parivault._accrueYield() uses a dangerous strict equality"
+      ]
+    },
+    {
+      "why": "The call goes to Zama's coprocessor, which does not call back. Every function that moves tokens is also `nonReentrant`.",
+      "findings": [
+        "reentrancy-no-eth: Reentrancy in Parivault._applyCredit(Parivault.Holder)",
+        "reentrancy-no-eth: Reentrancy in Parivault._applyCredit(Parivault.Holder)",
+        "reentrancy-no-eth: Reentrancy in Parivault._creditStayers()"
+      ]
+    },
+    {
+      "why": "An array that the loop below it fills before anything reads it.",
+      "findings": [
+        "uninitialized-local: EncryptedRatio._twoBits(euint16,euint64,euint64,uint8).fits is a local variable never initialized"
+      ]
+    },
+    {
+      "why": "The permission calls hand back the handle they were given, and `wrap` the amount it made. All of them revert when they fail.",
+      "findings": [
+        "unused-return: Council._allowMembers(euint64) ignores return value by FHE.allow(value,_members[i])",
+        "unused-return: Council.approveLock(uint256) ignores return value by FHE.allowTransient(p.amount,address(fund))",
+        "unused-return: Parivault._isSolvent() ignores return value by FHE.makePubliclyDecryptable(solvent)",
+        "unused-return: Parivault._pull(euint64) ignores return value by FHE.allowTransient(accepted,address(asset))",
+        "unused-return: Parivault._setPosition(Parivault.Holder,address,euint64) ignores return value by FHE.allow(value,holder)",
+        "unused-return: Parivault._setRequested(Parivault.Holder,address,euint64) ignores return value by FHE.allow(value,holder)",
+        "unused-return: Parivault._settle(address,Parivault.Holder) ignores return value by FHE.allow(sent,holder)",
+        "unused-return: Parivault._settle(address,Parivault.Holder) ignores return value by FHE.allowTransient(pay,address(asset))",
+        "unused-return: Parivault._showTotals(Parivault.Epoch) ignores return value by FHE.allow(e.liquidAfter,manager)",
+        "unused-return: Parivault._showTotals(Parivault.Epoch) ignores return value by FHE.allow(e.paid,manager)",
+        "unused-return: Parivault._showTotals(Parivault.Epoch) ignores return value by FHE.allow(e.requested,manager)",
+        "unused-return: Parivault.disclose(uint64) ignores return value by FHE.makePubliclyDecryptable(e.paid)",
+        "unused-return: Parivault.disclose(uint64) ignores return value by FHE.makePubliclyDecryptable(e.requested)",
+        "unused-return: Parivault.fundYield(uint64) ignores return value by asset.wrap(address(this),tokens)",
+        "unused-return: Parivault.seal() ignores return value by FHE.allowThis(fillRatio)",
+        "unused-return: Parivault.seal() ignores return value by FHE.allowThis(payRatio)"
+      ]
+    },
+    {
+      "why": "The event follows a call to Zama's coprocessor, or to the fund for the council. Neither calls back.",
+      "findings": [
+        "reentrancy-events: Reentrancy in Council.approveLock(uint256)",
+        "reentrancy-events: Reentrancy in Parivault._announce(euint64)",
+        "reentrancy-events: Reentrancy in Parivault.disclose(uint64)",
+        "reentrancy-events: Reentrancy in Parivault.returnTranche(uint256)"
+      ]
+    },
+    {
+      "why": "Rounds, locks and delays last minutes to days, and a block producer can move the time by seconds. `_applyCredit` compares no time at all, only two handles.",
+      "findings": [
+        "timestamp: Council.approveLock(uint256) uses timestamp for comparisons",
+        "timestamp: Parivault._accrueYield() uses timestamp for comparisons",
+        "timestamp: Parivault._applyCredit(Parivault.Holder) uses timestamp for comparisons",
+        "timestamp: Parivault.disclose(uint64) uses timestamp for comparisons",
+        "timestamp: Parivault.move(externalEuint64,externalEuint64,bytes) uses timestamp for comparisons",
+        "timestamp: Parivault.returnTranche(uint256) uses timestamp for comparisons",
+        "timestamp: Parivault.seal() uses timestamp for comparisons",
+        "timestamp: Parivault.startTranche(uint256) uses timestamp for comparisons"
+      ]
+    }
+  ]
+}

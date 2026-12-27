@@ -84,6 +84,17 @@ export function nextJobIn(state: Snapshot): number | undefined {
   return times.length > 0 ? Math.min(...times) - state.now : undefined
 }
 
+/** The chain shows that this was done, by whoever it was. A lock that lapsed is not due any more, but nobody started it. */
+export function isDone(job: Job, state: Snapshot): boolean {
+  switch (job.do) {
+    case 'returnLock': return state.locks.some((lock) => lock.id === job.id && lock.returned)
+    case 'startLock': return state.locks.some((lock) => lock.id === job.id && lock.unlocksAt > 0)
+    case 'closeRound': return state.round > job.round
+    case 'payHolder': return !state.unpaid.includes(job.holder)
+    case 'openTotals': return state.closedRounds.some((round) => round.id === job.round && round.disclosed)
+  }
+}
+
 export function describe(job: Job): string {
   switch (job.do) {
     case 'returnLock': return `Return lock ${job.id + 1} to the cash side`

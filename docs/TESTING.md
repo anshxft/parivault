@@ -4,6 +4,8 @@
 |---|---|---|
 | Contracts | `cd contracts && forge test --no-match-path "test/fork/*"` | Foundry, about 2 minutes |
 | Safeguards taken out | `cd contracts && node mutations/run.mjs` | Foundry, some minutes |
+| Proofs of the arithmetic | `cd contracts && python proofs/prove.py` | Python and `pip install -r proofs/requirements.txt`, under a minute |
+| Slither, against the findings we have explained | `cd contracts && python review/slither.py` | Python and `pip install slither-analyzer==0.11.6` |
 | Against a copy of BNB testnet | `cd contracts && FORK=true forge test --match-path "test/fork/*"` | An endpoint |
 | Website logic | `cd web && npm test` | |
 | Website in browsers | `cd web && npm run build && npm run e2e` | `npx playwright install` once |
@@ -22,6 +24,13 @@ Run `npm ci` in each folder first, and `forge soldeer install` in `contracts`. T
 - **Invariants.** 720 random calls in random order, with the books checked after each. At the end everybody has to get out in full.
 - **Ten stories.** The website's simulator writes them, and the encrypted contract has to agree.
 - **Mutations.** 40 safeguards are removed one at a time. A test has to fail each time, or it was not testing anything.
+- **Proofs.** Tests try some amounts. Z3 shows for all of them, at every fill ratio and credit rate, that the encrypted division is
+  exact, that a round never pays out more than its cash, that all payouts together stay within what was set aside, and that equal
+  requests get equal shares. It works on formulas that we wrote from the code, and stops when the matching lines of the contract
+  change. It takes for granted that no total passes 3.4 billion USDC and that single amounts add up to the totals, which the
+  invariant tests check. It does not cover permissions, the encryption, the token or the clock. Four wrong rules are put in on purpose, and it has to catch each.
+- **Scanners.** On every push GitHub runs Slither, CodeQL, a search of the whole history for keys, and a check of the packages for known
+  flaws. Slither fails on any finding without an explanation in `contracts/review/reviewed.json`.
 - **Copy of testnet.** Real Zama contracts and limits, real encryption, nothing sent. Zama does not decrypt what exists only in a
   copy, so this says nothing about amounts.
 - **Browsers.** Chromium, Firefox, WebKit and two phone sizes, against the finished build. Outside servers are cut off, so these also

@@ -4,7 +4,7 @@ import type { Fund } from '../src/fund.ts'
 import { Health } from '../src/health.ts'
 import type { Job, Snapshot } from '../src/plan.ts'
 import { NotEnoughGas, type Result } from '../src/send.ts'
-import { retryAfter, tendFor, tendOnce, watch } from '../src/service.ts'
+import { retryAfter, tend, tendFor, tendOnce, watch } from '../src/service.ts'
 
 const DUTY = { send: true, payHolders: false, fromBlock: 0n }
 const QUIET: Snapshot = { now: 1000, round: 2, closesAt: 2000, roundLength: 300, crowd: 0, minCrowd: 3, disclosureDelay: 100, closedRounds: [], locks: [], unpaid: [] }
@@ -54,6 +54,25 @@ test('a keeper killed after sending finds the work done and does not repeat it',
   await assert.rejects(tendOnce(fund, DUTY, 1))
   await tendOnce(fund, DUTY, 1)
   assert.equal(jobs.length, 1)
+})
+test('with two keepers, the slower one does not raise an alarm', async () => {
+  const lost: Result = { status: 'failed', reason: 'Transaction 0x2 was reverted.' }
+  const slower = fake([OVER, { ...QUIET, round: 3 }], async () => lost)
+  const health = new Health(1e9)
+  health.looked(await tend(slower.fund, DUTY, undefined, health))
+  assert.equal(health.report().ok, true, 'somebody else closed the round')
+  assert.match(health.metrics(), /job="closeRound",result="skipped"\} 1/)
+  assert.equal((await tend(fake([OVER], async () => lost).fund, DUTY)).failures, 1, 'nobody did it, so it failed')
+  assert.equal((await tend(fake([OVER, new Error('down')], async () => lost).fund, DUTY)).failures, 1, 'nobody can say, so it counts')
+})
+test('a lock that lapsed before it could start is a failure, not the work of somebody else', async () => {
+  const lock = { id: 0, announcedIn: 0, unlocksAt: 0, returned: false }
+  const announced = { ...QUIET, closedRounds: [{ id: 0, closedAt: 500, crowd: 0, disclosed: false }], locks: [lock] }
+  const refused: Result = { status: 'failed', reason: 'Lapsed' }
+  const lapsed = { ...announced, now: 500 + 4 * 300 }
+  assert.equal((await tend(fake([announced, lapsed], async () => refused).fund, DUTY)).failures, 1)
+  const started = { ...announced, locks: [{ ...lock, unlocksAt: 9000 }] }
+  assert.equal((await tend(fake([announced, started], async () => refused).fund, DUTY)).failures, 0)
 })
 test('told to stop, it finishes the transaction it is on and starts no other', async () => {
   const stop = new AbortController()
