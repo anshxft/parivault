@@ -57,7 +57,13 @@
       "caught": true
     }
   ],
+  "takenForGranted": [
+    "no total passes largestTotal",
+    "requests add up to the total of their round",
+    "positions add up to the base for credits"
+  ],
   "notCovered": [
+    "that the formulas, written by hand, say the same as the code",
     "who may call what",
     "the encryption",
     "the tokens",

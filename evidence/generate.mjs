@@ -4,6 +4,7 @@
 import { execFile } from 'node:child_process'
 import { existsSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { openChain } from '../keeper/src/fund.ts'
 import { BACKUP_RPC, LIVE_BLOCK, LIVE_FUND, PUBLIC_RPC } from '../keeper/src/options.ts'
 import { EVIDENCE, GUARD, LIMITS, readJson, readText, ROOT, sha256, sourceHash } from './lib.mjs'
 
@@ -93,12 +94,13 @@ async function readDeployment() {
 
 /** Everything but the hash comes from the receipt. */
 async function readKeeperRun() {
-  const receipt = await rpc('eth_getTransactionReceipt', [KEEPER_JOB.hash])
+  const { receiptOf } = await openChain([PUBLIC_RPC, BACKUP_RPC])
+  const receipt = await receiptOf(KEEPER_JOB.hash)
   if (!receipt) throw new Error('The chain does not know the transaction of the keeper.')
   return {
     what: 'A keeper with a wallet of its own published the totals of round 1. It was started by hand, from GitHub. The wallet is not on the council.',
     chainId: CHAIN_ID, fund: LIVE_FUND, keeper: receipt.from,
-    job: { ...KEEPER_JOB, block: Number(receipt.blockNumber), gasUsed: Number(receipt.gasUsed), succeeded: receipt.status === '0x1' },
+    job: { ...KEEPER_JOB, block: Number(receipt.blockNumber), gasUsed: Number(receipt.gasUsed), succeeded: receipt.status === 'success' },
     log: KEEPER_RUN,
   }
 }
