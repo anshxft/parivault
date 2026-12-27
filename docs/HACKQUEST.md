@@ -35,7 +35,8 @@ and limits disclosure of small groups. Wallet addresses and timing remain visibl
 ## Current status and next steps
 
 V3 runs on BNB testnet. One operator used three test wallets for a normal round, a shortage and recovery.
-The Proof page links all 35 transactions. The operator disclosed their own test payouts. This was a controlled demonstration.
+The Proof page links all 35 transactions.
+A keeper wallet with no special rights then published the totals of round 1. The operator disclosed their own test payouts. This was a controlled demonstration.
 Time locks stand in for loans, interest is simulated and one operator controls all three council
 wallets. Before real funds, we need independent operators, external review, reliable asset valuation and a plan
 for service outages. The simulation cannot establish that privacy changes investor behavior.

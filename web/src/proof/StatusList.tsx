@@ -16,6 +16,8 @@ import { useKeeperVisit } from './useEvidence'
 
 // Version labels are specific to the addresses recorded in docs/DEPLOYMENT.md.
 const V3_FUND = '0x633a07ba296ae35699914a2fb9f289c1dffa3b83'
+/** Checked against the chain by evidence/validate.mjs, from evidence/keeper-run.json. */
+const KEEPER_JOB = '0x940b3cbb0bc7ff776da5da2f94ce696532c07864bfd02395a609ccdff8bc5bc0'
 const timestamp = (ms: number) => new Date(ms).toISOString().replace('T', ' ').slice(0, 19) + ' UTC'
 
 const ICONS = { loading: CircleNotchIcon, pending: ClockIcon, verified: CheckCircleIcon, unavailable: QuestionIcon, stale: WarningIcon, failed: WarningIcon }
@@ -57,7 +59,7 @@ export function StatusList({ ledger, failed, minCrowd }: { ledger: Ledger | unde
 }
 
 /** `limit` says what the answer does not mean. `again` is there for a check that does not ask again by itself. */
-function Row({ name, state, limit, again, children }: { name: string; state?: State; limit?: string; again?: () => void; children: ReactNode }) {
+function Row({ name, state, limit, again, children }: { name: string; state?: State; limit?: ReactNode; again?: () => void; children: ReactNode }) {
   const Icon = state && ICONS[state]
   return (
     <div className="grid gap-x-10 gap-y-1 border-b border-ink/20 py-4 md:grid-cols-[14rem_1fr_9rem]">
@@ -123,7 +125,9 @@ function Keeper() {
   const now = useDeviceClock() / 1000
   const { state, text } = data !== undefined && !isError ? keeperStatus(data, now) : { state: isError ? 'unavailable' : 'loading', text: isError ? 'The hosted keeper does not answer.' : 'Asking the hosted keeper' } as const
   return (
-    <Row name="Keeper, watches only" state={state} again={() => void refetch()}>
+    <Row name="Keeper, watches only" state={state} again={() => void refetch()} limit={
+      <>A second keeper has its own wallet and is started by hand. <a className={LINK} href={`${EXPLORER}/tx/${KEEPER_JOB}`}>It published the totals of round 1</a>.</>
+    }>
       {text}{' '}
       {Boolean(data?.due?.length) && <><a className={LINK} href="#fund">Open the fund page</a>. It takes a connected wallet and a little test BNB for the fee.</>}
     </Row>

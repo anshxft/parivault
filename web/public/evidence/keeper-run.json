@@ -1,0 +1,15 @@
+{
+  "what": "A keeper with a wallet of its own published the totals of round 1. It was started by hand, from GitHub. The wallet is not on the council.",
+  "chainId": 97,
+  "fund": "0x633a07ba296Ae35699914A2fb9f289c1DfFA3B83",
+  "keeper": "0xfd59e62df9c075f2411183816142651d4399b1da",
+  "job": {
+    "do": "openTotals",
+    "round": 1,
+    "hash": "0x940b3cbb0bc7ff776da5da2f94ce696532c07864bfd02395a609ccdff8bc5bc0",
+    "block": 150880065,
+    "gasUsed": 118520,
+    "succeeded": true
+  },
+  "log": "https://github.com/anshxft/parivault/actions/runs/52076283334"
+}

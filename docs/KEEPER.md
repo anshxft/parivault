@@ -24,7 +24,7 @@ If an earlier transaction never gets through, the next one takes its place at tw
 cd keeper
 npm ci
 npm start                                      # shows what is due on the live fund, sends nothing
-npm start -- --send --account <wallet name>    # sends it, from a wallet made with `cast wallet import`
+npm start -- --send --account <wallet name>    # sends it, from a wallet made with `cast wallet new` or `cast wallet import`
 npm start -- --help
 ```
 
@@ -46,12 +46,17 @@ eight minutes. Without a wallet it only looks and reports. To let it send:
 1. Make a wallet for it that holds only a little test BNB. Do not use one of the council's.
 
    ```sh
-   cast wallet import keeper --interactive
+   cast wallet new keeper
    ```
 
 2. In the repository settings, under *Secrets and variables*, *Actions*, add two secrets. `KEEPER_KEYSTORE` is the content of
    `~/.foundry/keystores/keeper`. `KEEPER_PASSWORD` is its password.
 3. Start the workflow *Keeper* once by hand and read its summary.
+
+This is set up for the live fund, with the wallet `0xFd59E62DF9C075F2411183816142651d4399b1da`. On 27 December 2026 it
+[published the totals of round 1](https://testnet.bscscan.com/tx/0x940b3cbb0bc7ff776da5da2f94ce696532c07864bfd02395a609ccdff8bc5bc0).
+Both totals read zero, because fewer than three wallets withdrew in that round. `evidence/keeper-run.json` has the details, and
+`node evidence/validate.mjs --live` checks them. Nothing starts it by itself, so between two runs the buttons on the fund page do the work.
 
 ## Host it yourself with Docker
 

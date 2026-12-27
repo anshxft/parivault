@@ -8,14 +8,18 @@ import { BACKUP_RPC, LIVE_BLOCK, LIVE_FUND, PUBLIC_RPC } from '../keeper/src/opt
 import { EVIDENCE, GUARD, LIMITS, readJson, readText, ROOT, sha256, sourceHash } from './lib.mjs'
 
 const CHAIN_ID = 97
+/** The first job of the keeper with a wallet of its own: it published the totals of round 1. */
+const KEEPER_JOB = { do: 'openTotals', round: 1, hash: '0x940b3cbb0bc7ff776da5da2f94ce696532c07864bfd02395a609ccdff8bc5bc0' }
+const KEEPER_RUN = 'https://github.com/anshxft/parivault/actions/runs/52076283334'
 const write = (name, value) => writeFileSync(join(EVIDENCE, name), `${JSON.stringify(value, null, 2)}\n`)
 
-const [contracts, web, keeper, deployment] = await Promise.all([contractTests(), nodeTests('web'), nodeTests('keeper'), readDeployment()])
+const [contracts, web, keeper, deployment, keeperRun] = await Promise.all([contractTests(), nodeTests('web'), nodeTests('keeper'), readDeployment(), readKeeperRun()])
 const cost = await measureCost()
 write('tests.json', { contracts: contracts.counts, web, keeper })
 write('benchmarks.json', { limits: LIMITS, guard: GUARD, before: readJson(join(EVIDENCE, 'inputs/cost-v2.json')), after: { cost } })
 write('scenarios.json', scenarios(contracts.passed))
 write('deployment.json', deployment)
+write('keeper-run.json', keeperRun)
 copyBrowserResults()
 writeIndex()
 const failed = [contracts.counts, web, keeper].reduce((sum, { failed }) => sum + failed, 0)
@@ -87,6 +91,18 @@ async function readDeployment() {
   }
 }
 
+/** Everything but the hash comes from the receipt. */
+async function readKeeperRun() {
+  const receipt = await rpc('eth_getTransactionReceipt', [KEEPER_JOB.hash])
+  if (!receipt) throw new Error('The chain does not know the transaction of the keeper.')
+  return {
+    what: 'A keeper with a wallet of its own published the totals of round 1. It was started by hand, from GitHub. The wallet is not on the council.',
+    chainId: CHAIN_ID, fund: LIVE_FUND, keeper: receipt.from,
+    job: { ...KEEPER_JOB, block: Number(receipt.blockNumber), gasUsed: Number(receipt.gasUsed), succeeded: receipt.status === '0x1' },
+    log: KEEPER_RUN,
+  }
+}
+
 async function sourcify(address) {
   const response = await fetch(`https://sourcify.dev/server/v2/contract/${CHAIN_ID}/${address}?fields=sources`)
   if (!response.ok) return { match: 'none' }
@@ -130,6 +146,7 @@ function writeIndex() {
   const files = [
     { file: 'deployment.json', title: 'The live contracts', kind: 'on-chain', what: 'Addresses, code and whether Sourcify matches the source.' },
     { file: 'testnet-run.json', title: 'Three rounds on BNB testnet', kind: 'on-chain', what: 'A normal round, a shortage and a recovery: every transaction, what each round paid, and whether the books add up.' },
+    { file: 'keeper-run.json', title: 'A job done by the keeper', kind: 'on-chain', what: 'A wallet with no special rights published the totals of round 1.' },
     { file: 'benchmarks.json', title: 'What the encryption costs', kind: 'local test', what: 'Encrypted work for each call, before and after the last change, next to the limits of the network.' },
     { file: 'scenarios.json', title: 'Ten stories', kind: 'local test', what: 'What each round paid, from a normal day to locks that never return.' },
     { file: 'tests.json', title: 'Test results', kind: 'local test', what: 'Every contract test by name, and the counts for the website and the keeper.' },

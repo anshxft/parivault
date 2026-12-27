@@ -3,6 +3,7 @@ import { existsSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { openChain } from '../keeper/src/fund.ts'
 import { BACKUP_RPC, LIVE_FUND, PUBLIC_RPC } from '../keeper/src/options.ts'
+import { problemsWithKeeper } from '../keeper/src/verify-keeper.ts'
 import { problemsInside, problemsOnChain } from '../keeper/src/verify-story.ts'
 import { EVIDENCE, GUARD, KINDS, readJson, readText, ROOT, SERVED, sha256, sourceHash } from './lib.mjs'
 
@@ -43,6 +44,8 @@ if (story) {
   if (live) {
     const { client, receiptOf } = await openChain([PUBLIC_RPC, BACKUP_RPC])
     problems.push(...await problemsOnChain(client, receiptOf, story))
+    const keeperRun = load('keeper-run.json')
+    if (keeperRun) problems.push(...problemsWithKeeper(keeperRun, LIVE_FUND, Object.values(story.wallets), await receiptOf(keeperRun.job.hash)))
   }
 }
 
