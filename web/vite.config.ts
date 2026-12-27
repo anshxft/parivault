@@ -28,19 +28,31 @@ function sharePicture(site: string | undefined): Plugin {
     name: 'share-picture',
     transformIndexHtml() {
       if (!site) return []
-      const picture = new URL('/share.jpg', site).href
+      const picture = new URL(marked('share.jpg'), site).href
       return [
         { tag: 'link', attrs: { rel: 'canonical', href: new URL('/', site).href } },
         { tag: 'meta', attrs: { property: 'og:url', content: new URL('/', site).href } },
         { tag: 'meta', attrs: { property: 'og:image', content: picture } },
         { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
         { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
-        { tag: 'meta', attrs: { property: 'og:image:alt', content: 'A kingfisher in dark blue and pink glass, and the words: Private deposits. Fair settlement.' } },
+        { tag: 'meta', attrs: { property: 'og:image:alt', content: 'A kingfisher in dark blue and pink glass, and the words: Private balances. Fair settlement.' } },
         { tag: 'meta', attrs: { name: 'twitter:image', content: picture } },
       ]
     },
   }
 }
+
+/** Messengers and browsers keep a picture for weeks. The mark is made from the file, so a new picture has a new address. */
+function marked(name: string): string {
+  const mark = createHash('sha256').update(readFileSync(join(import.meta.dirname, 'public', name))).digest('hex').slice(0, 10)
+  return `/${name}?v=${mark}`
+}
+
+/** The icons in the browser tab and on a phone's home screen. */
+const freshIcons = (): Plugin => ({
+  name: 'fresh-icons',
+  transformIndexHtml: { order: 'post', handler: (html) => ['favicon.svg', 'apple-touch-icon.png'].reduce((text, icon) => text.replace(`"/${icon}"`, `"${marked(icon)}"`), html) },
+})
 
 /** The commit this build was made from. Vercel builds without a git folder and gives it in a variable. */
 function commit(): string {
@@ -75,7 +87,7 @@ export default defineConfig(({ mode }) => {
   const env = { ...loadEnv(mode, process.cwd(), ''), ...process.env }
   const onVercel = env.VERCEL_PROJECT_PRODUCTION_URL && `https://${env.VERCEL_PROJECT_PRODUCTION_URL}`
   return {
-    plugins: [react(), tailwindcss(), glsl(), sharePicture(env.VITE_SITE_URL || onVercel)],
+    plugins: [react(), tailwindcss(), glsl(), freshIcons(), sharePicture(env.VITE_SITE_URL || onVercel)],
     define: { __COMMIT__: JSON.stringify(commit()), __VAULT__: JSON.stringify(vaultMark()), __EVIDENCE__: JSON.stringify(evidence()) },
     server: { headers },
     preview: { headers: hosted },

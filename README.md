@@ -18,7 +18,7 @@ When cash runs short, everyone in the round gets the same share of what they ask
 
 </div>
 
-<a href="https://parivault.vercel.app"><img src="docs/images/home.webp" alt="The home page: the words Private deposits, Fair settlement, beside a glass kingfisher" width="100%" /></a>
+<a href="https://parivault.vercel.app"><img src="docs/images/home.webp" alt="The home page: the words Private balances, Fair settlement, beside a glass kingfisher" width="100%" /></a>
 
 > Testnet software with play money. Nobody outside the project has audited it. [What is not real yet](#what-is-not-real-yet)
 > says the rest.

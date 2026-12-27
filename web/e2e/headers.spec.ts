@@ -24,6 +24,15 @@ for (const hash of PAGES) {
   })
 }
 
+test('the icons carry a mark of their own, so that a new one is not mistaken for the old one', async ({ page, request }) => {
+  await page.goto('/')
+  for (const kind of ['icon', 'apple-touch-icon']) {
+    const address = await page.locator(`link[rel="${kind}"]`).getAttribute('href')
+    expect(address).toMatch(/^\/[\w-]+\.(svg|png)\?v=[0-9a-f]{10}$/)
+    expect((await request.get(address!)).headers()['content-type']).toContain('image/')
+  }
+})
+
 test('a new page comes up softly, and the first one is there at once', async ({ page }) => {
   await page.goto('/#lab')
   await expect(page.getByRole('main')).toBeVisible({ timeout: 20_000 })
