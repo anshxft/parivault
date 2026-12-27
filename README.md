@@ -136,8 +136,8 @@ These are the counts of the last recorded run. They come from [tests.json](evide
 |---|---|---|
 | Contract tests | 93 passed, 0 failed | Rules, attacks, random rounds against a second version of the rules |
 | Keeper tests | 71 passed, 0 failed | The service that closes rounds |
-| Website logic | 49 passed, 0 failed | Money, shares and the simulator |
-| Website in browsers | 340 passed, 0 failed, 70 skipped | Chromium, Firefox, WebKit, and the screens of an Android phone and an iPhone |
+| Website logic | 52 passed, 0 failed | Money, shares and the simulator |
+| Website in browsers | 385 passed, 0 failed, 70 skipped | Chromium, Firefox, WebKit, and the screens of an Android phone and an iPhone |
 | Safeguards taken out one at a time | 40 of 40 noticed | Each time one is removed, a test has to fail |
 | Three rounds on BNB testnet | 35 transactions | [Real transactions](evidence/testnet-run.json), played by one person with three wallets |
 | A job done by the keeper | 1 transaction | [Published the totals of round 1](evidence/keeper-run.json) from a wallet with no special rights, started by hand |

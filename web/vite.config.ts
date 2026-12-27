@@ -7,8 +7,13 @@ import tailwindcss from '@tailwindcss/vite'
 import glsl from 'vite-plugin-glsl'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 
-// Browsers only allow multi-threaded encryption on cross-origin isolated pages.
-// The production host must send the same two headers: see vercel.json.
+/** Every header of the production host, so that the browser tests run under the same rules as the visitors. */
+const hosted: Record<string, string> = Object.fromEntries(
+  JSON.parse(readFileSync(join(import.meta.dirname, 'vercel.json'), 'utf8')).headers
+    .find(({ source }: { source: string }) => source === '/(.*)').headers.map(({ key, value }: { key: string; value: string }) => [key, value]),
+)
+// Browsers only allow multi-threaded encryption on cross-origin isolated pages. While developing, Vite needs scripts of its own,
+// which the full set above would stop.
 const headers = {
   'Cross-Origin-Opener-Policy': 'same-origin',
   'Cross-Origin-Embedder-Policy': 'require-corp',
@@ -30,7 +35,7 @@ function sharePicture(site: string | undefined): Plugin {
         { tag: 'meta', attrs: { property: 'og:image', content: picture } },
         { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
         { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
-        { tag: 'meta', attrs: { property: 'og:image:alt', content: 'Two bars of blue glass in the shape of an equals sign, and the words: Private withdrawals. Fair settlement.' } },
+        { tag: 'meta', attrs: { property: 'og:image:alt', content: 'A kingfisher in dark blue and pink glass, and the words: Private deposits. Fair settlement.' } },
         { tag: 'meta', attrs: { name: 'twitter:image', content: picture } },
       ]
     },
@@ -73,6 +78,6 @@ export default defineConfig(({ mode }) => {
     plugins: [react(), tailwindcss(), glsl(), sharePicture(env.VITE_SITE_URL || onVercel)],
     define: { __COMMIT__: JSON.stringify(commit()), __VAULT__: JSON.stringify(vaultMark()), __EVIDENCE__: JSON.stringify(evidence()) },
     server: { headers },
-    preview: { headers },
+    preview: { headers: hosted },
   }
 })

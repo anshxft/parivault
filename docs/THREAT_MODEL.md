@@ -118,9 +118,12 @@ any chain other than BNB testnet or a local one. If it stops, rounds wait until 
 
 ## The website
 
-No other site can show ours in a frame, so nobody can lay their own page over our wallet buttons. There is no rule for which scripts may
-run. The encryption starts workers and downloads its keys, and we have not tested such a rule against it. The site loads no script
-from another host, and React escapes the text it shows.
+No other site can show ours in a frame, so nobody can lay their own page over our wallet buttons. The browser is also told to run
+only scripts from our own host. A script that somebody manages to write into the page does not start. The browser tests open every
+page under this rule, and a real encryption for BNB testnet worked under it in Chromium and WebKit on 27 December 2026. Three
+exceptions remain: compiled code for the encryption, workers that the encryption builds itself, and styles written into the page.
+Connections may go to any address over https, because Zama says where its public keys are and can move them. The rules are in
+`web/vercel.json`. React escapes the text the site shows. None of this stops a wallet extension that is itself harmful.
 
 ## Checks run
 

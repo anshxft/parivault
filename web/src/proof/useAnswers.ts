@@ -3,9 +3,12 @@ import { useZamaSDK } from '@zama-fhe/react-sdk'
 import type { Hex } from 'viem'
 import { CHAIN_ID, FUND } from '../config'
 import type { PastRound } from '../fund/useLedger'
+import { fetchInTime } from '../lib/patience'
 
 /** Zama usually takes five to fifteen seconds. After this the page says that there is no answer, and offers to ask again. */
 const PATIENCE_MS = 40_000
+
+const SOURCIFY_PATIENCE_MS = 12_000
 
 class TooLate extends Error {}
 
@@ -47,13 +50,14 @@ export function useSourceMatch() {
     queryKey: ['source', FUND],
     staleTime: Infinity,
     retry: 1,
-    queryFn: async (): Promise<boolean> => {
-      const response = await fetch(`https://sourcify.dev/server/v2/contract/${CHAIN_ID}/${FUND}`)
-      if (response.status === 404) return false
-      if (!response.ok) throw new Error(`Sourcify answered with ${response.status}.`)
-      const body = (await response.json()) as { runtimeMatch?: string | null; creationMatch?: string | null }
-      const matched = (value: unknown) => value === 'match' || value === 'exact_match'
-      return matched(body.runtimeMatch) && matched(body.creationMatch)
-    },
+    queryFn: ({ signal }) => fetchInTime(`https://sourcify.dev/server/v2/contract/${CHAIN_ID}/${FUND}`, SOURCIFY_PATIENCE_MS, sourceMatches, { signal }),
   })
+}
+
+async function sourceMatches(response: Response): Promise<boolean> {
+  if (response.status === 404) return false
+  if (!response.ok) throw new Error(`Sourcify answered with ${response.status}.`)
+  const body = (await response.json()) as { runtimeMatch?: string | null; creationMatch?: string | null }
+  const matched = (value: unknown) => value === 'match' || value === 'exact_match'
+  return matched(body.runtimeMatch) && matched(body.creationMatch)
 }

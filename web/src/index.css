@@ -530,6 +530,15 @@
     transform: scaleX(0);
   }
 }
+/* A new page comes up softly. Opacity alone: a transform would move the fixed bar at the top. */
+.page-in {
+  animation: page-in 260ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+}
 @keyframes tile-in {
   from {
     opacity: 0;
@@ -537,6 +546,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .page-in,
   .bar-in,
   .settle-in,
   [data-ink],

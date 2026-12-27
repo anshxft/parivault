@@ -23,6 +23,9 @@ const subscribe = (onChange: () => void) => {
   window.addEventListener('hashchange', onChange)
   return () => window.removeEventListener('hashchange', onChange)
 }
+/** The first page is there at once. Only the change from one page to the next is softened. */
+let moved = false
+window.addEventListener('hashchange', () => { moved = true })
 const currentPage = (): Hash => (window.location.hash in PAGES ? (window.location.hash as Hash) : '')
 
 // Asked for together with the page's code. The browser would otherwise find it only after that code has run.
@@ -42,7 +45,7 @@ export function Root() {
   return (
     <PageGuard key={hash}>
       <Suspense fallback={<Opening home={hash === ''} />}>
-        <Page />
+        <div className={moved ? 'page-in' : undefined}><Page /></div>
       </Suspense>
     </PageGuard>
   )

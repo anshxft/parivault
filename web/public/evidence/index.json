@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T07:51:42.008Z",
+  "generatedAt": "2026-12-27T08:23:32.472Z",
   "contractSource": "f88cdff423031017d36306628898cd0b738ecaca083642dfc9ec4bee6e1fca00",
   "files": [
     {
@@ -8,7 +8,7 @@
       "kind": "on-chain",
       "what": "Addresses, code and whether Sourcify matches the source.",
       "status": "ready",
-      "sha256": "fae16e16af6b77a74cae2204d1de75661d913e1e6088eade19bef0026b698e47"
+      "sha256": "4d9a308c07e362916399a7bc74018784bbb6075b2187c8782c38e47bab58f171"
     },
     {
       "file": "testnet-run.json",
@@ -48,7 +48,7 @@
       "kind": "local test",
       "what": "Every contract test by name, and the counts for the website and the keeper.",
       "status": "ready",
-      "sha256": "7e45763b10ecd5bb78ecc3ceb509383c663b942fd3cf4c3f3d9a279c997986c7"
+      "sha256": "55f6ed4fc1234f3e86ad01dcf11da8ef8573c27396cb986e8ab4c51cbeac4b4c"
     },
     {
       "file": "mutations.json",
@@ -64,7 +64,7 @@
       "kind": "local test",
       "what": "The site in Chromium, Firefox, WebKit and phone sizes.",
       "status": "ready",
-      "sha256": "4e1baf2240034534dcadf7dc654578cce1750e7dab6e38b3d2456ea873df32e6"
+      "sha256": "3f761488757ae1aca94aea3e037a5b925de46211dea294b5eabf93192c23553f"
     }
   ]
 }

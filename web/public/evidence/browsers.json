@@ -1,34 +1,34 @@
 {
-  "ranAt": "2026-12-27T07:45:49.085Z",
+  "ranAt": "2026-12-27T08:17:09.735Z",
   "note": "Run by Playwright on a computer. WebKit is not Safari on an iPhone, and the phones are screen sizes, not devices.",
   "browsers": [
     {
       "browser": "Chromium",
-      "passed": 78,
+      "passed": 87,
       "failed": 0,
       "skipped": 4
     },
     {
       "browser": "Firefox",
-      "passed": 64,
+      "passed": 73,
       "failed": 0,
       "skipped": 18
     },
     {
       "browser": "WebKit",
-      "passed": 64,
+      "passed": 73,
       "failed": 0,
       "skipped": 18
     },
     {
       "browser": "Android phone",
-      "passed": 67,
+      "passed": 76,
       "failed": 0,
       "skipped": 15
     },
     {
       "browser": "iPhone",
-      "passed": 67,
+      "passed": 76,
       "failed": 0,
       "skipped": 15
     }
@@ -41,6 +41,15 @@
     "axe finds no accessibility problem on #privacy",
     "axe finds no accessibility problem on #proof",
     "axe finds no accessibility problem on #fund",
+    "only our own code may run, and the browser is told so",
+    "nothing on the home page breaks the rules for code",
+    "nothing on #demo breaks the rules for code",
+    "nothing on #challenge breaks the rules for code",
+    "nothing on #lab breaks the rules for code",
+    "nothing on #privacy breaks the rules for code",
+    "nothing on #proof breaks the rules for code",
+    "nothing on #fund breaks the rules for code",
+    "a new page comes up softly, and the first one is there at once",
     "the landing page fits eleven screens, and cuts nothing off",
     "#challenge fits eleven screens, and cuts nothing off",
     "#demo fits eleven screens, and cuts nothing off",
