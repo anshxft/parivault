@@ -1,5 +1,6 @@
 import type { Address, Hex } from 'viem'
 import { CHAIN_ID, FUND } from '../config'
+import { withSent } from './fate'
 
 export const RECENT_CHANGED = 'parivault:recent'
 const key = (account: Address) => `parivault:${CHAIN_ID}:${FUND}:${account.toLowerCase()}`
@@ -16,11 +17,11 @@ export function recent(account: Address): Hex[] {
   }
 }
 
-export function remember(account: Address, hash?: Hex) {
+/** `instead` is the transaction that this one took the place of. It will never be found, so it goes. Without a hash all go. */
+export function remember(account: Address, hash?: Hex, instead?: Hex) {
   try {
     if (hash) {
-      const entries = [hash, ...recent(account).filter(entry => entry !== hash)]
-      sessionStorage.setItem(key(account), JSON.stringify(entries.slice(0, 8)))
+      sessionStorage.setItem(key(account), JSON.stringify(withSent(recent(account), hash, instead)))
     } else {
       sessionStorage.removeItem(key(account))
     }

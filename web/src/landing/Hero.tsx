@@ -152,6 +152,7 @@ export function Disc(props: { [data: `data-${string}`]: boolean }) {
 /** A few tiles make a quarter turn when the page opens. After that, a tile turns when you point at it. */
 function useTurningTiles(box: React.RefObject<HTMLDivElement | null>) {
   const still = useReducedMotion()
+  const calm = useCalm()
   useEffect(() => {
     const mosaic = box.current
     if (still || !mosaic) return
@@ -169,7 +170,7 @@ function useTurningTiles(box: React.RefObject<HTMLDivElement | null>) {
     }
 
     let left = OPENING_TURNS
-    const timer = window.setInterval(() => {
+    const timer = calm ? undefined : window.setInterval(() => {
       const row = mosaic.querySelectorAll('[data-row]')[left % TILES.length]
       const column = CENTER.column - NEAR + Math.floor(Math.random() * (NEAR * 2 + 1))
       turn(row?.children[column]?.querySelector<SVGElement>('.tile-art'))
@@ -181,5 +182,5 @@ function useTurningTiles(box: React.RefObject<HTMLDivElement | null>) {
       window.clearInterval(timer)
       mosaic.removeEventListener('pointerover', point)
     }
-  }, [box, still])
+  }, [box, still, calm])
 }

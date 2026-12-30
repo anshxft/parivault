@@ -7,7 +7,10 @@ import { ROOT, SERVED, sha256 } from './lib.mjs'
 const args = process.argv.slice(2)
 const commitAt = args.indexOf('--commit')
 const commit = commitAt >= 0 ? args[commitAt + 1] : undefined
-const site = args[0]?.startsWith('http') ? args[0] : 'https://parivault.vercel.app'
+const [address, ...rest] = args.filter((_, i) => commitAt < 0 || (i !== commitAt && i !== commitAt + 1))
+// Never quietly another site than the one that was meant.
+if (rest.length || (address && !/^https?:\/\//.test(address))) throw new Error('Usage: node evidence/canary.mjs [https://address] [--commit <sha>]')
+const site = address ?? 'https://parivault.vercel.app'
 const PATIENCE_MS = 20_000
 if (commitAt >= 0 && !/^[0-9a-f]{40}$/.test(commit ?? '')) throw new Error('--commit needs a full commit, 40 letters and digits.')
 
@@ -40,8 +43,8 @@ const checks = {
     })),
   'the keeper': async () => {
     const response = await get('/api/health')
-    const { ok, reason } = await response.json()
-    expect(ok === true, `The keeper says: ${reason ?? 'not well'}.`)
+    const { ok, problem } = await response.json()
+    expect(ok === true, `The keeper says: ${problem ?? 'not well'}`)
   },
   ...(commit && {
     'the version': async () => {
@@ -59,6 +62,7 @@ const checks = {
   }),
 }
 
+console.log(`Looking at ${site}`)
 for (const [name, check] of Object.entries(checks)) {
   const before = problems.length
   await check().catch((error) => problems.push(`${name}: ${error.message}`))

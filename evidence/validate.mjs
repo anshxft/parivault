@@ -32,7 +32,7 @@ for (const { id, contractAgrees } of load('scenarios.json').scenarios) expect(co
 for (const { name, caughtBy } of load('mutations.json')?.mutations ?? []) expect(caughtBy.length > 0, `No test noticed: ${name}`)
 for (const name of readdirSync(join(ROOT, '.tours'))) {
   for (const { file, pattern, title } of JSON.parse(readFileSync(join(ROOT, '.tours', name), 'utf8')).steps) {
-    if (file) expect(existsSync(join(ROOT, file)) && new RegExp(pattern).test(readFileSync(join(ROOT, file), 'utf8')), `.tours/${name}: "${title}" points at code that is gone.`)
+    if (file) expect(pattern && existsSync(join(ROOT, file)) && new RegExp(pattern).test(readFileSync(join(ROOT, file), 'utf8')), `.tours/${name}: "${title}" points at code that is gone.`)
   }
 }
 const proofs = load('proofs.json')

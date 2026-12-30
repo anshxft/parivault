@@ -140,13 +140,14 @@ test('a transaction that was sent before is followed after the page is opened ag
   }, [WITH_BNB, hash, other])
   await page.goto('/#fund')
   await page.getByRole('button', { name: 'Connect wallet' }).click()
-  const warning = page.getByText('A transaction you sent is still on the way.')
+  // One waits for a block. Of the other our endpoint has heard nothing yet, as when a wallet sent it through its own.
+  const warning = page.getByText('2 transactions you sent are still on the way.')
   await expect(warning).toBeVisible({ timeout: 30_000 })
   await page.getByText('Transactions in this tab (2)').click()
-  await expect(page.getByRole('listitem').filter({ hasText: '0xcdcdcdcd' })).toContainText('Not found here', { timeout: 30_000 })
+  await expect(page.getByRole('listitem').filter({ hasText: '0xcdcdcdcd' })).toContainText('Not seen yet', { timeout: 30_000 })
   await page.waitForTimeout(3_000) // the page redraws every second, and must not leave copies of the list behind
   await expect(page.getByText('Transactions in this tab (2)')).toHaveCount(1)
   mined = true
   await expect(page.getByRole('listitem').filter({ hasText: '0xabababab' })).toContainText('Confirmed', { timeout: 30_000 })
-  await expect(warning).toHaveCount(0)
+  await expect(page.getByText('A transaction you sent is still on the way.')).toBeVisible()
 })

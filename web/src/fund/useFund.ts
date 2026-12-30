@@ -66,7 +66,12 @@ export function useFund() {
 export function useHolder(account: Hex | undefined, round: bigint | undefined) {
   const query = useReadContracts({
     allowFailure: false,
-    contracts: [{ ...fund, functionName: 'holderOf', args: [account ?? zeroHash.slice(0, 42) as Hex] }],
+    // The round and its crowd are read again here, so that this wallet and the count around it come from the same block.
+    contracts: [
+      { ...fund, functionName: 'holderOf', args: [account ?? zeroHash.slice(0, 42) as Hex] },
+      { ...fund, functionName: 'currentEpoch' },
+      { ...fund, functionName: 'currentCrowd' },
+    ],
     query: { enabled: IS_DEPLOYED && account !== undefined, refetchInterval: REFRESH_MS },
   })
   const holder = query.data?.[0]
@@ -77,6 +82,8 @@ export function useHolder(account: Hex | undefined, round: bigint | undefined) {
     position: handleOrUndefined(holder?.position),
     requested: handleOrUndefined(holder?.requested),
     lastPayout: handleOrUndefined(holder?.lastFill),
+    /** Wallets that moved in the open round, without this one. */
+    othersMoved: query.data ? query.data[2] - (hasRequest && holder!.requestEpoch === query.data[1] ? 1 : 0) : 0,
     movedThisRound: hasRequest && holder.requestEpoch === round,
     payoutReady: hasRequest && round !== undefined && holder.requestEpoch < round,
     refresh: query.refetch,

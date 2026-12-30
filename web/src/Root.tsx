@@ -47,6 +47,7 @@ export function Root() {
     const box = top.current
     if (!box) return
     const forget = () => ['role', 'aria-label'].forEach((name) => box.removeAttribute(name))
+    if (document.activeElement === box) box.blur() // two changes in a row: the second name has to be read out too
     box.setAttribute('role', 'group')
     box.setAttribute('aria-label', PAGES[hash].title)
     box.addEventListener('blur', forget, { once: true })

@@ -132,7 +132,7 @@ function Desk({ account, state, ledger, now, refreshFund }: DeskProps) {
       <p className="mb-8 text-xl"><span className="font-semibold">Next:</span> {nextStep({ isSetUp: ready.complete, payoutReady: holder.payoutReady, moved: holder.movedThisRound, over })}</p>
       <div className="grid gap-x-16 gap-y-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <div className="rounded-[1.75rem] bg-white p-6 sm:p-9">
-          {ready.complete ? <MoveForm over={over} others={state.crowd - (holder.movedThisRound ? 1 : 0)} minCrowd={state.minCrowd} onMoved={refresh} /> : <WalletSteps ready={ready} />}
+          {ready.complete ? <MoveForm over={over} others={holder.othersMoved} minCrowd={state.minCrowd} onMoved={refresh} /> : <WalletSteps ready={ready} />}
         </div>
         <Holdings holder={holder} walletHandle={ready.walletHandle} closesIn={closesIn} onChange={refresh} />
       </div>

@@ -25,7 +25,7 @@ For a narrated walkthrough, see the [three-minute script](DEMO_KIT.md) and [user
 | 2:40 | [Limitations](LIMITATIONS.md) | What we would not claim |
 
 For a walk through the code itself, open the repository in VS Code with the CodeTour extension and start *One request through
-Parivault, for judges*. Its twelve steps follow one request and end at the leak we could not close in this version.
+Parivault, for judges*. Its twelve steps follow one request, show the leak we could not close in this version, and end at the check of the evidence.
 
 To run the tests yourself: [Testing](TESTING.md).
 

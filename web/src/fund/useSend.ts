@@ -57,7 +57,7 @@ export function useSend() {
       let replaced = false
       const receipt = await client.waitForTransactionReceipt({ hash, onReplaced: ({ reason }) => { replaced = reason !== 'repriced' } })
       if (receipt.transactionHash !== hash) {
-        remember(address, receipt.transactionHash)
+        remember(address, receipt.transactionHash, hash)
         stage('Replacement received', 'chain', receipt.transactionHash)
       }
       if (replaced) throw new PlainError('You cancelled or replaced this in your wallet, so it did not happen.')

@@ -5,7 +5,6 @@ const listeners = new Set<() => void>()
 
 /** Whether somebody stopped the pictures that move by themselves. Kept in this browser, so it has to be said once. */
 let calm = read()
-show()
 
 function read(): boolean {
   try {
@@ -14,14 +13,9 @@ function read(): boolean {
     return false // some browsers block storage
   }
 }
-/** For the movements that live in index.css. */
-function show() {
-  document.documentElement.toggleAttribute('data-calm', calm)
-}
 
 export function setCalm(next: boolean) {
   calm = next
-  show()
   try {
     localStorage.setItem(KEY, next ? '1' : '0')
   } catch {

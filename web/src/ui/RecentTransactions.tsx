@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react'
 import type { Address } from 'viem'
 import { EXPLORER } from '../addresses'
 import { recent, RECENT_CHANGED, remember } from '../fund/recent'
-import { useFates, type Fate } from '../fund/useSent'
+import { isOpen, type Fate } from '../fund/fate'
+import { useFates } from '../fund/useSent'
 
 const FATES: Record<Fate, string> = {
+  looking: 'Not seen yet, still looking',
   waiting: 'Waiting for a block',
   confirmed: 'Confirmed',
   failed: 'Failed on chain',
@@ -21,12 +23,12 @@ export function RecentTransactions({ account }: { account: Address }) {
   }, [account])
   const fates = useFates(entries)
   if (!entries.length) return null
-  const waiting = fates.filter((fate) => fate === 'waiting').length
+  const open = fates.filter(isOpen).length
   return (
     <>
-    {waiting > 0 && (
+    {open > 0 && (
       <p className="mb-4 max-w-[70ch] rounded-2xl bg-sky p-4 font-medium">
-        {waiting === 1 ? 'A transaction you sent is' : `${waiting} transactions you sent are`} still on the way. Wait for {waiting === 1 ? 'it' : 'them'} before you send the same again.
+        {open === 1 ? 'A transaction you sent is' : `${open} transactions you sent are`} still on the way. Wait for {open === 1 ? 'it' : 'them'} before you send the same again.
       </p>
     )}
     <details className="mb-8 border-y border-ink/20">
