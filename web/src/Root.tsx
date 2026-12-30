@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useSyncExternalStore } from 'react'
+import { lazy, Suspense, useEffect, useRef, useSyncExternalStore } from 'react'
 import { preload } from 'react-dom'
 import { latest } from './lib/latest'
 import { TOUCH } from './lib/watch'
@@ -37,17 +37,35 @@ if (currentPage() === '' && window.location.hash === '' && TOUCH) preload(vaultF
 export function Root() {
   const hash = useSyncExternalStore(subscribe, currentPage)
   const { title, Page } = PAGES[hash]
+  const top = useRef<HTMLDivElement>(null)
+  const shown = useRef(hash)
+  useEffect(() => {
+    if (shown.current === hash) return
+    shown.current = hash
+    // The link that was pressed is gone, and the focus with it. Start at the top of the new page, for Tab and for screen readers.
+    // It has a name only while it has the focus: a named box around the whole page would hide the landmarks inside it.
+    const box = top.current
+    if (!box) return
+    const forget = () => ['role', 'aria-label'].forEach((name) => box.removeAttribute(name))
+    box.setAttribute('role', 'group')
+    box.setAttribute('aria-label', PAGES[hash].title)
+    box.addEventListener('blur', forget, { once: true })
+    box.focus({ preventScroll: true })
+    return () => box.removeEventListener('blur', forget)
+  }, [hash])
   useEffect(() => {
     const goesToSection = window.location.hash !== '' && !(window.location.hash in PAGES)
     if (!goesToSection) window.scrollTo(0, 0)
     document.title = title
   }, [title])
   return (
-    <PageGuard key={hash}>
-      <Suspense fallback={<Opening home={hash === ''} />}>
-        <div className={moved ? 'page-in' : undefined}><Page /></div>
-      </Suspense>
-    </PageGuard>
+    <div ref={top} tabIndex={-1} className="outline-none">
+      <PageGuard key={hash}>
+        <Suspense fallback={<Opening home={hash === ''} />}>
+          <div className={moved ? 'page-in' : undefined}><Page /></div>
+        </Suspense>
+      </PageGuard>
+    </div>
   )
 }
 

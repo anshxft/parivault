@@ -29,10 +29,16 @@ export async function wholePage(page: Page) {
 
 /** A wallet that lives in the page and signs nothing. `answers` decides how it reacts. */
 export async function installWallet(page: Page, { chain, refuses = false, account = '0x70997970c51812dc3a010c7d01b50e0d17dc79c8' }: { chain: number; refuses?: boolean; account?: string }) {
-  await page.addInitScript(({ chain, refuses, account }) => {
+  await page.addInitScript(({ chain, refuses, account: first }) => {
     const declined = Object.assign(new Error('User rejected the request.'), { code: 4001 })
     const listeners: Record<string, ((value: unknown) => void)[]> = {}
     let current = chain
+    let account = first
+    const asked: string[] = []
+    const useAccount = (next: string) => {
+      account = next
+      listeners.accountsChanged?.forEach((listener) => listener([next]))
+    }
     const moveTo = (id: number) => {
       current = id
       listeners.chainChanged?.forEach((listener) => listener(`0x${id.toString(16)}`))
@@ -52,6 +58,10 @@ export async function installWallet(page: Page, { chain, refuses = false, accoun
           if (refuses) throw declined
           return [{ parentCapability: 'eth_accounts', caveats: [{ type: 'restrictReturnedAccounts', value: [account] }] }]
         }
+        if (method === 'eth_sendTransaction') {
+          asked.push(account) // and never signs
+          throw declined
+        }
         if (method === 'wallet_switchEthereumChain') {
           moveTo(Number(params![0].chainId))
           return null
@@ -59,6 +69,6 @@ export async function installWallet(page: Page, { chain, refuses = false, accoun
         throw Object.assign(new Error(`${method} is not supported`), { code: 4200 })
       },
     }
-    Object.assign(window, { ethereum: provider, moveWalletTo: moveTo })
+    Object.assign(window, { ethereum: provider, moveWalletTo: moveTo, useWalletAccount: useAccount, askedToSign: asked })
   }, { chain, refuses, account })
 }

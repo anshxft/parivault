@@ -100,7 +100,7 @@ type CardProps = { index: number; clip: ClipName; title: string; text: string; u
 /** Words and proof on one side, a film of the vault on the other. `under` sits below the film. */
 function Card({ index, clip, title, text, under, children }: CardProps) {
   return (
-    <li data-card className="stage:sticky" style={{ top: `calc(5.75rem + ${index * 0.8}rem)` }}>
+    <li data-card className="stage:sticky has-[:focus-visible]:z-10" style={{ top: `calc(5.75rem + ${index * 0.8}rem)` }}>
       <article data-card-face className="grid overflow-hidden rounded-[1.75rem] bg-white shadow-[0_24px_60px_-30px_rgb(16_37_47/0.35)] lg:grid-cols-[1.08fr_1fr] stage:h-[min(34rem,calc(100svh-9.5rem))]">
         <div className="flex min-w-0 flex-col gap-6 p-6 sm:p-9">
           <div>

@@ -33,7 +33,7 @@ export const FACTS: Fact[] = [
   { what: 'The same total, when only one or two withdrew', value: '0.00', readers: [], masked: true, why: 'The contract puts zero in its place. A total over one or two people is close to reading them directly.', test: 'test_smallCrowdIsNeverDisclosed' },
   { what: 'How much cash the fund has right now', value: '2,300.00', readers: [], why: 'Not even the council may read it. The difference between two looks would be somebody’s deposit.', test: 'test_managerCannotReadLiveLiquidity' },
   { what: 'How much the council wants to lock', value: '1,000.00', readers: ['council'], why: 'A suggestion is encrypted for the three members and nobody else.', test: 'test_onlyMembersReadAProposal' },
-  { what: 'How much was really locked', value: '930.00', readers: [], why: 'It can be less than the council asked for, and the difference would tell them how much cash there was.', test: 'test_membersCannotReadSmallCrowdsLiveCashOrLockedAmounts' },
+  { what: 'How much was really locked', value: '930.00', readers: [], why: 'It can be less than the council asked for, and the difference would tell them how much cash there was. In quiet rounds the council can still work it out from the cash left after two closes.', test: 'test_membersCannotReadSmallCrowdsLiveCashOrLockedAmounts' },
   { what: 'Whether the fund holds everything it owes', value: 'Yes', readers: ALL, why: '', test: 'testFuzz_fundNeverOwesMoreThanItHolds' },
 ]
 

@@ -187,3 +187,40 @@ test('a phone does not zoom in on a field', async ({ page }) => {
     expect(small, hash).toBe(0)
   }
 })
+
+test('a new page has the focus at its top, and the way past the bar leads to its heading', async ({ page, hasTouch }) => {
+  test.skip(hasTouch, 'about the keyboard')
+  await page.goto('/#lab')
+  await wholePage(page)
+  await page.locator('nav[aria-label="Main"]').getByRole('link', { name: /^Challenge/ }).press('Enter')
+  await expect(page).toHaveTitle('Parivault, the bank run challenge')
+  await wholePage(page)
+  await expect(page.getByRole('group', { name: 'Parivault, the bank run challenge' })).toBeFocused()
+  const skip = page.getByRole('button', { name: 'Skip to the page' })
+  await skip.focus()
+  await skip.press('Enter')
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
+})
+
+test('the page behind the open menu is out of reach, and back when it closes', async ({ page, hasTouch }) => {
+  test.skip(!hasTouch, 'the menu is for phones')
+  await page.goto('/#lab')
+  await wholePage(page)
+  await page.getByRole('button', { name: 'Open menu' }).click()
+  await expect.poll(() => page.locator('main').evaluate((main) => main.closest('[inert]') !== null)).toBe(true)
+  await page.getByRole('button', { name: 'Close menu' }).click()
+  await expect.poll(() => page.locator('main').evaluate((main) => main.closest('[inert]') !== null)).toBe(false)
+})
+
+test('a number beyond the limit goes back to the one that counts', async ({ page }) => {
+  await page.goto('/#lab')
+  await wholePage(page)
+  await page.getByText('Change the numbers').click()
+  const people = page.getByLabel('People in the fund')
+  const most = (await people.getAttribute('max'))!
+  for (const wanted of [Number(most) + 5, Number(most) + 900]) {
+    await people.fill(String(wanted))
+    await people.press('Tab')
+    await expect(people).toHaveValue(most)
+  }
+})

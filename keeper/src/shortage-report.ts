@@ -155,11 +155,16 @@ async function askAsStranger(story: Story, payout: Hex) {
     await inTime(privacy.readOwn(story.fund, payout))
     return { denied: false, onAccessList: mayRead, answer: 'The amount was shown.' }
   } catch (error) {
-    return { denied: !mayRead, onAccessList: mayRead, answer: reason(error).split('\n')[0]! }
+    const answer = reason(error).split('\n')[0]!
+    if (!isRefusal(answer)) { say(`Nobody could say whether wallet 3 may read it: ${answer}`); return undefined }
+    return { denied: !mayRead, onAccessList: mayRead, answer }
   } finally {
     privacy.close()
   }
 }
+
+/** Only this answer is a refusal. A service that is down, or slow, has refused nobody. */
+export const isRefusal = (answer: string) => /not entitled|not authori[sz]ed|not allowed/i.test(answer)
 
 /** An unreadable amount is reported, never fatal: the transactions are done by now. */
 async function tryToRead<T>({ client, rpc }: Story, wallet: Wallet, read: (privacy: Privacy) => Promise<T>): Promise<T | undefined> {

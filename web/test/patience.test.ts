@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { after, before, test } from 'node:test'
-import { fetchInTime, NoAnswer } from '../src/lib/patience.ts'
+import { fetchInTime, inTime, NoAnswer } from '../src/lib/patience.ts'
 
 const server = createServer((request, response) => {
   if (request.url === '/silent') return
@@ -33,4 +33,9 @@ test('a caller that no longer wants the answer is not told that it was late', as
   caller.abort()
   await assert.rejects(asked, (error: Error) => error.name === 'AbortError')
   await assert.rejects(fetchInTime(`${home}/`, 2_000, text, { signal: caller.signal }), (error: Error) => error.name === 'AbortError')
+})
+test('an answer that never comes is no longer waited for, and one that fails says why', async () => {
+  assert.equal(await inTime(Promise.resolve(7), 1_000, 'Zama'), 7)
+  await assert.rejects(inTime(new Promise(() => undefined), 30, 'Zama'), (error: Error) => error instanceof NoAnswer && /Zama did not answer/.test(error.message))
+  await assert.rejects(inTime(Promise.reject(new Error('refused')), 1_000, 'Zama'), /refused/)
 })

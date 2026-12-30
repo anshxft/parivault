@@ -64,7 +64,8 @@ behind it would be [too expensive with real money](MAINNET_READINESS.md#the-inte
 
 **What does the council know?** After close, anyone can call `shareTotals` to grant members access to masked aggregates.
 The requested total and the net allocation require three withdrawing wallets. Closing liquidity requires three depositing wallets. Members can
-read proposed lock amounts. The live cash balance and actual locked amount remain restricted.
+read proposed lock amounts. They cannot decrypt the live cash balance or the locked amount. In quiet
+rounds they can work out more than that from two closing balances, which is the first of the [known limits](THREAT_MODEL.md#known-limits).
 
 **Can someone infer a shortage?** A withdrawal can reveal the approximate net rate to its holder. The exit cost can reach about 6.1% of the gross payout. Three wallets can also
 belong to one person. Read the [threat model](THREAT_MODEL.md) before interpreting any privacy claim.

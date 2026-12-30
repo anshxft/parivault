@@ -72,8 +72,9 @@ function NumberField({ label, name, setup, change }: FieldProps) {
   const id = useId()
   const [min, max] = LIMITS[name]
   const commit = (input: HTMLInputElement) => {
-    if (input.value !== '' && Number(input.value) !== setup[name]) change({ [name]: Number(input.value) })
-    else input.value = String(setup[name])
+    const wanted = input.value === '' ? setup[name] : tidy({ ...setup, [name]: Number(input.value) })[name]
+    input.value = String(wanted) // what counts, also when a number beyond the limit ends up as the one that was there
+    if (wanted !== setup[name]) change({ [name]: wanted })
   }
   return (
     <div>

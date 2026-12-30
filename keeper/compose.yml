@@ -6,6 +6,10 @@ services:
       dockerfile: keeper/Dockerfile
     command: ['--send', '--account', '${KEEPER_WALLET:-keeper}', '--password-file', '/run/secrets/wallet_password']
     restart: unless-stopped
+    # A transaction that is on its way can take this long. Docker would otherwise end the keeper after ten seconds.
+    stop_grace_period: 4m
+    mem_limit: 512m
+    pids_limit: 100
     read_only: true
     cap_drop: [ALL]
     security_opt: ['no-new-privileges:true']

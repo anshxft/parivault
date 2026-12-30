@@ -32,7 +32,10 @@ export function useCouncil(address: Address, lastRound: bigint | undefined) {
     args: [lastRound ?? 0n],
     query: { enabled: lastRound !== undefined, refetchInterval: REFRESH_MS },
   })
+  // Old answers stay on screen while a later look fails.
+  const unread = (base.data ? null : base.error) ?? (proposals.data ? null : proposals.error)
   return {
+    error: unread,
     members: base.data?.[0] ?? [],
     totalsShared: shared.data,
     proposals: (proposals.data ?? []).map(

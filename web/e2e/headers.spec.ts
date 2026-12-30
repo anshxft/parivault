@@ -42,3 +42,14 @@ test('a new page comes up softly, and the first one is there at once', async ({ 
   await page.emulateMedia({ reducedMotion: 'reduce' })
   expect(await page.locator('.page-in').evaluate((element) => getComputedStyle(element).animationName)).toBe('none')
 })
+
+test('search engines and phones are told what this is, and every icon is there', async ({ page, request }) => {
+  await page.goto('/')
+  const facts = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!)
+  expect(facts['@graph'].map((one: { '@type': string }) => one['@type'])).toEqual(['WebSite', 'SoftwareSourceCode'])
+  const manifest = await (await request.get((await page.locator('link[rel="manifest"]').getAttribute('href'))!)).json()
+  for (const { src, sizes } of manifest.icons) {
+    const picture = await (await request.get(src)).body()
+    expect(`${picture.readUInt32BE(16)}x${picture.readUInt32BE(20)}`, src).toBe(sizes) // the size a PNG gives at its start
+  }
+})

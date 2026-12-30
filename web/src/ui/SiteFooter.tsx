@@ -4,6 +4,7 @@ import { DOCS, EXPLORER, FUND, IS_DEPLOYED, REPO } from '../addresses'
 import { Drawn } from '../motion/Drawn'
 import { Written } from '../motion/Written'
 import { CHALLENGE, DEMO, LAB, LIVE, TOUR, type Next } from '../lib/places'
+import { CalmButton } from './CalmButton'
 import { Mark } from './Mark'
 import { PillLink } from './PillLink'
 
@@ -65,6 +66,7 @@ export function SiteFooter({ before, next }: { before?: ReactNode; next: Next })
               <div className="max-sm:col-span-2">
                 <p className="flex items-center gap-2 text-lg font-semibold"><Mark className="w-8" /> Parivault</p>
                 <p className="mt-2 max-w-[26ch] leading-relaxed">Encrypted withdrawals, and the same share for everyone in a round.</p>
+                <CalmButton className="mt-2" />
               </div>
               {COLUMNS.map(({ name, links }) => (
                 <nav key={name} aria-label={name}>

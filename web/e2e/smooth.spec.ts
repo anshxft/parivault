@@ -82,7 +82,8 @@ test('on a phone the story of the vault comes step by step', async ({ page, hasT
   for (const [part, seen] of [[0.2, 'watch'], [0.55, 'hide'], [0.95, 'share']] as const) {
     await go(part)
     for (const [name, text] of Object.entries(words)) {
-      await expect(story.getByText(text)).toBeVisible({ visible: name === seen })
+      // Unseen words are see-through and not hidden, so that a screen reader still finds all three.
+      await expect(story.locator('[data-beat]').filter({ hasText: text })).toHaveCSS('opacity', name === seen ? '1' : '0')
     }
   }
 })

@@ -74,6 +74,15 @@ test('a lock that lapsed before it could start is a failure, not the work of som
   const started = { ...announced, locks: [{ ...lock, unlocksAt: 9000 }] }
   assert.equal((await tend(fake([announced, started], async () => refused).fund, DUTY)).failures, 0)
 })
+test('a job the fund keeps refusing is a failure, and one that somebody finished first is not', async () => {
+  const refused: Result = { status: 'skipped', reason: 'EpochStillOpen' }
+  const health = new Health(1e9)
+  health.looked(await tend(fake([OVER], async () => refused).fund, DUTY, undefined, health))
+  assert.equal(health.report().ok, false, 'still due, so somebody has to look')
+  assert.match(health.metrics(), /job="closeRound",result="failed"\} 1/)
+  assert.equal((await tend(fake([OVER, { ...QUIET, round: 3 }], async () => refused).fund, DUTY)).failures, 0)
+  assert.equal((await tend(fake([OVER, new Error('down')], async () => refused).fund, DUTY)).failures, 0, 'nothing was sent and nobody can say: the next look will')
+})
 test('told to stop, it finishes the transaction it is on and starts no other', async () => {
   const stop = new AbortController()
   const locks = [0, 1].map((id) => ({ id, announcedIn: 0, unlocksAt: 5, returned: false }))

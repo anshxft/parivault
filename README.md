@@ -92,7 +92,9 @@ The [architecture](docs/ARCHITECTURE.md) has the full picture.
 | Everyone else | No | No | After eligible public disclosure |
 
 The table describes direct access. The requested total and the net allocation read zero below three withdrawing wallets. Closing liquidity has
-a separate threshold of three depositing wallets. Public disclosure requires at least three moves, the delay and a disclosure call.
+a separate threshold of three depositing wallets. That figure is only for the council,
+which can work out more from it in quiet rounds than we intended: it is the first of the [known limits](docs/THREAT_MODEL.md#known-limits).
+Public disclosure requires at least three moves, the delay and a disclosure call.
 Addresses and timing are public. A holder may infer the payout rate from their own settlement. The [threat model](docs/THREAT_MODEL.md) lists the limits that remain and
 five problems we found in our own fund and fixed, two of them leaks.
 

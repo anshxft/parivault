@@ -310,6 +310,11 @@
     visibility: visible;
     transition-delay: 0s;
   }
+  /* Never hidden from a screen reader, which comes by without scrolling. They have no links, so nothing below them is blocked. */
+  [data-step] :is([data-beat='hide'], [data-beat='share']) {
+    visibility: visible;
+    pointer-events: none;
+  }
   [data-step] [data-cover] {
     transition: scale 450ms var(--ease-in-out);
   }

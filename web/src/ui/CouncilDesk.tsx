@@ -1,7 +1,8 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { isAddressEqual, type Address } from 'viem'
 import { FUND } from '../config'
 import { parseUsdc } from '../fund/amount'
+import { explain } from '../fund/errors'
 import { useAction } from '../fund/useAction'
 import { useCouncil, type Proposal } from '../fund/useCouncil'
 import { useCouncilWrites } from '../fund/useCouncilWrites'
@@ -28,6 +29,15 @@ type Props = {
 /** Shown only to the three council members. The contract enforces the same rule. */
 export function CouncilDesk({ council: address, account, round, lastRound, minCrowd, now, onChange }: Props) {
   const council = useCouncil(address, lastRound?.id)
+  // Who is on the council is public, so nobody learns anything from this.
+  if (council.error) {
+    return (
+      <p role="status" className="mt-16 font-medium">
+        The council could not be read, so its desk may be missing here. {explain(council.error)}{' '}
+        <button type="button" className="min-h-11 underline" onClick={() => void council.refresh()}>Read it again</button>
+      </p>
+    )
+  }
   if (!council.members.some((member) => isAddressEqual(member, account))) return null
   const refresh = async () => {
     await Promise.all([council.refresh(), onChange()])
@@ -59,13 +69,18 @@ export function CouncilDesk({ council: address, account, round, lastRound, minCr
 function SuggestLock({ council, onChange }: { council: Address; onChange: () => Promise<void> }) {
   const [text, setText] = useState('')
   const [problem, setProblem] = useState<string>()
+  const field = useRef<HTMLInputElement>(null)
   const action = useAction()
   const { suggestLock } = useCouncilWrites(council)
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
     const amount = parseUsdc(text)
-    if (!amount.ok) return setProblem(amount.reason)
+    if (!amount.ok) {
+      setProblem(amount.reason)
+      field.current?.focus()
+      return
+    }
     setProblem(undefined)
     void action.run('Suggested. Another member has a day to agree.', async (stage) => {
       await suggestLock(amount.units, stage)
@@ -80,6 +95,7 @@ function SuggestLock({ council, onChange }: { council: Address; onChange: () => 
           Move cash into a slow asset, in USDC
         </label>
         <input
+          ref={field}
           id="lock-amount"
           inputMode="decimal"
           autoComplete="off"

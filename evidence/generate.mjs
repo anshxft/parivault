@@ -106,8 +106,10 @@ async function readKeeperRun() {
 }
 
 async function sourcify(address) {
-  const response = await fetch(`https://sourcify.dev/server/v2/contract/${CHAIN_ID}/${address}?fields=sources`)
-  if (!response.ok) return { match: 'none' }
+  const response = await fetch(`https://sourcify.dev/server/v2/contract/${CHAIN_ID}/${address}?fields=sources`, { signal: AbortSignal.timeout(30_000) })
+  if (response.status === 404) return { match: 'none' }
+  // A service that is down has not said that the source does not match.
+  if (!response.ok) throw new Error(`Sourcify answered with ${response.status}. Try again later.`)
   const body = await response.json()
   return { match: body.match ?? 'none', source: body.sources?.['src/Parivault.sol']?.content.replaceAll('\r\n', '\n') }
 }
@@ -130,6 +132,7 @@ function copyBrowserResults() {
   const path = join(ROOT, 'web/test-results/results.json')
   if (!existsSync(path)) return
   const report = readJson(path)
+  if (report.errors?.length) throw new Error(`The browser tests did not run properly: ${report.errors[0].message}`)
   const specs = (suite) => [...(suite.specs ?? []), ...(suite.suites ?? []).flatMap(specs)]
   const runs = report.suites.flatMap(specs).flatMap(({ title, tests }) => tests.map(({ projectName, status }) => ({ title, projectName, status })))
   const count = (list, wanted) => list.filter(({ status }) => status === wanted).length

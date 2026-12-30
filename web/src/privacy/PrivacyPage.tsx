@@ -133,7 +133,7 @@ const OPENINGS = [
   { title: 'Before the close', points: ['Everyone sees which wallets moved, and when.', 'You can read your own amounts. The council can read the locks its members suggest.'] },
   { title: 'At the close', points: ['Anyone can have one answer opened: whether the fund holds what it owes.', 'Anyone can also open the round’s totals to the three council members, and only to them.'] },
   { title: 'After the delay', points: ['Anyone can publish what was requested and the net allocation, if at least three wallets moved.', 'The council cannot stop it. On testnet the delay is 30 minutes.'] },
-  { title: 'Never', points: ['A single request, payout or position.', 'Which way somebody moved, the cash of the open round, and how much was really locked.'] },
+  { title: 'Never opened', points: ['A single request, payout or position.', 'Which way somebody moved, the cash of the open round, and how much was really locked.', 'When almost nobody moves, the council can still work some of this out from the cash left after two closes.'] },
 ]
 const WORDS = [
   { word: 'Moved', means: 'The wallet sent something to the fund in this round. Its address and the time are public. The direction and the amount are not.' },

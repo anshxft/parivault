@@ -9,6 +9,7 @@
 | Assets | Time locks. Nothing is invested | Real slow assets, with a value the solvency test can trust |
 | Interest | Play money put in beforehand | A source that pays without revealing the amount. [Our reserve rule would be too expensive](#the-interest-reserve) |
 | Small groups | Totals open at three wallets. One person can use several | A much higher minimum, and perhaps verified holders |
+| What the council can read | The cash left after a close, which [gives away more than we intended](#what-the-council-can-read) | A yes or no instead of the number |
 | Round length | 5 minutes, so that a visitor can see one | Days, set from how fast the assets can be sold |
 | Keeper | Can be hosted for free, with no guarantee of timing. Two can run side by side, and both have a health check | Two run by different people, with an alert connected |
 | Zama | We trust its coprocessor, key network and relayer | The same, with a plan for the day it stops |
@@ -40,6 +41,16 @@ or 200,000 if exit costs get as much room again as today, instead of 6.9 million
 It has a price. Each move reserves room for the largest deposit until the round closes, so that nobody can probe the total. With today's
 largest deposit of 137,438 USDC only 14 moves would fit in a round. At 10,000 USDC it would be 200, so large holders would need
 several moves. This changes the contract, and so needs a new version, the same tests and proofs again, and an audit.
+
+## What the council can read
+
+With three tiny deposits a council member can open the cash left after any close, and two readings can give away one person's amount.
+The [threat model](THREAT_MODEL.md#known-limits) has the attack and its tests.
+
+**A design that would do, not built.** The council needs that number for one question: can we lock this much and still pay people? The
+contract can answer it itself. A member hands in an encrypted amount, and the fund compares it with what is free above the reserve. The
+number itself is opened to nobody. The answer is still a hint, and somebody who may ask often can narrow the cash down, so it should be
+given once for each round and only when two members agree on the question. It needs a new version, the same tests and proofs, and an audit.
 
 ## If Zama's service stops
 

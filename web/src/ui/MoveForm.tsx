@@ -1,8 +1,9 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { formatUsdc, parseUsdc } from '../fund/amount'
 import { useAction } from '../fund/useAction'
 import { useFundWrites } from '../fund/useFundWrites'
 import { cn } from '../lib/utils'
+import { companyOf } from '../fund/company'
 import { ActionNote } from './ActionNote'
 import { Button } from './Button'
 import { Choice } from './Choice'
@@ -21,10 +22,12 @@ const COPY = {
 const DIRECTIONS = (['deposit', 'withdraw'] as const).map((value) => ({ value, label: COPY[value].tab }))
 
 /** `over` means the time of this round is up. The contract takes no more moves until somebody closes it. */
-export function MoveForm({ over, onMoved }: { over: boolean; onMoved: () => Promise<void> }) {
+export function MoveForm({ over, others, minCrowd, onMoved }: { over: boolean; others: number; minCrowd: number; onMoved: () => Promise<void> }) {
+  const company = companyOf(others, minCrowd)
   const [direction, setDirection] = useState<Direction>('deposit')
   const [text, setText] = useState('')
   const [problem, setProblem] = useState<string>()
+  const field = useRef<HTMLInputElement>(null)
   const action = useAction()
   const { move } = useFundWrites()
 
@@ -35,12 +38,17 @@ export function MoveForm({ over, onMoved }: { over: boolean; onMoved: () => Prom
       await onMoved()
     })
 
+  /** Going to the field also has a screen reader read what is wrong with it. */
+  const refuse = (why: string) => {
+    setProblem(why)
+    field.current?.focus()
+  }
   const submit = (event: FormEvent) => {
     event.preventDefault()
     const amount = parseUsdc(text)
-    if (!amount.ok) return setProblem(amount.reason)
+    if (!amount.ok) return refuse(amount.reason)
     const isDeposit = direction === 'deposit'
-    if (isDeposit && amount.units > MAX_DEPOSIT) return setProblem(`One deposit can be at most ${formatUsdc(MAX_DEPOSIT)} USDC. Split it into several.`)
+    if (isDeposit && amount.units > MAX_DEPOSIT) return refuse(`One deposit can be at most ${formatUsdc(MAX_DEPOSIT)} USDC. Split it into several.`)
     setProblem(undefined)
     void send(isDeposit ? amount.units : 0n, isDeposit ? 0n : amount.units, COPY[direction].done)
   }
@@ -53,11 +61,12 @@ export function MoveForm({ over, onMoved }: { over: boolean; onMoved: () => Prom
       <form onSubmit={submit} noValidate className="mt-5 max-w-md">
         {over && <p className="mb-5 rounded-2xl bg-sky p-4 font-medium">The time of this round is up. Close it above, then make your move in the next one.</p>}
         <fieldset disabled={action.busy || over} className={cn(over && 'opacity-60')}>
-          <Choice name="direction" legend="Direction" options={DIRECTIONS} value={direction} onChange={setDirection} />
+          <Choice name="direction" legend="Direction" options={DIRECTIONS} value={direction} onChange={(next) => { setDirection(next); setProblem(undefined) }} />
           <label htmlFor="amount" className="mt-5 block font-semibold">
             Amount in USDC
           </label>
           <input
+            ref={field}
             id="amount"
             inputMode="decimal"
             autoComplete="off"
@@ -74,9 +83,15 @@ export function MoveForm({ over, onMoved }: { over: boolean; onMoved: () => Prom
                 ? 'If your wallet holds less than this, nothing moves.'
                 : 'Your request is capped at your position. A short round can pay less.')}
           </p>
+          {!over && (
+            <div className="mt-5 rounded-2xl bg-haze p-4">
+              <h3 className="font-semibold">{company.title}</h3>
+              <p className="mt-1 text-[0.95rem] text-ink/85">{company.text}</p>
+            </div>
+          )}
           <div className="mt-4 flex flex-wrap gap-3">
             <Button type="submit">{COPY[direction].submit}</Button>
-            <Button look="quiet" onClick={() => void send(0n, 0n, 'Blank move sent. No money moved.')}>
+            <Button look="quiet" onClick={() => { setProblem(undefined); void send(0n, 0n, 'Blank move sent. No money moved.') }}>
               Send a blank move
             </Button>
           </div>

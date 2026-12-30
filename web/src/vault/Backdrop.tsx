@@ -1,6 +1,7 @@
 import { Component, Suspense, useRef, useState, type ReactNode } from 'react'
 import { cn } from '../lib/utils'
 import type { SceneProps } from './VaultCanvas'
+import { useCalm } from '../lib/calm'
 import { useOnScreen, useReducedMotion, useSettled } from '../lib/watch'
 import { HEADER_PICTURE } from './headerPicture'
 
@@ -9,7 +10,9 @@ type Props = { children: false | ((scene: SceneProps) => ReactNode); className?:
 /** Holds a 3D scene behind words: fades it in when ready, stops it off screen, and does without it if WebGL fails. */
 export function Backdrop({ children, className, shade }: Props) {
   const box = useRef<HTMLDivElement>(null)
-  const still = useReducedMotion()
+  const less = useReducedMotion()
+  const calm = useCalm()
+  const still = less || calm
   const visible = useOnScreen(box)
   const settled = useSettled() // the 3D code is heavy, and would hold up the words in front of it
   const [ready, setReady] = useState(false)

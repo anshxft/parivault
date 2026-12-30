@@ -95,9 +95,11 @@ export function useDeviceClock(): number {
   return now
 }
 
-/** Chain time, ticking every second between blocks. */
-export function useChainNow(): number | undefined {
+/** Chain time, ticking every second between blocks, and how many seconds this device's clock is ahead of it. */
+export function useChainNow(): { now: number | undefined; behind: number } {
   const { data: block, dataUpdatedAt } = useBlock({ chainId: CHAIN_ID, query: { refetchInterval: REFRESH_MS } })
   const now = useDeviceClock()
-  return block && Number(block.timestamp) + Math.max(0, now - dataUpdatedAt) / 1000
+  if (!block) return { now: undefined, behind: 0 }
+  const chain = Number(block.timestamp) + Math.max(0, now - dataUpdatedAt) / 1000
+  return { now: chain, behind: now / 1000 - chain }
 }

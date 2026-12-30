@@ -3,22 +3,10 @@ import { useZamaSDK } from '@zama-fhe/react-sdk'
 import type { Hex } from 'viem'
 import { CHAIN_ID, FUND } from '../config'
 import type { PastRound } from '../fund/useLedger'
-import { fetchInTime } from '../lib/patience'
-
-/** Zama usually takes five to fifteen seconds. After this the page says that there is no answer, and offers to ask again. */
-const PATIENCE_MS = 40_000
+import { ZAMA_PATIENCE_MS } from '../fund/useOpened'
+import { fetchInTime, inTime, NoAnswer } from '../lib/patience'
 
 const SOURCIFY_PATIENCE_MS = 12_000
-
-class TooLate extends Error {}
-
-function inTime<T>(answer: Promise<T>): Promise<T> {
-  let timer = 0
-  const late = new Promise<never>((_, reject) => {
-    timer = window.setTimeout(() => reject(new TooLate('Zama did not answer in time.')), PATIENCE_MS)
-  })
-  return Promise.race([answer, late]).finally(() => window.clearTimeout(timer))
-}
 
 export type Totals = { requested: bigint; paid: bigint }
 export type Answer = { solvent: boolean; totals: Totals | undefined }
@@ -31,9 +19,9 @@ export function useAnswer(round: PastRound, minCrowd: number) {
   return useQuery({
     queryKey: ['answer', ...handles],
     staleTime: Infinity, // a closed round never changes
-    retry: (failures, error) => failures < 1 && !(error instanceof TooLate), // the visitor has waited long enough
+    retry: (failures, error) => failures < 1 && !(error instanceof NoAnswer), // the visitor has waited long enough
     queryFn: async (): Promise<Answer> => {
-      const { clearValues } = await inTime(sdk.decryption.decryptPublicValues(handles))
+      const { clearValues } = await inTime(sdk.decryption.decryptPublicValues(handles), ZAMA_PATIENCE_MS, 'Zama')
       const solvent = clearValues[round.solvent]
       if (typeof solvent !== 'boolean') throw new Error('Zama gave no answer for this round.')
       const requested = clearValues[round.requested]

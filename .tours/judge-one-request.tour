@@ -1,0 +1,78 @@
+{
+  "$schema": "https://aka.ms/codetour-schema",
+  "title": "One request through Parivault, for judges",
+  "description": "How an encrypted withdrawal is paid, what can leak, and how we check it.",
+  "isPrimary": true,
+  "steps": [
+    {
+      "title": "What you will see",
+      "description": "Parivault is a fund where withdrawals are encrypted and everyone in a round is paid the same share. This tour follows one request through the contract, then shows how we attack our own work. About ten minutes.\n\nIt is on BNB testnet with play money, and nobody outside has audited it."
+    },
+    {
+      "file": "contracts/src/Parivault.sol",
+      "pattern": "function move\\(",
+      "title": "One call for everything",
+      "description": "A deposit, a withdrawal and a blank are the same call with two encrypted amounts. Nothing here branches on an amount, so the chain cannot tell them apart."
+    },
+    {
+      "file": "contracts/src/Parivault.sol",
+      "pattern": "function _pull\\(",
+      "title": "An answer that must not leak",
+      "description": "A depositor sees whether a deposit was accepted. Our first version compared it with the live total, and we could read other people's deposits bit by bit. Now it depends only on public counts and the last close."
+    },
+    {
+      "file": "contracts/src/Parivault.sol",
+      "pattern": "function seal\\(",
+      "title": "Closing a round",
+      "description": "Anyone can close a round when its time is up. The contract adds up encrypted requests and works out one share, without decrypting any of them."
+    },
+    {
+      "file": "contracts/src/EncryptedRatio.sol",
+      "pattern": "library EncryptedRatio",
+      "title": "Dividing two secrets",
+      "description": "FHE can divide by a public number only. This finds the share in twelve halving steps, and a proof in contracts/proofs checks the arithmetic."
+    },
+    {
+      "file": "contracts/src/Parivault.sol",
+      "pattern": "function _isSolvent\\(",
+      "title": "Holds what it owes",
+      "description": "The only fact that is opened to everyone at each close is one yes or no."
+    },
+    {
+      "file": "contracts/src/Parivault.sol",
+      "pattern": "function _showTotals\\(",
+      "title": "Small groups read zero",
+      "description": "Totals over fewer than three withdrawing wallets are replaced with zero. The last figure, the cash left, is weaker than it looks. The next step shows why."
+    },
+    {
+      "file": "contracts/test/Leaks.t.sol",
+      "pattern": "function test_knownLimit_councilReadsAnOldLoneDepositWithThreeTinyOnes",
+      "title": "A leak we found and cannot fix here",
+      "description": "Three tiny deposits open the running cash balance to the council, and with it an earlier lone deposit. The live contract cannot be changed, so it stands here as a test and in docs/THREAT_MODEL.md."
+    },
+    {
+      "file": "contracts/src/Council.sol",
+      "pattern": "function approveLock\\(",
+      "title": "Two of three",
+      "description": "The council can only lock cash, never take it. One member suggests an encrypted amount and a second has to agree. The lock starts two rounds later, so everyone has time to leave."
+    },
+    {
+      "file": "keeper/src/plan.ts",
+      "pattern": "export function plan\\(",
+      "title": "The keeper has no rights",
+      "description": "Everything it does, anyone can do. It works out from the chain what is due, so it can be stopped and started at any point."
+    },
+    {
+      "file": "contracts/test/Invariants.t.sol",
+      "pattern": "function invariant_theBooksBalance",
+      "title": "Random days",
+      "description": "Hundreds of random calls, with the books checked after each one."
+    },
+    {
+      "file": "evidence/validate.mjs",
+      "pattern": "const proofs = load",
+      "title": "Claims are checked",
+      "description": "Numbers on the site come from files that a script writes. This one fails when a file no longer matches the code. It also checks this tour."
+    }
+  ]
+}

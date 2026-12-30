@@ -22,3 +22,12 @@ export async function fetchInTime<T>(url: string, ms: number, read: (response: R
     signal?.removeEventListener('abort', stop)
   }
 }
+
+/** The same for an answer that is not a `fetch` of ours. It cannot be stopped, only no longer waited for. */
+export function inTime<T>(answer: Promise<T>, ms: number, who: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const late = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new NoAnswer(`${who} did not answer in ${ms / 1000} seconds.`)), ms)
+  })
+  return Promise.race([answer, late]).finally(() => clearTimeout(timer))
+}

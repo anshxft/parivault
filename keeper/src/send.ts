@@ -38,6 +38,10 @@ const confirmationsOn = (chain: Chain) => (chain.id === LOCAL_CHAIN ? 1 : 2)
 const CHECKS_FOR_PENDING = 20
 /** The network takes a replacement only if it pays clearly more. */
 const REPLACE_TIMES = 2n
+/** How often the price is doubled when the network says that a replacement does not pay enough. */
+const RAISES = 3
+/** What nodes say when the transaction already waiting under the same number pays as much, or is this very one. */
+const PAYS_TOO_LITTLE = /underpriced|already known|already imported/i
 
 export async function gasPriceNow(client: Client): Promise<bigint> {
   const suggested = await client.getGasPrice()
@@ -67,17 +71,41 @@ export async function send(
   }
   gas = (gas * 12n) / 10n
   const [normal, balance] = await Promise.all([gasPriceNow(client), client.getBalance({ address: wallet.account.address })])
-  const gasPrice = stuck === undefined ? first ?? normal : replacement ?? normal * REPLACE_TIMES
-  const fee = gas * gasPrice
-  if (balance < fee) {
+  let gasPrice = stuck === undefined ? first ?? normal : replacement ?? normal * REPLACE_TIMES
+  let brought = 0n
+  const afford = async () => {
+    const fee = gas * gasPrice
+    const missing = fee - balance - brought
+    if (missing <= 0n) return
     if (!topUp) throw new NotEnoughGas(`${label} may need ${formatEther(fee)} test BNB. The wallet has ${formatEther(balance)}.`)
-    await topUp(fee - balance)
+    await topUp(missing)
+    brought += missing
   }
-  const hash = await wallet.writeContract({ ...request, gas, gasPrice, nonce: stuck } as never)
-  const receipt = await client.waitForTransactionReceipt({ hash, timeout: 120_000, confirmations: confirmationsOn(client.chain) })
-    .catch((cause) => { throw new Unconfirmed(hash, gasPrice, { cause }) })
-  if (receipt.status !== 'success') return { status: 'failed', reason: `Transaction ${hash} was reverted.` }
-  return { status: 'sent', hash, gasUsed: receipt.gasUsed }
+  const write = async () => {
+    await afford()
+    return wallet.writeContract({ ...request, gas, gasPrice, nonce: stuck } as never)
+  }
+  let hash: Hash | undefined
+  for (let raises = 0; hash === undefined; raises++) {
+    try {
+      hash = await write()
+    } catch (error) {
+      // An earlier replacement can be stuck too. Nobody remembers its price, so the network's answer decides.
+      const outbid = stuck !== undefined && raises < RAISES && error instanceof Error && PAYS_TOO_LITTLE.test(error.message)
+      if (!outbid) throw error
+      gasPrice *= REPLACE_TIMES
+    }
+  }
+  const sent = hash
+  let taken = false
+  const receipt = await client.waitForTransactionReceipt({
+    hash: sent, timeout: 120_000, confirmations: confirmationsOn(client.chain),
+    onReplaced: ({ reason }) => { taken = reason !== 'repriced' },
+  }).catch((cause) => { throw new Unconfirmed(sent, gasPrice, { cause }) })
+  // Another program with the same wallet can use the number for something else. The receipt is then about that.
+  if (taken) return { status: 'failed', reason: `Transaction ${sent} did not happen. ${receipt.transactionHash} took its place.` }
+  if (receipt.status !== 'success') return { status: 'failed', reason: `Transaction ${receipt.transactionHash} was reverted.` }
+  return { status: 'sent', hash: receipt.transactionHash, gasUsed: receipt.gasUsed }
 }
 
 /**

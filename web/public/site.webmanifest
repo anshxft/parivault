@@ -1,0 +1,28 @@
+{
+  "name": "Parivault",
+  "short_name": "Parivault",
+  "description": "Encrypted withdrawals and the same share for everyone in a round. On BNB testnet, with play money.",
+  "id": "/",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F3F0ED",
+  "theme_color": "#F3F0ED",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

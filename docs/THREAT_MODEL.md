@@ -41,8 +41,8 @@ today, could read it when the round closed, and everyone could after the delay. 
 from the liquid balance. Our tests recovered 77 and 500 USDC exactly.
 
 **Fix.** The contract now counts, in encrypted form, how many wallets really withdrew and really deposited. Below three,
-the matching totals are replaced with zero before anyone may read them. The manager can no longer read the size of a
-lock after it is trimmed. `test_blankMovesDoNotExposeALoneLeaver` and
+the matching totals are replaced with zero before anyone may read them. The manager can no longer decrypt the size of a
+lock after it is trimmed. A later round can still give the liquid balance away: see the first of the [known limits](#known-limits). `test_blankMovesDoNotExposeALoneLeaver` and
 `test_blankMovesDoNotExposeALoneDepositToTheManager` cover both.
 
 **What it costs.** Quiet rounds publish zeros, which readers must not take to mean that nobody withdrew. A wallet is
@@ -95,6 +95,7 @@ wallets moved, and then decide.
 
 | Limit | Why it remains |
 |---|---|
+| With three tiny deposits, a council member can read the cash left at any close. Two readings with nobody else in between give a lone deposit, a lone payout or the size of a lock | The threshold counts the depositors of one round, but the cash is a running balance over all of them. Found in review on 30 December 2026, after the contract went live. Every version has it. No money is at risk, and only the three council members can read it. A new version should stop showing this number, or show it only rounded. `test_knownLimit_councilReadsAnOldLoneDepositWithThreeTinyOnes`, `test_knownLimit_councilReadsALonePayoutBetweenTwoReadings`, `test_knownLimit_councilWorksOutWhatWasLockedFromTwoReadings` |
 | In a quiet, short round, a large holder can estimate the only other deposit from their own payout | Any payout that depends on a shared pool says something about the pool. Blank moves do not help here; more real depositors do. Covered by `test_knownLimit_quietRoundRevealsALoneDepositToALargeHolder` |
 | Anyone can learn a sealed round's fill ratio with a tiny withdrawal | The exit cost makes acting on it expensive. It does not hide it |
 | Someone who sends thousands of moves in one round can learn the last sealed total to the nearest 137,438 USDC | It reveals a coarse fund total, not a person |
@@ -104,7 +105,7 @@ wallets moved, and then decide.
 | Whoever starts an announced lock chooses the moment until it lapses, or lets it lapse if nobody else does | Anyone can start it, so nobody can hold it back alone. If nobody closes the round of notice when it is due, the lock can lapse, and the council announces again. `test_knownLimit_aLockLapsesIfNobodyClosesTheEpochOfNotice` |
 | An announcement does not age while the round it was made in stays empty and open | A whole round of notice still follows, so it gives the council nothing over announcing again. `test_knownLimit_anAnnouncementWaitsWhileItsOwnEpochIsOpen` |
 | Council members who also hold a position can earn exit costs caused by locking, and interest by locking next to nothing | Exit costs are at most 6.06% of each payout. Interest is limited to the public rate and the reserve |
-| Council members know the amount they suggested, and so the most that was locked | They need it to decide. The amount after trimming stays hidden from them |
+| Council members know the amount they suggested, and so the most that was locked | They need it to decide. They cannot decrypt the amount after trimming, only work it out as in the first line |
 | Many moves use up the interest reserve faster | The worst case is counted per move, so somebody can spend fees to end the interest early. Nobody's deposit is touched |
 | Someone depositing between a short seal and the next one shares the credit | Credit goes to whoever holds at the next seal |
 | Converting to and from private USDC shows the amount | This is how the token works |

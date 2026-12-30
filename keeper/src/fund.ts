@@ -54,7 +54,7 @@ export async function connect(rpcs: string[], address: Address, account?: Accoun
   const roundAt = rememberWhenOver(async (id): Promise<Snapshot['closedRounds'][number]> => {
     const e = await client.readContract({ ...fund, functionName: 'epochOf', args: [BigInt(id)] })
     return { id, closedAt: Number(e.sealedAt), crowd: e.crowd, disclosed: e.disclosed }
-  }, (round, { minCrowd }: { minCrowd: number }) => round.disclosed || round.crowd < minCrowd)
+  }, (round, { minCrowd }: { minCrowd: number }) => round.closedAt > 0 && (round.disclosed || round.crowd < minCrowd))
   const lockAt = rememberWhenOver(async (id): Promise<Snapshot['locks'][number]> => {
     const t = await client.readContract({ ...fund, functionName: 'trancheOf', args: [BigInt(id)] })
     return { id, announcedIn: Number(t.announcedIn), unlocksAt: Number(t.unlocksAt), returned: t.returned }

@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState } from 'react'
+import { latest } from '../lib/latest'
 import { AFTER } from '../lib/places'
 import { useSettled } from '../lib/watch'
 import { SiteFooter } from '../ui/SiteFooter'
@@ -6,7 +7,7 @@ import { SiteNav } from '../ui/SiteNav'
 import { VaultHeader } from '../ui/VaultHeader'
 import { Waiting } from '../ui/Waiting'
 
-const Checks = lazy(() => import('./Checks'))
+const Checks = lazy(latest(() => import('./Checks')))
 
 /** Everything a stranger can check about the live fund, without a wallet. */
 export default function ProofPage() {

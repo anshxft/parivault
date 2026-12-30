@@ -3,6 +3,7 @@ import { IS_DEPLOYED } from '../addresses'
 import { cn } from '../lib/utils'
 import { CENTER, mosaic } from '../mosaic/pattern'
 import { Tile } from '../mosaic/Tile'
+import { useCalm } from '../lib/calm'
 import { TOUCH, useOnScreen, useReducedMotion } from '../lib/watch'
 import { Written } from '../motion/Written'
 import { Clip } from '../ui/Clip'
@@ -68,10 +69,11 @@ const BIRD_PLACE = '@container-size pointer-events-none relative mt-3 lg:mt-0 lg
 function Bird() {
   const box = useRef<HTMLDivElement>(null)
   const visible = useOnScreen(box)
+  const calm = useCalm()
   if (TOUCH) {
     return (
       <div ref={box} aria-hidden="true" className={BIRD_PLACE}>
-        <div data-paused={!visible} className="floating bird">
+        <div data-paused={!visible || calm} className="floating bird">
           <img src={vaultFile('hero-still.webp')} alt="" width={864} height={864} fetchPriority="high" className="size-full" />
         </div>
       </div>
@@ -88,7 +90,9 @@ function Bird() {
 
 /** Runs through the words once and comes back to the first. */
 function Secret() {
-  const still = useReducedMotion()
+  const less = useReducedMotion()
+  const calm = useCalm()
+  const still = less || calm
   const [step, setStep] = useState(0)
   useEffect(() => {
     if (still || step >= SECRETS.length) return

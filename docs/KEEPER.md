@@ -83,10 +83,14 @@ to read both.
 | The wallet is out of test BNB | It stops sending and keeps looking. `roundsOfGasLeft` warns you before | Send it a little from a faucet |
 | "skipped, somebody else was faster" | Another keeper or a visitor did the same job first | Nothing. This is not counted as a failure |
 | A transaction failed | The work is still due. It looks again and carries on | Read the log if it happens twice |
+| "the fund refuses it, and it is still due" | The fund said no before anything was sent. Once can be an endpoint that is a block behind | If it stays for a few minutes, press the button on the fund page and read the reason there |
+| "took its place" | Another program with the same wallet used the number of this transaction | Give every keeper a wallet of its own |
+| A transaction is stuck | The next look sends it again under the same number for twice the price, and doubles that up to three times if the network wants more. It never pays more than the wallet has | Nothing, unless it lasts |
 | It asks to try later | Zama's network is at its limit for this block | Nothing. It tries again |
 | It does not start | The chain is not BNB testnet, or the password is wrong | It says which |
 
-It stops cleanly on Ctrl+C or `docker stop`, after the transaction it is waiting for.
+It stops cleanly on Ctrl+C or `docker stop`, after the transaction it is waiting for. That can take three to four minutes, and `compose.yml` allows for it.
+With plain `docker stop`, add `--time 240`.
 
 ## A stolen keeper wallet
 

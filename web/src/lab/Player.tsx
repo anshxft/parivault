@@ -12,7 +12,7 @@ export function Player({ result, player }: { result: Result; player: ReturnType<
   const Icon = playing ? PauseIcon : at === last ? ArrowCounterClockwiseIcon : PlayIcon
   return (
     <div>
-      <p role="status" className="min-h-[4.5rem] max-w-[60ch] text-xl leading-snug font-semibold sm:min-h-14 sm:text-2xl">
+      <p role="status" aria-live={playing ? 'off' : 'polite'} className="min-h-[4.5rem] max-w-[60ch] text-xl leading-snug font-semibold sm:min-h-14 sm:text-2xl">
         {tell(result, step)}
       </p>
       <div className="mt-4 flex items-center gap-4">
@@ -26,7 +26,7 @@ export function Player({ result, player }: { result: Result; player: ReturnType<
           max={last}
           value={at}
           aria-label="Step of the story"
-          aria-valuetext={tell(result, step)}
+          aria-valuetext={`${at + 1} of ${last + 1}`}
           onChange={(event) => goTo(Number(event.target.value))}
           className="h-11 w-full cursor-pointer accent-cobalt"
         />

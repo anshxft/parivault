@@ -37,10 +37,20 @@ function sharePicture(site: string | undefined): Plugin {
         { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
         { tag: 'meta', attrs: { property: 'og:image:alt', content: 'A kingfisher in dark blue and pink glass, and the words: Private balances. Fair settlement.' } },
         { tag: 'meta', attrs: { name: 'twitter:image', content: picture } },
+        { tag: 'script', attrs: { type: 'application/ld+json' }, children: JSON.stringify(aboutTheSite(new URL('/', site).href)) },
       ]
     },
   }
 }
+
+/** The same facts for search engines. Data, not code: the rules in vercel.json still stop every script in the page. */
+const aboutTheSite = (url: string) => ({
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', name: 'Parivault', url, description: 'A fund with encrypted withdrawals on BNB testnet, with play money.' },
+    { '@type': 'SoftwareSourceCode', name: 'Parivault', url, codeRepository: 'https://github.com/anshxft/parivault', programmingLanguage: ['Solidity', 'TypeScript'], runtimePlatform: 'Zama FHEVM on BNB testnet' },
+  ],
+})
 
 /** Messengers and browsers keep a picture for weeks. The mark is made from the file, so a new picture has a new address. */
 function marked(name: string): string {

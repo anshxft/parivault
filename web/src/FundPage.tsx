@@ -1,8 +1,9 @@
 import { lazy, Suspense } from 'react'
+import { latest } from './lib/latest'
 import { FundTop, GoToConnect } from './ui/FundTop'
 import { SiteNav } from './ui/SiteNav'
 
-const loading = import('./Live') // at once, not when React first draws it
+const loading = latest(() => import('./Live'))() // at once, not when React first draws it
 const Live = lazy(() => loading)
 
 /** The live fund. The wallet and encryption code is heavy, so the top of the page does not wait for it. */

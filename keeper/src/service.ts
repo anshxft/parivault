@@ -52,11 +52,15 @@ export async function tend(fund: Fund, duty: Duty, stop?: AbortSignal, health?: 
 /**
  * Two keepers can send the same job in the same block. The second transaction is reverted, which is no reason to wake anybody:
  * the work is done. If the chain cannot be read now, nobody knows that, and the failure stands.
+ *
+ * A job that the fund refuses before anything is sent is also looked up: if it is still due, somebody has to know.
  */
 async function unlessDoneByOthers(fund: Fund, duty: Duty, job: Job, result: Result): Promise<Result> {
-  if (result.status !== 'failed') return result
+  if (result.status === 'sent') return result
   const now = await fund.snapshot(duty.payHolders, duty.fromBlock).catch(() => undefined)
-  return now && isDone(job, now) ? { status: 'skipped', reason: 'somebody else was faster' } : result
+  if (!now) return result
+  if (isDone(job, now)) return { status: 'skipped', reason: 'somebody else was faster' }
+  return result.status === 'failed' ? result : { status: 'failed', reason: `the fund refuses it with ${result.reason}, and it is still due` }
 }
 
 /** Twice as long after each failure in a row, up to five minutes. */

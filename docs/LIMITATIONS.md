@@ -14,6 +14,8 @@
 - **Hide that you moved.** Your address and the time are public.
 - **Hide a shortage from someone who tries.** A tiny withdrawal shows the share that was paid.
 - **Protect a lone deposit from a very large holder.** In a quiet, short round they can work it out from their own payout.
+- **Hide the cash from the council.** With three tiny deposits a member can read what is left after a close, and in quiet rounds
+  work out one person's deposit or payout from it. Nobody can take money that way.
 - **Tell people apart.** One person can use three wallets to open a round's total and subtract their own.
 - **Replace lost money.** If a lock never returns, later rounds find less.
 - **Stop fear.** We think people run less when they cannot watch each other. We have not shown it, and the simulator does not either:

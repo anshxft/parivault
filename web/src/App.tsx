@@ -14,6 +14,7 @@ import { MoveForm } from './ui/MoveForm'
 import { RoundHeader } from './ui/RoundHeader'
 import { FundTop, GoToConnect } from './ui/FundTop'
 import { AFTER } from './lib/places'
+import { blockState } from './proof/status'
 import { SiteFooter } from './ui/SiteFooter'
 import { SiteNav } from './ui/SiteNav'
 import { Waiting } from './ui/Waiting'
@@ -23,7 +24,7 @@ import { Welcome } from './ui/Welcome'
 export function App() {
   const { address, chainId } = useAccount()
   const { state, error, refresh } = useFund()
-  const now = useChainNow()
+  const { now, behind } = useChainNow()
   const { ledger, error: ledgerError, refresh: refreshLedger } = useLedger(state?.round)
   const canWrite = address !== undefined && chainId === CHAIN_ID
   const refreshAll = async () => {
@@ -57,11 +58,24 @@ export function App() {
             <button type="button" className="min-h-11 underline" onClick={() => void refresh()}>Retry fund data</button>
           </p>
         )}
-        {canWrite && <RecentTransactions key={address} account={address} />}
+        {state && !error && blockState(behind) === 'stale' && (
+          <p role="status" className="mb-6 max-w-[70ch] font-medium text-alert">
+            By the clock of this device, the newest block here is not from the last minute. The round and its timer may be out of date.{' '}
+            <button type="button" className="min-h-11 underline" onClick={() => void refreshAll()}>Read the fund again</button>
+          </p>
+        )}
+        {/* Its key is not the one of the desk below. With the same key twice, React left a new copy behind on every redraw. */}
+        {canWrite && <RecentTransactions key={`sent-${address}`} account={address} />}
         {canWrite ? (
           state && <Desk key={address} account={address} state={state} ledger={ledger} now={now} refreshFund={refreshAll} />
         ) : (
           <Welcome connected={address !== undefined} />
+        )}
+        {state && !ledger && ledgerError && (
+          <p role="status" className="mt-16 max-w-[70ch] font-medium text-alert">
+            The closed rounds and locks could not be read. {explain(ledgerError)}{' '}
+            <button type="button" className="min-h-11 underline" onClick={() => void refreshLedger()}>Read them again</button>
+          </p>
         )}
         {state && ledger && <History ledger={ledger} problem={ledgerError ? explain(ledgerError) : undefined} round={state.round} roundLength={state.roundLength} minCrowd={state.minCrowd} now={now} canWrite={canWrite} onChange={refreshAll} />}
       </main>
@@ -118,7 +132,7 @@ function Desk({ account, state, ledger, now, refreshFund }: DeskProps) {
       <p className="mb-8 text-xl"><span className="font-semibold">Next:</span> {nextStep({ isSetUp: ready.complete, payoutReady: holder.payoutReady, moved: holder.movedThisRound, over })}</p>
       <div className="grid gap-x-16 gap-y-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <div className="rounded-[1.75rem] bg-white p-6 sm:p-9">
-          {ready.complete ? <MoveForm over={over} onMoved={refresh} /> : <WalletSteps ready={ready} />}
+          {ready.complete ? <MoveForm over={over} others={state.crowd - (holder.movedThisRound ? 1 : 0)} minCrowd={state.minCrowd} onMoved={refresh} /> : <WalletSteps ready={ready} />}
         </div>
         <Holdings holder={holder} walletHandle={ready.walletHandle} closesIn={closesIn} onChange={refresh} />
       </div>

@@ -4,7 +4,7 @@
  * lock is back and a wallet has left completely. With --stay it waits for the clock, however long, and tries again after errors.
  * Safe to stop and start again: it reads the chain and goes on from there. Losing a race against the keeper is no harm.
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
@@ -171,7 +171,10 @@ function notePayouts(diary: Diary, seen: Payouts): Diary {
 
 async function openDiary(client: Client, council: Address): Promise<Diary> {
   if (!options.restart) {
-    try { return JSON.parse(readFileSync(diaryFile, 'utf8')) as Diary } catch { /* No diary yet, so this is the start. */ }
+    try { return JSON.parse(readFileSync(diaryFile, 'utf8')) as Diary } catch (error) {
+      // A diary that is there but cannot be read holds transactions. Starting over would send them a second time.
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw new Error(`The diary ${diaryFile} cannot be read. Repair it, or start over with --restart.`, { cause: error })
+    }
   }
   const [round, locks] = await Promise.all([
     client.readContract({ ...fund, functionName: 'currentEpoch' }),
@@ -181,7 +184,9 @@ async function openDiary(client: Client, council: Address): Promise<Diary> {
 }
 function save(diary: Diary) {
   mkdirSync(folder, { recursive: true })
-  writeFileSync(diaryFile, JSON.stringify(diary, null, 2))
+  // Written aside and then moved, so a crash leaves the old diary or the new one, never half of one.
+  writeFileSync(`${diaryFile}.new`, JSON.stringify(diary, null, 2))
+  renameSync(`${diaryFile}.new`, diaryFile)
 }
 
 async function look(client: Client, wallets: Record<Actor, Wallet>, diary: Diary): Promise<State> {

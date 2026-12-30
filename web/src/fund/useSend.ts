@@ -1,5 +1,6 @@
 import { useCallback } from 'react'
-import { useAccount, usePublicClient, useWriteContract } from 'wagmi'
+import { useAccount, useConfig, usePublicClient, useWriteContract } from 'wagmi'
+import { getAccount } from 'wagmi/actions'
 import { BaseError, formatEther, isAddressEqual, UnauthorizedProviderError, type Abi, type Address, type EIP1193Provider } from 'viem'
 import { CHAIN_ID } from '../config'
 import { remember } from './recent'
@@ -18,6 +19,7 @@ export function useSend() {
   const { address, connector } = useAccount()
   const client = usePublicClient({ chainId: CHAIN_ID })
   const { writeContractAsync } = useWriteContract()
+  const config = useConfig()
 
   return useCallback(
     async (call: Call, prompt: string, stage: Stage) => {
@@ -36,7 +38,12 @@ export function useSend() {
         )
       }
       stage(prompt, 'confirm')
-      const write = () => writeContractAsync({ ...call, chainId: CHAIN_ID, gas, gasPrice })
+      const write = async () => {
+        // Encrypting takes a while. The wallet may have changed accounts since, and would ask the new one to sign for the old one.
+        const now = getAccount(config).address
+        if (!now || !isAddressEqual(now, address)) throw new PlainError(`Your wallet changed accounts, so nothing was sent. Select ${short(address)} in it and try again.`)
+        return writeContractAsync({ ...call, chainId: CHAIN_ID, gas, gasPrice })
+      }
       const hash = await write().catch(async (error: unknown) => {
         if (!isUnauthorized(error) || !connector) throw error
         // The wallet forgot that this site was connected, so nothing was sent. Ask once more, then retry.
@@ -56,9 +63,11 @@ export function useSend() {
       if (replaced) throw new PlainError('You cancelled or replaced this in your wallet, so it did not happen.')
       if (receipt.status !== 'success') throw new PlainError('The transaction failed on chain. Nothing moved.')
     },
-    [address, client, connector, writeContractAsync],
+    [address, client, config, connector, writeContractAsync],
   )
 }
+
+const short = (address: Address) => `${address.slice(0, 6)}…${address.slice(-4)}`
 
 const shortBnb = (wei: bigint) => Number(formatEther(wei)).toFixed(6)
 
@@ -69,6 +78,6 @@ async function reauthorize(provider: EIP1193Provider, address: Address) {
   await provider.request({ method: 'wallet_requestPermissions', params: [{ eth_accounts: {} }] })
   const allowed = await provider.request({ method: 'eth_accounts' })
   if (!allowed.some((account) => isAddressEqual(account, address))) {
-    throw new PlainError(`Your wallet allowed a different account. Select ${address.slice(0, 6)}…${address.slice(-4)} in it and try again.`)
+    throw new PlainError(`Your wallet allowed a different account. Select ${short(address)} in it and try again.`)
   }
 }

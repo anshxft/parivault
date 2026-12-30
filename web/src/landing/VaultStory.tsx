@@ -148,11 +148,12 @@ const tellStory: Build = (track, find) => {
     .to(pills, { opacity: 0, y: 60, stagger: 0.01 }, 0.41)
   for (const [beat, at] of [['hide', 0.46], ['share', 0.84]] as const) {
     story
-      .set(find(`[data-beat="${beat}"]`), { autoAlpha: 1 }, at)
+      .set(find(`[data-beat="${beat}"]`), { opacity: 1 }, at)
       .fromTo(part(beat, 'first'), enter, { opacity: 1, y: 0 }, at)
       .fromTo(part(beat, 'second'), enter, { opacity: 1, y: 0 }, at + 0.02)
       .fromTo(part(beat, 'foot'), enter, { opacity: 1, y: 0 }, at + 0.04)
   }
-  story.to(find('[data-beat="hide"]'), { autoAlpha: 0, duration: 0.05 }, 0.7).set({}, {}, 1)
-  gsap.set(find('[data-beat="hide"], [data-beat="share"]'), { autoAlpha: 0 })
+  story.to(find('[data-beat="hide"]'), { opacity: 0, duration: 0.05 }, 0.7).set({}, {}, 1)
+  // Only see-through, not hidden: a screen reader comes by without scrolling, and these words are part of the story.
+  gsap.set(find('[data-beat="hide"], [data-beat="share"]'), { opacity: 0, pointerEvents: 'none' })
 }

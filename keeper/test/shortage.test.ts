@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { isRefusal } from '../src/shortage-report.ts'
 import { cost, EVERYONE, feesWith, GAS, heldBeforeRun, Interrupted, JOIN_USDC, neededNow, payoutsIn, remaining, type Person, type State, type Step } from '../src/shortage-plan.ts'
 
 const newcomer = (): Person => ({ movedIn: -1, waiting: false, publicUsdc: 0n, approved: false, hasPrivate: false, allowsFund: false, payout: '0x0' })
@@ -123,4 +124,8 @@ test('the report knows what each wallet held before the run', () => {
   assert.equal(heldBeforeRun({ payouts: { second: 100_000_000n } })?.second, 875_000_000n)
   assert.equal(heldBeforeRun(undefined)?.second, 975_000_000n, 'without a normal round nothing was taken out')
   assert.equal(heldBeforeRun({ payouts: {} }), undefined, 'an unreadable payout is not a guess')
+})
+test('only a refusal is written down as one, not a service that is slow or down', () => {
+  assert.ok(isRefusal('Account 0x7F is not entitled to decrypt encrypted value 0xb2'))
+  for (const other of ['Timed out after 90 seconds.', 'fetch failed', 'Relayer answered with 503']) assert.ok(!isRefusal(other), other)
 })

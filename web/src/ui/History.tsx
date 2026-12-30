@@ -1,8 +1,8 @@
-import { useDecryptPublicValues } from '@zama-fhe/react-sdk'
 import { useAction } from '../fund/useAction'
 import { useFundWrites } from '../fund/useFundWrites'
 import { LAPSES_AFTER, lockState, NOTICE, type Tranche } from '../fund/lockState'
 import type { Ledger, PastRound } from '../fund/useLedger'
+import { useOpened } from '../fund/useOpened'
 import { clock } from '../lib/clock'
 import { ROUND_STATES, roundState } from '../proof/status'
 import { Amount } from './Amount'
@@ -95,7 +95,7 @@ type TotalsProps = {
 }
 
 function RoundTotals({ round, minCrowd, now, canWrite, busy, onPublish }: TotalsProps) {
-  const read = useDecryptPublicValues()
+  const read = useOpened()
   if (round.crowd < minCrowd) return <span className="text-ink/80">Too few wallets moved</span>
   if (!round.disclosed) {
     const left = now === undefined ? undefined : round.opensAt - now
@@ -121,7 +121,7 @@ function RoundTotals({ round, minCrowd, now, canWrite, busy, onPublish }: Totals
   }
   return (
     <Button look="quiet" disabled={read.isPending} onClick={() => read.mutate([round.requested, round.paid])}>
-      {read.isPending ? 'Asking Zama…' : read.isError ? 'Not ready yet. Read again' : 'Read totals'}
+      {read.isPending ? 'Asking Zama…' : read.isError ? 'No answer yet. Read again' : 'Read totals'}
     </Button>
   )
 }

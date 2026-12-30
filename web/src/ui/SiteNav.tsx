@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { CHALLENGE, DEMO, HOW, LAB, LIVE, PRIVACY, PROOF } from '../lib/places'
 import { cn } from '../lib/utils'
+import { CalmButton } from './CalmButton'
 import { PillLink } from './PillLink'
 import { Mark } from './Mark'
 
@@ -25,7 +26,7 @@ export function SiteNav({ action }: { action?: ReactNode }) {
     <header className={cn('pointer-events-none fixed inset-x-0 top-0 z-30 px-3 pt-3 sm:px-5 sm:pt-4', onDark && 'on-dark')}>
       <button
         type="button"
-        onClick={() => document.querySelector('main')?.focus()}
+        onClick={skipToPage}
         inert={open}
         className="pointer-events-auto absolute top-20 left-5 min-h-11 -translate-y-40 rounded-full bg-ink px-5 font-semibold text-paper focus-visible:translate-y-0"
       >
@@ -44,6 +45,7 @@ export function SiteNav({ action }: { action?: ReactNode }) {
             </li>
           ))}
         </ul>
+        <CalmButton className="mt-5" />
       </div>
       <nav
         aria-label="Main"
@@ -90,6 +92,14 @@ export function SiteNav({ action }: { action?: ReactNode }) {
       </nav>
     </header>
   )
+}
+
+/** To the first heading. On some pages it stands above `main`, together with things to use. */
+function skipToPage() {
+  const start = document.querySelector('h1') ?? document.querySelector('main')
+  if (!start) return
+  start.tabIndex = -1
+  start.focus()
 }
 
 function useBar() {
@@ -145,6 +155,10 @@ function useLockedPage(open: boolean, close: () => void) {
         toggle.focus()
       }
     }
+    // Tab stays in the menu by itself. A screen reader that is swiped along does not.
+    const header = toggle.closest('header')!
+    const behind = [...header.parentElement!.children].filter((part) => part !== header && !part.hasAttribute('inert'))
+    behind.forEach((part) => part.setAttribute('inert', ''))
     first.focus({ preventScroll: true })
     const previous = document.documentElement.style.overflow
     window.addEventListener('hashchange', close)
@@ -152,6 +166,7 @@ function useLockedPage(open: boolean, close: () => void) {
     window.addEventListener('keydown', onKey)
     wide.addEventListener('change', close)
     return () => {
+      behind.forEach((part) => part.removeAttribute('inert'))
       document.documentElement.style.overflow = previous
       window.removeEventListener('hashchange', close)
       window.removeEventListener('keydown', onKey)
