@@ -44,6 +44,8 @@ test('a new page comes up softly, and the first one is there at once', async ({ 
 })
 
 test('search engines and phones are told what this is, and every icon is there', async ({ page, request }) => {
+  const html = await (await request.get('/')).text()
+  expect(html.toLowerCase().indexOf('<meta charset')).toBeLessThan(1000) // browsers look no further than 1024 bytes
   await page.goto('/')
   const facts = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!)
   expect(facts['@graph'].map((one: { '@type': string }) => one['@type'])).toEqual(['WebSite', 'SoftwareSourceCode'])
