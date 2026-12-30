@@ -138,7 +138,7 @@ These are the counts of the last recorded run. They come from [tests.json](evide
 |---|---|---|
 | Contract tests | 97 passed, 0 failed | Rules, attacks, random rounds against a second version of the rules |
 | Keeper tests | 81 passed, 0 failed | The service that closes rounds |
-| Website logic | 56 passed, 0 failed | Money, shares and the simulator |
+| Website logic | 61 passed, 0 failed | Money, shares and the simulator |
 | Website in browsers | 415 passed, 0 failed, 95 skipped | Chromium, Firefox, WebKit, and the screens of an Android phone and an iPhone |
 | Safeguards taken out one at a time | 40 of 40 noticed | Each time one is removed, a test has to fail |
 | Arithmetic of a round | 8 claims proved for every amount up to 3.4 billion USDC | No round pays out more than its cash, and equal requests get equal shares. Proved on formulas we wrote from the code, not on the encrypted code itself |

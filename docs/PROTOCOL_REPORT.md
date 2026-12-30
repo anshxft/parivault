@@ -154,7 +154,7 @@ that is always on, or press the button.
 | Safeguards taken out | 40 of 40 noticed, 13 of them new. One was missed at first: nothing tested that a lock returns only once. `test_aLockComesBackOnce` does now | local test |
 | Arithmetic as formulas, for every amount up to 3.4 billion USDC | 8 claims proved, and four wrong rules caught | local test |
 | Keeper | 81 passed | local test |
-| Website logic | 56 passed | local test |
+| Website logic | 61 passed | local test |
 | Live code and live tokens | 3 passed: the live fund runs this source, a deposit and a withdrawal with the live token, and closes within the live limits | fork test |
 | All three rounds, 35 transactions, with every receipt checked | Passed, except for reading amounts, which a copy does not allow | fork test |
 | The keeper carries a shortage to the end by itself, and two of them race for one round | Passed | local test |
