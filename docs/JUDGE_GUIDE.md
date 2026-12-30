@@ -24,6 +24,9 @@ For a narrated walkthrough, see the [three-minute script](DEMO_KIT.md) and [user
 | 2:20 | [mutations.json](../evidence/mutations.json) | 40 safeguards taken out one at a time, and the test that noticed each |
 | 2:40 | [Limitations](LIMITATIONS.md) | What we would not claim |
 
+For a walk through the code itself, open the repository in VS Code with the CodeTour extension and start *One request through
+Parivault, for judges*. Its twelve steps follow one request and end at the leak we could not close in this version.
+
 To run the tests yourself: [Testing](TESTING.md).
 
 ## Questions we expect

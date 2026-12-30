@@ -19,6 +19,17 @@ look, until the next one within 30 minutes.
 An uptime monitor that calls the first address every few minutes turns it into an alert. **None is connected yet.** That takes an
 account with such a service, and the free ones are enough.
 
+## After every release
+
+Run this once the new version is live. It only reads, and takes a few seconds:
+
+```sh
+node evidence/canary.mjs --commit <the full commit>
+```
+
+It checks that the site was built from that commit, sends every security header, serves each file its first page names and the same
+evidence as the repository, and that the keeper is well. When something is off it says what, and fails.
+
 ## The website is broken
 
 1. In Vercel, open the project and use *Instant Rollback*. The free plan goes back to the version before the current one, and no further.

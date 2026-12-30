@@ -35,7 +35,7 @@ test('the story plays by itself only when asked', async ({ page }) => {
   await expect(step).toHaveValue('0')
   await page.getByRole('button', { name: 'Play', exact: true }).click()
   await expect(step).toHaveValue('1', { timeout: 4_000 })
-  await page.getByRole('button', { name: 'Pause' }).click()
+  await page.getByRole('button', { name: 'Pause', exact: true }).click()
 })
 
 test('each role sees what the rules allow, and a refusal says why', async ({ page }) => {

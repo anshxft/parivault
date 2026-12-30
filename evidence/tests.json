@@ -1,6 +1,6 @@
 {
   "contracts": {
-    "passed": 93,
+    "passed": 97,
     "failed": 0,
     "suites": {
       "CommitmentsTest": [
@@ -155,7 +155,23 @@
           "ok": true
         },
         {
+          "name": "test_knownLimit_councilReadsALonePayoutBetweenTwoReadings",
+          "ok": true
+        },
+        {
+          "name": "test_knownLimit_councilReadsAnOldLoneDepositWithThreeTinyOnes",
+          "ok": true
+        },
+        {
+          "name": "test_knownLimit_councilWorksOutWhatWasLockedFromTwoReadings",
+          "ok": true
+        },
+        {
           "name": "test_knownLimit_quietRoundRevealsALoneDepositToALargeHolder",
+          "ok": true
+        },
+        {
+          "name": "test_theCashLeftIsNeverPublished",
           "ok": true
         }
       ],
@@ -404,11 +420,11 @@
     }
   },
   "web": {
-    "passed": 52,
+    "passed": 56,
     "failed": 0
   },
   "keeper": {
-    "passed": 75,
+    "passed": 81,
     "failed": 0
   }
 }

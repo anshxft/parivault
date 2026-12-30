@@ -9,7 +9,7 @@ export function CalmButton({ className }: { className?: string }) {
   const Icon = calm ? PlayIcon : PauseIcon
   return (
     <button type="button" onClick={() => setCalm(!calm)} className={cn('inline-flex min-h-11 cursor-pointer items-center gap-2 font-semibold underline-offset-4 hover:underline', className)}>
-      <Icon aria-hidden="true" weight="fill" /> {calm ? 'Play moving pictures' : 'Pause moving pictures'}
+      <Icon aria-hidden="true" weight="fill" /> {calm ? 'Play motion' : 'Pause motion'}
     </button>
   )
 }

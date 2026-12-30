@@ -1,36 +1,36 @@
 {
-  "ranAt": "2026-12-27T10:25:45.592Z",
+  "ranAt": "2026-12-30T18:06:24.920Z",
   "note": "Run by Playwright on a computer. WebKit is not Safari on an iPhone, and the phones are screen sizes, not devices.",
   "browsers": [
     {
       "browser": "Chromium",
-      "passed": 87,
+      "passed": 97,
       "failed": 0,
-      "skipped": 4
+      "skipped": 5
     },
     {
       "browser": "Firefox",
-      "passed": 73,
+      "passed": 78,
       "failed": 0,
-      "skipped": 18
+      "skipped": 24
     },
     {
       "browser": "WebKit",
-      "passed": 73,
+      "passed": 78,
       "failed": 0,
-      "skipped": 18
+      "skipped": 24
     },
     {
       "browser": "Android phone",
-      "passed": 76,
+      "passed": 81,
       "failed": 0,
-      "skipped": 15
+      "skipped": 21
     },
     {
       "browser": "iPhone",
-      "passed": 76,
+      "passed": 81,
       "failed": 0,
-      "skipped": 15
+      "skipped": 21
     }
   ],
   "checks": [
@@ -41,6 +41,7 @@
     "axe finds no accessibility problem on #privacy",
     "axe finds no accessibility problem on #proof",
     "axe finds no accessibility problem on #fund",
+    "one button stops everything that moves by itself, and the choice stays",
     "only our own code may run, and the browser is told so",
     "nothing on the home page breaks the rules for code",
     "nothing on #demo breaks the rules for code",
@@ -49,7 +50,9 @@
     "nothing on #privacy breaks the rules for code",
     "nothing on #proof breaks the rules for code",
     "nothing on #fund breaks the rules for code",
+    "the icons carry a mark of their own, so that a new one is not mistaken for the old one",
     "a new page comes up softly, and the first one is there at once",
+    "search engines and phones are told what this is, and every icon is there",
     "the landing page fits eleven screens, and cuts nothing off",
     "#challenge fits eleven screens, and cuts nothing off",
     "#demo fits eleven screens, and cuts nothing off",
@@ -70,13 +73,21 @@
     "the foot of each page leads through the tour, without a wallet",
     "one request is followed from the browser to the payout, and only its owner sees amounts",
     "a phone does not zoom in on a field",
+    "a new page has the focus at its top, and the way past the bar leads to its heading",
+    "the page behind the open menu is out of reach, and back when it closes",
+    "a number beyond the limit goes back to the one that counts",
     "the proof page reads the chain and Sourcify",
     "the live access list refuses everyone but the fund",
     "the fund and the proof page give a published round the same totals",
     "when Zama never answers, the page says so after a while and can ask again",
     "a connected wallet is told its next step, and signs nothing",
+    "a fund page that gets old blocks says that it may be out of date",
+    "a history that cannot be read says so instead of being absent",
+    "a wallet that stays is asked to sign once",
+    "a wallet that changes accounts halfway is not asked to sign for the other one",
     "#proof fits small and middle screens with real answers",
     "#fund fits small and middle screens with real answers",
+    "a transaction that was sent before is followed after the page is opened again",
     "without the chain the source and the keeper still answer",
     "a check that failed can be asked again",
     "offline, the simulation in use goes on, and a page that cannot arrive says so",

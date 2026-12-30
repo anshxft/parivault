@@ -67,5 +67,10 @@ another network, verify the network name and chain ID before switching. No site 
 - If confirmation stalls, check the transaction link and wallet activity before retrying. A timeout alone tells you nothing
   about whether a transaction landed. A successful transaction receipt alone does not reveal the encrypted amount moved.
 - **Transactions in this tab** lists up to eight public submission hashes for the connected account and fund, newest first.
-  Each submission links to BscScan. Clearing the list removes the local references only. If session storage is blocked,
+  Each submission links to BscScan, and the page asks the chain what became of it, also after you left the page and came back.
+  While one is still on the way, a note says so, so that you do not send it twice. Clearing the list removes the local references only. If session storage is blocked,
   use your wallet history instead.
+- Above the send button a note says how many other wallets moved in this round. An amount is always encrypted, but one that moves
+  alone can be worked out later by the council: see [what it can work out](CONFIDENTIALITY.md). The note counts public moves only.
+- **Pause motion**, at the foot of every page and in the phone menu, stops the films and the slow turn of the 3D door. The
+  browser remembers it.
