@@ -16,6 +16,49 @@
 | When something breaks | A [runbook](RUNBOOK.md), partly rehearsed | People on call, and the rest rehearsed |
 | Law | Not looked at | A fund with investors is regulated almost everywhere |
 
+## The steps, in order
+
+None of these has started. Each one ends with something that others can check, and the next one waits for it.
+
+| Step | What happens | Done when |
+|---|---|---|
+| 1. A new version | The council gets [a yes or no instead of the cash left](#what-the-council-can-read), [interest comes from the assets](#the-interest-reserve), more wallets are needed to open a total, and there is [a decision about a pause](#no-emergency-button) | The attacks we know are tests that pass, the proofs run again, and closing a round still fits in one transaction |
+| 2. Testing it in public | Several people who do not know each other play the same rounds on testnet for some weeks | A run in the evidence with wallets that are not ours |
+| 3. An outside audit | See [below](#the-audit) | The report is public, and every finding is fixed or explained |
+| 4. An independent council | See [below](#the-council) | Three named members have practised a lock and a lost key together, on testnet |
+| 5. One small real asset | See [below](#from-time-locks-to-real-assets) | It has been bought, valued and paid back once, with an amount we could afford to lose |
+| 6. Opening | A low public limit on deposits, raised only after quiet months | There is no date for this, and we do not promise one |
+
+### The audit
+
+- **What:** `Parivault.sol`, `Council.sol` and `EncryptedRatio.sol`, 763 lines with comments today, and how they use Zama's library and the cUSDC token.
+- **Who:** a team that has reviewed FHEVM contracts before. An ordinary Solidity audit can miss the kind of mistake that hurt us most: a
+  number that is encrypted, and still tells something by when it changes or whom it is shown to.
+- **What they get from us:** the [threat model](THREAT_MODEL.md) with the leaks we found, the [40 safeguards](SAFEGUARDS.md) with the test for
+  each, the [proofs](TESTING.md#the-arithmetic-is-proved) with a list of what they take for granted, and the known limits.
+- **What we would ask first:** who can learn what from two readings of the same number, whether the hand-written formulas match the code, and
+  what happens to a round when Zama answers late.
+- **After it:** a public reward for whoever finds more, before real money comes in. There is none today.
+
+### The council
+
+- Three members who do not work for each other: for example the fund's administrator, a custodian, and somebody chosen by the investors.
+- Each has a hardware wallet of their own, and no one person can reach two of them.
+- The names, the addresses and the rule for replacing a member are public. Replacing one is not possible in this version. With one key lost two
+  members are left. With two lost, no new money can be locked. Withdrawals do not need the council.
+- They practise on testnet first: a lock, a refused lock, a member who does not answer, and a lost key.
+
+### From time locks to real assets
+
+A time lock always gives back what went in, on time. A loan may do neither. The way there has three stages:
+
+1. **Something short and dull,** such as tokenized treasury bills that can be sold within days. The fund learns to buy, value and sell, with little that can go wrong.
+2. **A value from outside.** The answer to "does the fund hold what it owes" needs a price that somebody independent reports, with a rule for a price
+   that is old or missing. Then the fund must be able to write a loss down for everybody equally. The current contract cannot do that.
+3. **Loans.** The length of a round is then set from how fast the assets really pay back, and the reserve from the worst round we expect.
+
+The size of each purchase will probably be visible, because most asset contracts are public. The amounts of the investors would stay encrypted.
+
 ## What the public rehearsal leaves open
 
 A normal round, a shortage and a recovery have run on the [public testnet](../evidence/testnet-run.json), played by one person who
@@ -41,6 +84,14 @@ or 200,000 if exit costs get as much room again as today, instead of 6.9 million
 It has a price. Each move reserves room for the largest deposit until the round closes, so that nobody can probe the total. With today's
 largest deposit of 137,438 USDC only 14 moves would fit in a round. At 10,000 USDC it would be 200, so large holders would need
 several moves. This changes the contract, and so needs a new version, the same tests and proofs again, and an audit.
+
+**What we would choose for real money, not built.** Promise no rate, and pay only what the assets brought in. When an asset comes back with more
+than was paid for it, the extra goes into the same pot as the exit costs, and holders are credited from there at the next closes, in proportion to
+their positions. The contract does this for exit costs already. Nothing has to be put in beforehand, so no money sits idle.
+
+It gives something away. Holders see their own position grow, and so learn what the fund earned for each dollar in it. If the yield of the
+asset is known, they can estimate how much of the fund is invested, though nobody's own amount. Ordinary funds publish that figure, so we think it is
+acceptable, and it should be said openly. It needs the same care with losses as [above](#from-time-locks-to-real-assets).
 
 ## What the council can read
 

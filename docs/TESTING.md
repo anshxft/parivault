@@ -17,6 +17,26 @@
 Run `npm ci` in each folder first, and `forge soldeer install` in `contracts`. The counts of the last run are in
 [tests.json](../evidence/tests.json).
 
+## The arithmetic is proved
+
+A test tries some amounts. For the arithmetic of a round we also have a proof with Z3, for **every** amount up to 3.4 billion USDC, at every one of
+the 4,097 fill ratios and 4,097 credit rates. These are the eight claims:
+
+1. The encrypted division gives the exact share, rounded down, and nothing in it overflows.
+2. The payout share and the exit cost add up to the share that is filled. The cost is at most 6.25% of it.
+3. A round never pays out more than the cash it had.
+4. However many people ask, their payouts add up to no more than the round set aside.
+5. Payouts and returned requests add up to no more than was asked for, less the exit cost.
+6. Besides the exit cost, rounding costs one person less than two millionths of a USDC in a round.
+7. Two people who ask in one round get the same share.
+8. Credits never use more than the exit costs collected, over any number of rounds.
+
+To see that the proof can fail, we give it four wrong rules, such as rounding up. It has to reject each of them, and does.
+
+**What it is not.** It works on formulas that we wrote by hand from the code, and stops when the matching lines of the contract change. It does not
+prove the contract itself, nor the permissions, the encryption, the token or the clock. The result is in [proofs.json](../evidence/proofs.json), and
+`python proofs/prove.py` in `contracts` repeats it in under a minute.
+
 ## What each kind is for
 
 - **Unit and attack tests.** One rule or one attack each. The leaks we found are replayed here.
