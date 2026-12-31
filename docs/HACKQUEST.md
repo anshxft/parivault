@@ -19,6 +19,16 @@ Try the Bank Run Challenge without a wallet. Compare the same decision in a queu
 and Parivault. The two proportional funds pay alike. Zama FHE lets Parivault calculate the split without
 publishing each request.
 
+## Why only FHE works
+
+Equal shares need the total of all requests, and the cash divided by it. A public contract alone can only do that by showing
+the requests. A zero-knowledge proof needs somebody who knows all of them, and a private server has to be trusted with them.
+With FHE the contract adds and divides while every request stays encrypted.
+
+- **Open queue:** everyone sees each request, and being first decides who is paid.
+- **Public equal shares:** the same share for everyone, but each request is public before the round closes.
+- **Parivault:** the same share for everyone, and only you can open your request and your payout.
+
 ## Intended users and adoption
 
 Our first target is a fund administrator who already processes periodic redemptions. We propose a test-token trial
@@ -41,6 +51,9 @@ Time locks stand in for loans, interest is simulated and one operator controls a
 wallets. Before real funds, we need independent operators, external review, reliable asset valuation and a plan
 for service outages. The simulation cannot establish that privacy changes investor behavior.
 
+We found three leaks in our own fund. Two are fixed. The third is open in the live contract: in a quiet round, a council
+member can work out one person's amount from the cash left after two closes. A new version would remove it.
+
 ## Links
 
 - [Website](https://parivault.vercel.app/)
@@ -48,4 +61,5 @@ for service outages. The simulation cannot establish that privacy changes invest
 - [Privacy and access checks](https://parivault.vercel.app/#privacy)
 - [Deployment and evidence](https://parivault.vercel.app/#proof)
 - [V3 fund on BNB testnet](https://testnet.bscscan.com/address/0x633a07ba296Ae35699914A2fb9f289c1DfFA3B83)
+- [The round that was short, on BscScan](https://testnet.bscscan.com/tx/0xfc8613eca3bbde01ff25fb391a7612698ad8f2529ff12b760d1a086263117d45)
 - [Source repository](https://github.com/anshxft/parivault)
