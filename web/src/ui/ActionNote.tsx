@@ -2,6 +2,12 @@ import { EXPLORER } from '../addresses'
 import type { ActionState, Step } from '../fund/useAction'
 import { cn } from '../lib/utils'
 
+/** What to expect while a step lasts, so that a pause does not look like a fault. */
+const HINTS: Record<Step, string> = {
+  encrypt: 'Your amount never leaves this browser unencrypted. The first time can take a minute, while Zama’s public keys download.',
+  confirm: 'Your wallet opens a window of its own. Nothing is sent until you confirm it there.',
+  chain: 'You need not wait here. The result is also kept at the top of this page, for as long as this tab is open.',
+}
 const LABELS: Record<Step, string> = { encrypt: 'Encrypt', confirm: 'Confirm', chain: 'On chain' }
 
 /** Where an action is: the steps it goes through while it runs, then what came of it. */
@@ -28,12 +34,7 @@ export function ActionNote({ stage, step, path, error, done, tx, className }: Ac
           </>
         )}
       </p>
-      {stage && step === 'encrypt' && (
-        <p className="text-[0.95rem] opacity-80">
-          Your amount never leaves this browser unencrypted. The first time can take a minute, while Zama's public keys
-          download.
-        </p>
-      )}
+      {stage && step && <p className="max-w-[60ch] text-[0.95rem] opacity-80">{HINTS[step]}</p>}
     </div>
   )
 }

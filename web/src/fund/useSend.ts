@@ -53,7 +53,7 @@ export function useSend() {
         return write()
       })
       remember(address, hash)
-      stage('Sent. Waiting for BNB testnet to confirm', 'chain', hash)
+      stage('Transaction sent. Waiting for BNB testnet to confirm it', 'chain', hash)
       let replaced = false
       const receipt = await client.waitForTransactionReceipt({ hash, onReplaced: ({ reason }) => { replaced = reason !== 'repriced' } })
       if (receipt.transactionHash !== hash) {

@@ -26,7 +26,7 @@ export function useFundWrites() {
   /** A deposit, a withdrawal and a blank move all send two encrypted amounts through the same call. */
   const move = async (deposit: bigint, withdraw: bigint, stage: Stage) => {
     const userAddress = self()
-    stage('Encrypting both amounts in your browser', 'encrypt')
+    stage('Encrypting in your browser', 'encrypt')
     const { encryptedValues, inputProof } = await encrypt({
       values: [
         { value: deposit, type: 'euint64' },

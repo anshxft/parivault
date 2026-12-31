@@ -65,3 +65,14 @@ test('without a public run the page claims none', async ({ page }) => {
   await expect(page.getByText('Not done yet')).toBeVisible({ timeout: 20_000 })
   await expect(page.getByRole('heading', { name: 'A run on BNB testnet, from start to end' })).toHaveCount(0)
 })
+
+test('the shortage and the keeper are at the top of the proof page, with receipts, even when nothing answers', async ({ page }) => {
+  await page.goto('/#proof')
+  const top = page.getByRole('region', { name: 'Already on the public chain' })
+  await expect(top.getByText('Each was paid 49.22% of what it held.')).toBeVisible()
+  const receipts = await top.getByRole('link').evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? ''))
+  expect(receipts).toHaveLength(6)
+  for (const receipt of receipts) expect(receipt).toMatch(/^https:\/\/testnet\.bscscan\.com\/tx\/0x[0-9a-f]{64}$/)
+  await top.getByRole('button', { name: 'All 35 transactions' }).click()
+  await expect(page.getByRole('heading', { name: 'A run on BNB testnet, from start to end' })).toBeInViewport({ timeout: 15_000 })
+})

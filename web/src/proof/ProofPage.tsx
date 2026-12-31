@@ -7,6 +7,8 @@ import { SiteNav } from '../ui/SiteNav'
 import { VaultHeader } from '../ui/VaultHeader'
 import { Waiting } from '../ui/Waiting'
 
+import { Happened } from './Happened'
+
 const Checks = lazy(latest(() => import('./Checks')))
 
 /** Everything a stranger can check about the live fund, without a wallet. */
@@ -23,6 +25,7 @@ export default function ProofPage() {
         </p>
       </VaultHeader>
       <main tabIndex={-1} className="mx-auto max-w-7xl px-5 py-16 sm:px-8 md:py-24">
+        <Happened />
         <Suspense fallback={<Asking />}>
           {settled ? <Checks onCrowd={setCrowd} /> : <Asking />}
         </Suspense>

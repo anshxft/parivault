@@ -14,6 +14,7 @@ import { SightTable } from '../ui/SightTable'
 import { AFTER } from '../lib/places'
 import { SiteFooter } from '../ui/SiteFooter'
 import { SiteNav } from '../ui/SiteNav'
+import { Glance } from './Glance'
 import { FACTS, ROLES, sightOf, stateOf, tally, whoElse, type Fact, type Role } from './rules'
 import { ACCESS_LIST, STRANGER, useProbes } from './useProbes'
 
@@ -33,6 +34,7 @@ export default function PrivacyPage() {
         <SiteNav />
         <Eyes />
         <main tabIndex={-1} className="mx-auto max-w-7xl px-5 py-16 sm:px-8 md:py-24">
+          <Glance />
           <Openings />
           <LiveList />
           <section aria-labelledby="matrix" className="mt-24">

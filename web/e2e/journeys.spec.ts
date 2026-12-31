@@ -153,6 +153,7 @@ test('every slider has a name', async ({ page }) => {
 test('the foot of each page leads through the tour, without a wallet', async ({ page }) => {
   await page.goto('/#challenge')
   for (const [link, title] of [
+    ['Run a whole crowd', 'Parivault, the bank run lab'],
     ['See what the blockchain reveals', 'Parivault, who can see what'],
     ['Verify a real settlement', 'Parivault, check the fund yourself'],
     ['Explore the live fund', 'Parivault, the live fund'],
@@ -162,6 +163,23 @@ test('the foot of each page leads through the tour, without a wallet', async ({ 
     await expect(page.getByRole('heading', { level: 1 })).toBeInViewport()
   }
   await expect(page.getByRole('contentinfo').locator('a[aria-current="page"][href="#fund"]')).toHaveCount(1)
+})
+
+test('the home page shows the whole way through, in the same order as the foot of the page', async ({ page }) => {
+  await page.goto('/')
+  const way = page.getByRole('navigation', { name: 'The way through' }).getByRole('link')
+  await expect(way).toHaveCount(5)
+  expect(await way.evaluateAll((links) => links.map((link) => link.getAttribute('href')))).toEqual(['#challenge', '#lab', '#privacy', '#proof', '#fund'])
+  await way.nth(1).click()
+  await expect(page).toHaveTitle('Parivault, the bank run lab')
+})
+
+test('three people see the same round at a glance, and the limit is said beside it', async ({ page }) => {
+  await page.goto('/#privacy')
+  const glance = page.getByRole('region', { name: 'You, the council, everyone' })
+  await expect(glance.getByRole('row', { name: /^What you asked for/ })).toHaveText(/Only you\s*Hidden\s*Hidden/)
+  await expect(glance.getByRole('row', { name: /^The cash there is right now/ })).toHaveText(/Hidden\s*Hidden\s*Hidden/)
+  await expect(glance.getByText(/the council can work out more/)).toBeVisible()
 })
 
 test('one request is followed from the browser to the payout, and only its owner sees amounts', async ({ page }) => {

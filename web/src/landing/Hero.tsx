@@ -9,6 +9,7 @@ import { Written } from '../motion/Written'
 import { Clip } from '../ui/Clip'
 import { vaultFile } from '../vault/file'
 import { PillLink } from '../ui/PillLink'
+import { TourNav } from '../ui/TourNav'
 import { RoundStatus } from './RoundStatus'
 
 const SECRETS = ['withdrawals.', 'deposits.', 'balances.']
@@ -54,6 +55,10 @@ export function Hero() {
         <div className="lg:col-start-1 lg:row-start-3">
           <RoundStatus />
         </div>
+      </div>
+      <div className="mx-auto mt-12 max-w-[90rem] px-5 sm:px-8">
+        <p className="mb-4 text-lg font-semibold">Five stops, no wallet needed</p>
+        <TourNav label="The way through" />
       </div>
       <Mosaic />
     </section>

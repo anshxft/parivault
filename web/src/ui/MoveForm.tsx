@@ -12,11 +12,11 @@ type Direction = 'deposit' | 'withdraw'
 /** MAX_DEPOSIT in Parivault.sol. A larger deposit would go through on chain but move nothing. */
 const MAX_DEPOSIT = 1n << 37n
 const COPY = {
-  deposit: { tab: 'Deposit', submit: 'Deposit', done: 'Move confirmed. Show your private amounts to check the deposit.' },
+  deposit: { tab: 'Deposit', submit: 'Deposit', done: 'Your move is confirmed. Show your private amounts to check the deposit.' },
   withdraw: {
     tab: 'Withdraw',
     submit: 'Request withdrawal',
-    done: 'Move confirmed. Check your private request and collect after the round closes.',
+    done: 'Your move is confirmed. Now wait for the round to close, then collect your payout.',
   },
 } as const
 const DIRECTIONS = (['deposit', 'withdraw'] as const).map((value) => ({ value, label: COPY[value].tab }))

@@ -19,7 +19,7 @@ export type TestnetRun = {
   rounds?: PlayedRound[]
   books?: { putIn: string; received: string; stillInFund: string; balanced: boolean; interestAtMost: string }
   readBySomeoneElse?: { denied: boolean }
-  transactions: { what: string; hash: string; block: number; gasUsed: number; succeeded: boolean }[]
+  transactions: { step: string; what: string; hash: string; block: number; gasUsed: number; succeeded: boolean }[]
 }
 /** What was asked for beyond what the wallets put in: the simulated interest they had earned by then, which `held` leaves out. */
 export function interestIn({ held, totals }: PlayedRound): bigint {

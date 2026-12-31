@@ -52,13 +52,13 @@ export function Holdings({ holder, walletHandle, closesIn, onChange }: Props) {
       <PrivateAmounts rows={rows} unlockLabel="Show my amounts" />
       {(holder.movedThisRound || holder.payoutReady) && (
         <div className="mt-6 rounded-2xl bg-sky p-5">
-          <p className="font-semibold">{holder.payoutReady ? 'Your round has closed' : 'Your move is in this round'}</p>
+          <p className="font-semibold">{holder.payoutReady ? 'You can collect now' : closesIn > 0 ? 'Waiting for the round to close' : 'The time is up, and the round has to be closed'}</p>
           <p className="mt-1 max-w-[46ch] text-ink/85">
             {holder.payoutReady
-              ? 'Collect to get your share of what you asked for. Everyone in the round gets the same share.'
+              ? 'Your round has closed. Collect to get your share of what you asked for. Everyone in the round gets the same share.'
               : closesIn > 0
-                ? `If you asked to withdraw, you can collect once the round closes. It can close in ${clock(closesIn)}.`
-                : 'If you asked to withdraw, you can collect as soon as somebody closes the round. You can do it above.'}
+                ? `Your move is in this round, which can close in ${clock(closesIn)}. If you asked to withdraw, you can collect after that.`
+                : 'Anyone can do it, also you, at the top of this page. If you asked to withdraw, you can collect right after.'}
           </p>
           <Journey steps={['Sent', 'Round closes', 'Collect', 'In your wallet']} at={holder.payoutReady ? 2 : 1} />
           {holder.payoutReady && (

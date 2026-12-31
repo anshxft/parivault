@@ -10,7 +10,7 @@ import { interestIn, sharesOf, type TestnetRun } from '../src/proof/run.ts'
 import { FACTS, ROLES, sightOf, stateOf, tally } from '../src/privacy/rules.ts'
 
 test('the tour leads from one stop to the next, and never to the page you are on', () => {
-  const pages = ['home', 'challenge', 'privacy', 'proof'] as const
+  const pages = ['home', 'challenge', 'lab', 'privacy', 'proof'] as const
   assert.deepEqual(pages.map((page) => AFTER[page].href), TOUR.map(({ href }) => href))
   for (const [page, { href }] of Object.entries(AFTER)) assert.notEqual(href, `#${page}`)
 })

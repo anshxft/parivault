@@ -11,6 +11,8 @@ import { useEvidence, type EvidenceIndex } from './useEvidence'
 
 const time = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 const TITLES = { normal: 'A normal round', shortage: 'The run', recovery: 'The recovery' }
+/** The step of the run that closed each round, as the keeper names it. */
+const CLOSES = { normal: 'closeNotice', shortage: 'closeRun', recovery: 'closeRecovery' }
 const usdc = (text: string) => `${money(BigInt(text))} USDC`
 
 /** The one story played on the public network. The page says nothing about it until the file is there. */
@@ -41,7 +43,7 @@ function Played({ run: { rounds = [], books, readBySomeoneElse, transactions } }
   return (
     <>
       <ol className="mt-10 grid gap-y-12">
-        {rounds.map((round) => <Round key={round.name} round={round} />)}
+        {rounds.map((round) => <Round key={round.name} round={round} receipt={transactions.find(({ step }) => step === CLOSES[round.name])?.hash} />)}
       </ol>
       <div className="mt-12 grid gap-x-16 gap-y-8 border-t-2 border-ink pt-5 md:grid-cols-2">
         <div>
@@ -71,7 +73,7 @@ function Played({ run: { rounds = [], books, readBySomeoneElse, transactions } }
   )
 }
 
-function Round({ round }: { round: PlayedRound }) {
+function Round({ round, receipt }: { round: PlayedRound; receipt: string | undefined }) {
   const { name, walletsThatMoved, closedAt, fundHeldEnough, payouts } = round
   return (
     <li className="grid gap-x-16 gap-y-5 border-t-2 border-ink pt-5 md:grid-cols-[1fr_2fr]">
@@ -83,6 +85,11 @@ function Round({ round }: { round: PlayedRound }) {
         <p className={cn('mt-3 max-w-[34ch] font-medium', fundHeldEnough === false && 'text-alert')}>
           {fundHeldEnough === undefined ? 'Whether the fund held what it owed is not readable yet.' : fundHeldEnough ? 'The fund held everything it owed.' : 'The fund held less than it owed.'}
         </p>
+        {receipt && (
+          <a href={`${EXPLORER}/tx/${receipt}`} aria-label={`See round ${round.round} close on BscScan`} className="mt-1 inline-flex min-h-11 items-center font-medium underline underline-offset-4">
+            See it close on BscScan
+          </a>
+        )}
       </div>
       {name === 'shortage' ? <Shares shares={sharesOf(round)} same={round.sameShare} /> : <Payout who={name === 'normal' ? 'second' : 'manager'} payouts={payouts} name={name} />}
     </li>

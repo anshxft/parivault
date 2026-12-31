@@ -146,7 +146,7 @@ function Desk({ account, state, ledger, now, refreshFund }: DeskProps) {
 type Standing = { isSetUp: boolean; payoutReady: boolean; moved: boolean; over: boolean }
 
 function nextStep({ isSetUp, payoutReady, moved, over }: Standing): string {
-  if (payoutReady) return 'collect your payout. Your round has closed.'
+  if (payoutReady) return 'collect your payout. Your round has closed, so you can do it now.'
   if (!isSetUp) return 'finish setting up your wallet.'
   if (over) return 'close the round above. Its time is up, and it takes no more moves.'
   if (moved) return 'wait for the round to close. You can still add to your move.'

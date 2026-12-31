@@ -92,7 +92,14 @@ function evidence() {
   const { contracts } = read('tests.json')
   const { fund, complete, rounds, readBySomeoneElse, transactions } = read('testnet-run.json')
   const shortage = rounds?.find(({ name }: { name: string }) => name === 'shortage')
-  return { contractTests: contracts.passed, run: complete && shortage ? { fund, shortage, refused: readBySomeoneElse?.denied === true, transactions: transactions.length } : null }
+  const { job } = read('keeper-run.json')
+  const hashes = (wanted: string): string[] => transactions.filter(({ step }: { step: string }) => step === wanted).map(({ hash }: { hash: string }) => hash)
+  const receipts = { locked: hashes('startLock')[0], closed: hashes('closeRun')[0], paid: hashes('collect') }
+  return {
+    contractTests: contracts.passed,
+    run: complete && shortage ? { fund, shortage, refused: readBySomeoneElse?.denied === true, transactions: transactions.length, receipts } : null,
+    keeper: job.succeeded ? { round: job.round, hash: job.hash } : null,
+  }
 }
 
 export default defineConfig(({ mode }) => {

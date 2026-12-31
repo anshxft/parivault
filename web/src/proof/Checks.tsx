@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { EXPLORER, FUND, IS_DEPLOYED } from '../addresses'
 import { explain } from '../fund/errors'
 import { useFund } from '../fund/useFund'
+import { goTo } from '../lib/goTo'
 import { SHOWN, useLedger, type PastRound } from '../fund/useLedger'
 import { Providers } from '../Providers'
 import { Button } from '../ui/Button'
@@ -82,20 +83,11 @@ const PARTS = [
   { id: 'limits', name: 'What it does not prove' },
 ]
 
-/** Jumps within the page. Buttons, because an address after # belongs to a page of its own here. */
 function Contents() {
-  const go = (id: string) => {
-    const heading = document.getElementById(id)
-    if (!heading) return
-    heading.tabIndex = -1
-    heading.style.scrollMarginTop = '7rem'
-    heading.focus({ preventScroll: true })
-    heading.scrollIntoView()
-  }
   return (
     <nav aria-label="On this page" className="mb-14 flex flex-wrap gap-2">
       {PARTS.map(({ id, name }) => (
-        <button key={id} type="button" onClick={() => go(id)} className="press min-h-11 cursor-pointer rounded-full border border-ink/25 px-4 font-medium transition-[border-color,transform] duration-160 hover:border-ink">
+        <button key={id} type="button" onClick={() => goTo(id)} className="press min-h-11 cursor-pointer rounded-full border border-ink/25 px-4 font-medium transition-[border-color,transform] duration-160 hover:border-ink">
           {name}
         </button>
       ))}
