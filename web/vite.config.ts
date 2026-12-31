@@ -27,7 +27,9 @@ function sharePicture(site: string | undefined): Plugin {
   return {
     name: 'share-picture',
     transformIndexHtml() {
-      if (!site) return []
+      // At the end: a browser looks for the charset in the first 1024 bytes only.
+      const facts = { tag: 'script', injectTo: 'head' as const, attrs: { type: 'application/ld+json' }, children: JSON.stringify(aboutTheSite(site && new URL('/', site).href)) }
+      if (!site) return [facts]
       const picture = new URL(marked('share.jpg'), site).href
       return [
         { tag: 'link', attrs: { rel: 'canonical', href: new URL('/', site).href } },
@@ -37,15 +39,14 @@ function sharePicture(site: string | undefined): Plugin {
         { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
         { tag: 'meta', attrs: { property: 'og:image:alt', content: 'A kingfisher in dark blue and pink glass, and the words: Private balances. Fair settlement.' } },
         { tag: 'meta', attrs: { name: 'twitter:image', content: picture } },
-        // At the end: a browser looks for the charset in the first 1024 bytes only.
-        { tag: 'script', injectTo: 'head', attrs: { type: 'application/ld+json' }, children: JSON.stringify(aboutTheSite(new URL('/', site).href)) },
+        facts,
       ]
     },
   }
 }
 
 /** The same facts for search engines. Data, not code: the rules in vercel.json still stop every script in the page. */
-const aboutTheSite = (url: string) => ({
+const aboutTheSite = (url: string | undefined) => ({
   '@context': 'https://schema.org',
   '@graph': [
     { '@type': 'WebSite', name: 'Parivault', url, description: 'A fund with encrypted withdrawals on BNB testnet, with play money.' },
