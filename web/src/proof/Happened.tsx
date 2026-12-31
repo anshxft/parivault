@@ -24,7 +24,7 @@ export function Happened() {
             Half of the cash was locked and three wallets asked for everything.{' '}
             {same && <strong>Each was paid {same} of what it held.</strong>} One person played all three.
           </p>
-          <PillLink href={`${EXPLORER}/tx/${receipts.closed}`} className="mt-5">See the round on BscScan</PillLink>
+          <PillLink href={`${EXPLORER}/tx/${receipts.closed}`} className="mt-5">See it on BscScan</PillLink>
           <ul className="mt-3 flex flex-wrap gap-x-6">
             <li><a className={LINK} href={`${EXPLORER}/tx/${receipts.locked}`}>The lock before it</a></li>
             {receipts.paid.map((hash, i) => <li key={hash}><a className={LINK} href={`${EXPLORER}/tx/${hash}`}>Payout {i + 1}</a></li>)}

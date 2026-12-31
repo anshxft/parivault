@@ -45,7 +45,7 @@ It is built for the Zama Developer Program, Season 6. The name joins *pari passu
 | [![The proof page](docs/images/proof.webp)](https://parivault.vercel.app/#proof) | [![The lab](docs/images/lab.webp)](https://parivault.vercel.app/#lab) |
 | Each answer is asked for while you look. | Many people over many rounds, in your browser. |
 
-<img src="docs/images/phones.webp" alt="The home page, the challenge and the proof page on a phone" width="100%" />
+<img src="docs/images/phones.webp" alt="The home page, the challenge, the proof page and the live fund on a phone" width="100%" />
 
 ## The problem
 
