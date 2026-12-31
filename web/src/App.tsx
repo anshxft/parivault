@@ -134,7 +134,7 @@ function Desk({ account, state, ledger, now, refreshFund }: DeskProps) {
         <div className="rounded-[1.75rem] bg-white p-6 sm:p-9">
           {ready.complete ? <MoveForm over={over} others={holder.othersMoved} minCrowd={state.minCrowd} onMoved={refresh} /> : <WalletSteps ready={ready} />}
         </div>
-        <Holdings holder={holder} walletHandle={ready.walletHandle} closesIn={closesIn} onChange={refresh} />
+        <Holdings holder={holder} walletHandle={ready.walletHandle} closesIn={now === undefined ? undefined : closesIn} onChange={refresh} />
       </div>
       {ledger && (
         <CouncilDesk council={ledger.manager} account={account} round={state.round} lastRound={ledger.rounds?.[0]} minCrowd={state.minCrowd} now={now} onChange={refresh} />

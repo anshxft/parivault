@@ -77,7 +77,7 @@ function Kinds({ round, heldEnough, transactions }: { round: number; heldEnough:
     <dl className="mx-auto mt-16 grid max-w-[84rem] grid-cols-2 gap-3 max-sm:-mx-2 sm:gap-5 lg:grid-cols-4">
       {kinds.map(({ kind, figure, what }) => (
         <Drawn key={kind}>
-          <dt className="shelf flex min-h-14 items-center px-3.5 py-2.5 font-mono text-[0.8rem] leading-tight sm:px-5 sm:text-[0.95rem]"><Written>{kind}</Written></dt>
+          <dt className="shelf flex min-h-14 items-center px-3.5 py-2.5 font-mono text-[0.875rem] leading-tight sm:px-5 sm:text-[0.95rem]"><Written>{kind}</Written></dt>
           <dd>
             <p className="shelf display px-3.5 py-5 text-5xl leading-none sm:px-5"><Rolling>{figure}</Rolling></p>
             <Written as="p" className="max-w-[42ch] px-3.5 py-4 leading-normal text-ink/90 sm:px-5">{what}</Written>

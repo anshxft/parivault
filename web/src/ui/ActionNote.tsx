@@ -5,8 +5,8 @@ import { cn } from '../lib/utils'
 /** What to expect while a step lasts, so that a pause does not look like a fault. */
 const HINTS: Record<Step, string> = {
   encrypt: 'Your amount never leaves this browser unencrypted. The first time can take a minute, while Zama’s public keys download.',
-  confirm: 'Your wallet opens a window of its own. Nothing is sent until you confirm it there.',
-  chain: 'You need not wait here. The result is also kept at the top of this page, for as long as this tab is open.',
+  confirm: 'Your wallet will ask you to confirm. Nothing is sent before you do.',
+  chain: 'This can take a little while. The result is also kept at the top of this page, for as long as this tab is open.',
 }
 const LABELS: Record<Step, string> = { encrypt: 'Encrypt', confirm: 'Confirm', chain: 'On chain' }
 

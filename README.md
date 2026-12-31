@@ -53,10 +53,10 @@ Seeing others leave can accelerate a run. On 9 March 2023 Silicon Valley Bank
 [lost over $40 billion in deposits](https://www.federalreserve.gov/publications/2023-April-SVB-Executive-Summary.htm) in
 one day. In a public first-come, first-served queue, everyone can watch withdrawal requests arrive. Early requests can exhaust the cash.
 
-Take a tokenized private credit fund, with invented numbers. It owes its investors 10 million USDC. It has 2 million in cash, and
-8 million is lent to companies that repay next month. Investors may ask for cash until Friday evening. This Friday they ask for 4 million.
+Take a tokenized private credit fund, with invented numbers. It owes its investors 10 million USDC. It has 2.5 million in cash,
+and 7.5 million is lent to companies that repay next month. Investors may ask for cash until Friday evening. This Friday they ask for 5 million.
 
-- **In an open queue** the first 2 million of requests are paid in full, and the rest get nothing until the loans come back. Whoever
+- **In an open queue** the first 2.5 million of requests are paid in full, and the rest get nothing until the loans come back. Whoever
   watches the queue learns who needs money, and has a reason to ask first.
 - **In Parivault** the requests are collected until Friday evening and stay encrypted. Everyone is paid about 49% of what they asked for,
   which is half less the exit cost. The rest stays theirs, and they can ask again when the borrowers have repaid.

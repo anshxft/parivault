@@ -21,7 +21,7 @@ const KEEPER_JOB = '0x940b3cbb0bc7ff776da5da2f94ce696532c07864bfd02395a609ccdff8
 const timestamp = (ms: number) => new Date(ms).toISOString().replace('T', ' ').slice(0, 19) + ' UTC'
 
 const ICONS = { loading: CircleNotchIcon, pending: ClockIcon, verified: CheckCircleIcon, unavailable: QuestionIcon, stale: WarningIcon, failed: WarningIcon }
-const LINK = 'inline-block py-0.5 font-medium break-all underline underline-offset-4'
+const LINK = 'inline-block py-1.5 font-medium break-all underline underline-offset-4'
 
 /** What the chain, Sourcify, Zama and the hosted keeper say right now. A check that has no answer says so. */
 export function StatusList({ ledger, failed, minCrowd }: { ledger: Ledger | undefined; failed: boolean; minCrowd: number }) {

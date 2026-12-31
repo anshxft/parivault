@@ -1,4 +1,4 @@
-const PATIENCE_MS = 10_000
+const PATIENCE_MS = 30_000
 
 /** Jumps to a heading within the page. An address after # belongs to a page of its own here, so this is for buttons. */
 function jump(id: string): boolean {

@@ -15,8 +15,8 @@ import { PrivateAmounts } from './PrivateAmounts'
 type Props = {
   holder: ReturnType<typeof useHolder>
   walletHandle: Hex | undefined
-  /** Seconds until this round may close. */
-  closesIn: number
+  /** Seconds until this round may close. Missing while the time of the chain is not known. */
+  closesIn: number | undefined
   onChange: () => Promise<void>
 }
 
@@ -52,10 +52,12 @@ export function Holdings({ holder, walletHandle, closesIn, onChange }: Props) {
       <PrivateAmounts rows={rows} unlockLabel="Show my amounts" />
       {(holder.movedThisRound || holder.payoutReady) && (
         <div className="mt-6 rounded-2xl bg-sky p-5">
-          <p className="font-semibold">{holder.payoutReady ? 'You can collect now' : closesIn > 0 ? 'Waiting for the round to close' : 'The time is up, and the round has to be closed'}</p>
+          <p className="font-semibold">{holder.payoutReady ? 'You can collect now' : closesIn === undefined || closesIn > 0 ? 'Waiting for the round to close' : 'The time is up, and the round has to be closed'}</p>
           <p className="mt-1 max-w-[46ch] text-ink/85">
             {holder.payoutReady
               ? 'Your round has closed. Collect to get your share of what you asked for. Everyone in the round gets the same share.'
+              : closesIn === undefined
+                ? 'Your move is in this round. If you asked to withdraw, you can collect once it has closed.'
               : closesIn > 0
                 ? `Your move is in this round, which can close in ${clock(closesIn)}. If you asked to withdraw, you can collect after that.`
                 : 'Anyone can do it, also you, at the top of this page. If you asked to withdraw, you can collect right after.'}
