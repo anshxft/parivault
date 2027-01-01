@@ -31,7 +31,7 @@
     "react-dom": "^19.2.8",
     "tailwind-merge": "^3.7.0",
     "tailwindcss": "^4.3.3",
-    "three": "^0.186.1",
+    "three": "^0.188.0",
     "viem": "^2.58.15",
     "wagmi": "^3.7.12"
   },
@@ -40,7 +40,7 @@
     "@types/node": "^24.13.3",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
-    "@types/three": "^0.186.0",
+    "@types/three": "^0.188.0",
     "@vitejs/plugin-react": "^6.1.1",
     "axe-core": "^4.14.1",
     "oxlint": "^1.81.0",
