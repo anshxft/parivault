@@ -15,7 +15,7 @@ def reset():
     world = bpy.data.worlds.new("World")
     scene.world = world
     world.use_nodes = True
-    world.node_tree.nodes["Background"].inputs[0].default_value = (0.26, 0.33, 0.48, 1)
+    world.node_tree.nodes["Background"].inputs[0].default_value = (0.34, 0.37, 0.43, 1)
     return scene
 
 
@@ -169,7 +169,7 @@ def lamp(name, off, on, strength):
     return material
 
 
-BLUE = (0.012, 0.1, 0.92)
+AMBER = (1.0, 0.52, 0.16)  # the light of everything that is lit
 
 
 def materials():
@@ -178,12 +178,12 @@ def materials():
         "aluminium": metal("Aluminium", (0.78, 0.81, 0.86), 0.27, grain=0.03),
         "turned": metal("Turned", (0.74, 0.78, 0.84), 0.24, "radial", 0.05),
         "polished": metal("Polished", (0.88, 0.9, 0.94), 0.07, grain=0.015),
-        "navy": metal("Navy", (0.018, 0.038, 0.085), 0.31, grain=0.03),
-        "anodised": metal("Anodised", (0.008, 0.018, 0.04), 0.4, grain=0.04),
-        "glass": enamel("Glass", (0.004, 0.016, 0.055), 0.05),
-        "blue": enamel("Blue", (0.012, 0.075, 0.72), 0.22),
-        "lamp": lamp("Lamp", (0.3, 0.34, 0.4), BLUE, 3.2),
-        "light": glow("Light", (0.05, 0.22, 1.0), 4),
+        "graphite": metal("Navy", (0.034, 0.036, 0.042), 0.31, grain=0.03),
+        "anodised": metal("Anodised", (0.013, 0.014, 0.017), 0.4, grain=0.04),
+        "glass": enamel("Glass", (0.01, 0.011, 0.014), 0.05),
+        "bronze": enamel("Blue", (0.42, 0.25, 0.085), 0.22),
+        "lamp": lamp("Lamp", (0.34, 0.33, 0.31), AMBER, 2.6),
+        "light": glow("Light", (1.0, 0.56, 0.2), 3),
     }
 
 

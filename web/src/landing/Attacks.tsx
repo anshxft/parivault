@@ -7,8 +7,8 @@ import { Swipe } from '../ui/Swipe'
 import { FINDINGS, FORK_TESTS, LIVE_VERSION } from './findings'
 
 const CHECKS: { count: string; what: string; color: string; shape: Shape }[] = [
-  { count: String(__EVIDENCE__.contractTests), what: 'contract tests, with both attacks among them', color: 'bg-dusk', shape: 'rings' },
-  { count: String(FORK_TESTS), what: 'more tests against a copy of the live chain', color: 'bg-cobalt text-paper', shape: 'dome' },
+  { count: String(__EVIDENCE__.contractTests), what: 'contract tests, with both attacks among them', color: 'bg-sand', shape: 'rings' },
+  { count: String(FORK_TESTS), what: 'more tests against a copy of the live chain', color: 'bg-bronze text-paper', shape: 'dome' },
   { count: '0', what: 'outside audits so far. This is testnet software', color: 'bg-white', shape: 'wedge' },
 ]
 

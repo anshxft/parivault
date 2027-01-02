@@ -110,7 +110,7 @@ function Line({ fact, role, open, onTry }: { fact: Fact; role: Role; open: boole
     <li className="grid items-center gap-x-8 gap-y-2 py-3.5 md:grid-cols-[1.25fr_1fr_auto]">
       <p>
         {fact.what}
-        <span className="mt-0.5 block text-[0.95rem] font-semibold text-cobalt">{stateOf(fact, role)}</span>
+        <span className="mt-0.5 block text-[0.95rem] font-semibold text-bronze-deep">{stateOf(fact, role)}</span>
       </p>
       <p className="font-semibold">
         {mayRead ? fact.value : <Hidden />}
@@ -153,7 +153,7 @@ function Openings() {
       <h2 id="openings" className="title max-w-[18ch]"><Written>What opens, and when</Written></h2>
       <ol className="mt-10 grid gap-x-8 gap-y-8 md:grid-cols-2 lg:grid-cols-4">
         {OPENINGS.map(({ title, points }, i) => (
-          <li key={title} className={cn('border-t-4 pt-4', i === OPENINGS.length - 1 ? 'border-ink' : 'border-cobalt')}>
+          <li key={title} className={cn('border-t-4 pt-4', i === OPENINGS.length - 1 ? 'border-ink' : 'border-bronze')}>
             <h3 className="text-xl font-semibold">{title}</h3>
             {points.map((point) => <p key={point} className="mt-2 max-w-[38ch] leading-relaxed">{point}</p>)}
           </li>
@@ -236,7 +236,7 @@ function Limits() {
   return (
     <section aria-labelledby="leaks" className="mt-24">
       <h2 id="leaks" className="title max-w-[16ch]"><Written>What still shows</Written></h2>
-      <ul className="mt-6 grid max-w-[64ch] list-disc gap-3 pl-5 text-lg leading-relaxed marker:text-cobalt">
+      <ul className="mt-6 grid max-w-[64ch] list-disc gap-3 pl-5 text-lg leading-relaxed marker:text-bronze">
         <li>Your address and the time of each move. If your wallet has your name on it, people know that you did something.</li>
         <li>Whoever withdraws even a little learns the share that was paid, and so whether that round was short.</li>
         <li>In a quiet round, someone with a very large position can work out a single deposit made beside theirs.</li>

@@ -23,7 +23,7 @@ export function GoToConnect() {
     <button
       type="button"
       onClick={goToConnect}
-      className="min-h-11 cursor-pointer rounded-full bg-cobalt px-5 font-semibold text-paper transition-transform duration-160 press in-[.on-dark]:bg-paper in-[.on-dark]:text-ink"
+      className="min-h-11 cursor-pointer rounded-full bg-action px-5 font-semibold text-paper transition-transform duration-160 press in-[.on-dark]:bg-paper in-[.on-dark]:text-ink"
     >
       Connect
     </button>

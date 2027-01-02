@@ -1,6 +1,6 @@
 import { expect, openLanding, test, wholePage } from './setup'
 
-test('the first screen shows the glass bird, and the vault waits below', async ({ page, hasTouch }) => {
+test('the first screen shows the glass bird', async ({ page, hasTouch }) => {
   await openLanding(page)
   // Phones get a light floating picture of the bird in place of the film.
   if (hasTouch) await expect(page.locator('main img[src*="/vault/hero-still.webp?v="]')).toBeInViewport()
@@ -31,9 +31,8 @@ test('every rendered file has an address that changes with its content', async (
   page.on('request', (request) => asked.push(new URL(request.url()).pathname + new URL(request.url()).search))
   await openLanding(page)
   await wholePage(page)
-  await page.locator('canvas').first().scrollIntoViewIfNeeded()
-  await expect.poll(() => asked.filter((path) => /^\/vault\/(wide|tall)\//.test(path)).length).toBeGreaterThan(1)
   const rendered = asked.filter((path) => path.startsWith('/vault/'))
+  expect(rendered.length).toBeGreaterThan(3)
   expect(rendered.filter((path) => !/\?v=[0-9a-f]{10}$/.test(path))).toEqual([])
 })
 
@@ -68,7 +67,7 @@ test('a phone keeps its own scroll', async ({ page, hasTouch }) => {
   await expect(page.locator('html.lenis')).toHaveCount(0)
 })
 
-test('on a phone the story of the vault comes step by step', async ({ page, hasTouch }) => {
+test('on a phone the story of the crowd comes step by step', async ({ page, hasTouch }) => {
   test.skip(!hasTouch, 'only for touch screens')
   await openLanding(page)
   await wholePage(page)

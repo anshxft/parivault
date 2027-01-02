@@ -14,9 +14,9 @@ import { Opening } from './Opening'
 import { PublicRound } from './PublicRound'
 import { Questions } from './Questions'
 import { RoundSteps } from './RoundSteps'
-import { VaultStory } from './VaultStory'
+import { CrowdStory } from './CrowdStory'
 
-const LATER = [VaultStory, LinePosition, PublicRound, OneRequest, CardStack, RoundSteps, CouncilLock, Attacks, Questions]
+const LATER = [CrowdStory, LinePosition, PublicRound, OneRequest, CardStack, RoundSteps, CouncilLock, Attacks, Questions]
 const NEXT_MS = 40
 
 /**

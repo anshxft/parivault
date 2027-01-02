@@ -25,17 +25,18 @@ always run `git pull --rebase` right before the push. If both changed the same l
 
 ## Keep as it is
 
-- The name, the colours in `web/src/index.css`, the Host Grotesk and DM Mono typefaces, the vault door, its films and
-  the scroll scenes. The look since December 2026 is warm white, sky blue and cobalt, with a smooth navy and aluminium vault.
+- The name, the colours in `web/src/index.css`, the Host Grotesk and DM Mono typefaces, the vault door, the crowd in
+  `web/src/crowd` and the other scroll scenes. The look since January 2027 is warm white, pale sky blue, graphite and bronze. Sky
+  is the only blue, buttons are graphite, and bronze is the one accent. The vault is graphite and aluminium. Do not bring back cobalt or pink.
   The home page opens with the logo in glass, and not with the vault. Do not bring back the green colours, the old door
   with a wheel or the old logo, an equals sign.
-- The logo is a kingfisher: a black head with blue light on its back, and a rose breast. It has one outline, in
+- The logo is a kingfisher: a black head with light on its back, and a bronze breast. It has one outline, in
   `web/src/ui/Mark.tsx`, `brand/mark.svg` and `blender/bird.py`. Change all three together, or none.
 - The page addresses: `#demo`, `#challenge`, `#lab`, `#privacy`, `#proof`, `#fund`, and the section ids on the home page.
 - What each role can see. No feature may reveal an amount, a direction, the live cash or a total over fewer than three wallets, in
   the interface, in a log or in a public file.
 
-- Words, frames and numbers that come into view are written in pink and dry as ink, on phones too: `web/src/motion/Written.tsx`,
+- Words, frames and numbers that come into view are written in bronze and dry as ink, on phones too: `web/src/motion/Written.tsx`,
   `Drawn.tsx` and `Rolling.tsx`. On a phone the steps of a round and the security cards are swiped sideways: `web/src/ui/Swipe.tsx`.
 
 ## Only claim what is proven

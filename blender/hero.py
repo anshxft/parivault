@@ -1,4 +1,4 @@
-"""The object at the top of the home page: the logo in glass, a kingfisher with a dark head and a rose breast.
+"""The object at the top of the home page: the logo in glass, a kingfisher with a dark head and a bronze breast.
 
 It has no background. publish.sh lays it on the colour of the page, so it floats there without a frame.
 
@@ -48,7 +48,7 @@ def fading(name, stops, start, end, metallic, roughness, light=0.0):
         step.position, step.color = at, (*color, 1)
     for one, two in ((where.outputs["Object"], along.inputs[0]), (along.outputs["Value"], shift.inputs[0]), (shift.outputs[0], ramp.inputs[0]), (ramp.outputs[0], shader.inputs["Base Color"]), (ramp.outputs[0], shader.inputs["Emission Color"])):
         tree.links.new(one, two)
-    shader.inputs["Emission Strength"].default_value = light  # a little of its own, so that the pink stays pink in a blue room
+    shader.inputs["Emission Strength"].default_value = light  # a little of its own, so that the bronze does not go grey in a cool room
     return material
 
 
@@ -90,14 +90,14 @@ def build():
     scene.cycles.film_transparent_glass = True
     scene.cycles.transmission_bounces = 10
     scene.cycles.max_bounces = 12
-    scene.view_settings.view_transform = "Standard"  # keeps the blue as strong as the buttons on the page
+    scene.view_settings.view_transform = "Standard"  # keeps the colours as strong as they are chosen here
     scene.view_settings.look = "None"
     scene.view_settings.exposure = -0.35
-    room((0.01, 0.02, 0.08), (0.16, 0.25, 0.58), (1.5, 1.8, 2.3), (1.25, 1.27, 1.3))
-    smoke = tinted("Smoke", (0.42, 0.62, 1.0), 0.32)
-    rose = tinted("Rose", (1.0, 0.72, 0.84), 0.22)
-    ink = fading("Ink", ((0, (0.13, 0.33, 0.8)), (0.28, (0.014, 0.04, 0.11)), (0.62, (0.002, 0.005, 0.012))), (72, 20), (38, 44), 0.6, 0.36, 0.12)
-    pink = fading("Pink", ((0, (0.35, 0.58, 1.0)), (0.32, (0.72, 0.42, 0.8)), (0.62, (1.0, 0.42, 0.62)), (1, (0.95, 0.32, 0.53))), (72, 44), (50, 92), 0.15, 0.34, 0.35)
+    room((0.02, 0.022, 0.03), (0.3, 0.34, 0.42), (1.6, 1.68, 1.85), (1.25, 1.27, 1.3))
+    smoke = tinted("Smoke", (0.86, 0.9, 0.97), 0.32)
+    amber = tinted("Amber", (1.0, 0.92, 0.78), 0.22)
+    ink = fading("Ink", ((0, (0.5, 0.58, 0.72)), (0.28, (0.05, 0.06, 0.075)), (0.62, (0.006, 0.007, 0.009))), (72, 20), (38, 44), 0.6, 0.36, 0.12)
+    bronze = fading("Bronze", ((0, (1.0, 0.93, 0.8)), (0.35, (0.72, 0.5, 0.25)), (1, (0.42, 0.25, 0.09))), (72, 44), (50, 92), 0.15, 0.34, 0.35)
     kit.softbox("Key", (-4.5, -5, 6), (0, 0, 0), (3.2, 3.2), 620, (1, 0.98, 0.95))
     kit.softbox("Rim", (5, 2.5, 2.5), (0, 0, 0), (1, 5), 380, (0.75, 0.85, 1.0))
     kit.softbox("Strip", (0, -3.5, 5.5), (0, 0, 0), (7, 0.45), 200)
@@ -108,7 +108,7 @@ def build():
     turn = kit.empty("Turn")
     stand = kit.empty("Stand", turn)
     stand.rotation_euler[0] = math.radians(90)  # the plates lie flat, and the logo stands
-    head, breast = piece("Head", bird.HEAD, smoke, ink), piece("Breast", bird.BREAST, rose, pink)
+    head, breast = piece("Head", bird.HEAD, smoke, ink), piece("Breast", bird.BREAST, amber, bronze)
     bird.eye(DEEP + 0.03, SCALE, kit.enamel("White", (0.93, 0.93, 0.92), 0.35), head)
     head.parent = breast.parent = stand
 

@@ -28,7 +28,7 @@ def studio(power=1.0):
     kit.softbox("Strip", (0, -1.5, 5.5), (0, 0, 0), (6, 0.5), 190 * power)
 
 
-def ground(color=(0.3, 0.45, 0.88), roughness=0.5):
+def ground(color=(0.41, 0.54, 0.97), roughness=0.5):
     """A floor that curves up into the wall behind it, so there is no horizon."""
     bend, reach = 5.0, 5.0
     line = [(-30.0, 0.0), (reach, 0.0)]
@@ -43,7 +43,7 @@ def ground(color=(0.3, 0.45, 0.88), roughness=0.5):
 
 def wall(at=0.45):
     """The same sky blue, standing up."""
-    kit.box("Wall", (40, 0.2, 40), kit.enamel("Wall", (0.3, 0.45, 0.88), 0.5), (0, at, 0))
+    kit.box("Wall", (40, 0.2, 40), kit.enamel("Wall", (0.41, 0.54, 0.97), 0.5), (0, at, 0))
 
 
 def coin_mesh(m, name="Coin"):
@@ -97,9 +97,9 @@ def glass():
     m = kit.materials()
     ground()
     studio(1.1)
-    case = kit.turned("Case", vault.rounded([(1.3, 0.2), (1.32, 0.24), (1.32, 2.3), (1.3, 2.34), (1.24, 2.34), (1.24, 0.2)]), kit.frosted("Pane", (0.62, 0.77, 1.0), 0.19), steps=200)
+    case = kit.turned("Case", vault.rounded([(1.3, 0.2), (1.32, 0.24), (1.32, 2.3), (1.3, 2.34), (1.24, 2.34), (1.24, 0.2)]), kit.frosted("Pane", (0.82, 0.88, 1.0), 0.19), steps=200)
     case.location[2] = 0.02
-    kit.turned("Base", vault.rounded([(0, 0), (1.4, 0), (1.46, 0.05), (1.46, 0.2), (1.41, 0.25), (0, 0.25)]), m["navy"], steps=200)
+    kit.turned("Base", vault.rounded([(0, 0), (1.4, 0), (1.46, 0.05), (1.46, 0.2), (1.41, 0.25), (0, 0.25)]), m["graphite"], steps=200)
     kit.turned("Base light", vault.rounded([(1.462, 0.11), (1.466, 0.11), (1.466, 0.135), (1.462, 0.135)]), m["light"], steps=200)
     kit.turned("Lid", vault.rounded([(0, 2.34), (1.4, 2.34), (1.44, 2.38), (1.44, 2.5), (1.39, 2.55), (0, 2.55)]), m["aluminium"], steps=200)
     kit.box("Slot", (1.32, 0.2, 0.012), m["anodised"], (0, 0, 2.55), bevel=0.004)
@@ -131,11 +131,11 @@ def scale():
     m = kit.materials()
     ground()
     studio()
-    kit.turned("Foot", vault.rounded([(0, 0), (1.9, 0), (1.96, 0.05), (1.96, 0.26), (1.9, 0.32), (0, 0.32)]), m["navy"], steps=200).scale[1] = 0.62
+    kit.turned("Foot", vault.rounded([(0, 0), (1.9, 0), (1.96, 0.05), (1.96, 0.26), (1.9, 0.32), (0, 0.32)]), m["graphite"], steps=200).scale[1] = 0.62
     glow = kit.box("Channel", (1.9, 0.05, 0.02), m["light"], (0, -0.72, 0.32), bevel=0.006)
     glow.name = "Channel"
     rods = []
-    block = kit.frosted("Column", (0.1, 0.3, 1.0), 0.2)
+    block = kit.frosted("Column", (1.0, 0.5, 0.14), 0.32)
     for side in (-1, 1):
         x = side * 0.95
         for size, height in ((0.66, 0.32),):
@@ -198,7 +198,7 @@ def slot():
     m = kit.materials()
     studio(1.1)
     wall()
-    plate = kit.turned("Plate", vault.rounded([(0, 0), (1.72, 0), (1.72, 0.1), (1.68, 0.17), (1.6, 0.2), (0, 0.2)]), m["navy"], steps=200)
+    plate = kit.turned("Plate", vault.rounded([(0, 0), (1.72, 0), (1.72, 0.1), (1.68, 0.17), (1.6, 0.2), (0, 0.2)]), m["graphite"], steps=200)
     plate.location, plate.rotation_euler = (0, 0.35, 1.2), (math.pi / 2, 0, 0)
     kit.turned("Rim", vault.rounded([(1.72, 0), (1.84, 0), (1.86, 0.02), (1.86, 0.09), (1.82, 0.13), (1.75, 0.13), (1.72, 0.1)]), m["aluminium"], plate, steps=200)
     lips = kit.pill("Lips", 0.27, 1.9, m["polished"], None, (0, 0.13, 0.25))
@@ -234,9 +234,9 @@ def drawers(columns=4, rows=5):
     kit.softbox("Key", (-4, -6, 4.5), (0, 0, 0), (2.4, 2.4), 1000, (1, 0.97, 0.93))
     kit.softbox("Rim", (5, -2.5, 1), (0, 0, 0), (0.6, 6), 190, (0.7, 0.82, 1.0))
     kit.softbox("Top", (-1, -2.6, 5), (0, 0, 0), (6, 0.6), 200)
-    front = kit.box("Front", (1.44, 0.14, 0.74), kit.enamel("Front", (0.36, 0.5, 0.88), 0.38), bevel=0.055)
-    kit.box("Carcass", (1.3, 1.5, 0.6), m["navy"], (0, 0.8, 0), front, 0.03)
-    kit.box("Block", (0.86, 0.8, 0.2), m["blue"], (0, 0.6, 0.34), front, 0.07)
+    front = kit.box("Front", (1.44, 0.14, 0.74), kit.enamel("Front", (0.5, 0.6, 0.94), 0.38), bevel=0.055)
+    kit.box("Carcass", (1.3, 1.5, 0.6), m["graphite"], (0, 0.8, 0), front, 0.03)
+    kit.box("Block", (0.86, 0.8, 0.2), m["bronze"], (0, 0.6, 0.34), front, 0.07)
     kit.box("Light", (0.34, 0.012, 0.022), m["light"], (0, -0.068, -0.2), front, 0.005)
     boxes = []
     number = 0
@@ -281,7 +281,7 @@ def clock():
     kit.softbox("Top", (0, -2.2, 5), (0, 0, 0), (6, 0.6), 200)
     face = kit.empty("Face", at=(0, 0.4, 0))
     face.rotation_euler[0] = math.pi / 2
-    kit.turned("Case", vault.rounded([(0, 0), (2.05, 0), (2.05, 0.3), (2.0, 0.4), (1.88, 0.45), (0, 0.45)]), m["navy"], face, steps=200)
+    kit.turned("Case", vault.rounded([(0, 0), (2.05, 0), (2.05, 0.3), (2.0, 0.4), (1.88, 0.45), (0, 0.45)]), m["graphite"], face, steps=200)
     kit.turned("Rim", vault.rounded([(2.05, 0), (2.18, 0), (2.2, 0.03), (2.2, 0.2), (2.15, 0.25), (2.08, 0.25), (2.05, 0.2)]), m["aluminium"], face, steps=200)
     kit.turned("Hub", [(0, 0.62), (0.88, 0.62), (0.94, 0.6), (0.96, 0.55), (0.96, 0.45)], m["turned"], face, steps=200)
     bird.crest(face, 0.0132, 0.622, m["turned"], 0.02)

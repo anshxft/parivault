@@ -35,7 +35,7 @@ export function Payouts({ people, pick }: Props) {
                 </span>
               </div>
               <div className="mt-1.5 flex h-3.5 gap-px overflow-hidden rounded-xs" aria-hidden="true">
-                <span className="bar-in origin-left bg-cobalt" style={width(paid)} />
+                <span className="bar-in origin-left bg-bronze" style={width(paid)} />
                 <span className="bar-in origin-left bg-ink" style={width(costOf(outcome))} />
                 <span className="bar-in flex-1 origin-left bg-sky" />
               </div>
@@ -48,7 +48,7 @@ export function Payouts({ people, pick }: Props) {
         })}
       </ul>
       <ul aria-hidden="true" className="mt-5 flex flex-wrap gap-x-6 gap-y-1">
-        <Key color="bg-cobalt">Paid out</Key>
+        <Key color="bg-bronze">Paid out</Key>
         {cost && <Key color="bg-ink">Exit cost</Key>}
         <Key color="bg-sky">Still in the fund</Key>
       </ul>

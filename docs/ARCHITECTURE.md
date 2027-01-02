@@ -76,7 +76,7 @@ sequenceDiagram
 | `web/src/sim` | One simulator for the challenge and the lab. Its arithmetic is compared with the encrypted contract |
 | `web/src/demo`, `challenge`, `lab`, `privacy`, `proof` | One folder per page. None of them needs a wallet |
 | `web/src/fund` | Encryption, decryption and transactions of the live fund |
-| `web/src/vault`, `landing`, `mosaic`, `motion` | The opening page and the vault door |
+| `web/src/vault`, `crowd`, `landing`, `mosaic`, `motion` | The opening page, the crowd that is sealed as you scroll, and the vault door |
 | `web/e2e` | Browser tests |
 | `evidence` | Results as files, with a command that makes them and one that checks them |
 | `blender` | Python that models and renders the vault, the card loops and the coin. No downloaded models or textures |

@@ -84,7 +84,7 @@ def eye(thick, scale, material, parent=None):
 def crest(parent, scale, height, ground, thick=0.05, dark=None, breast=None):
     """The logo, flat, let into something. The eye is a piece of the ground that shows through."""
     root = kit.empty("Crest", parent, (0, 0, height))
-    paint = {"Head": dark or kit.enamel("Crest dark", (0.004, 0.009, 0.02), 0.28), "Breast": breast or kit.enamel("Crest pink", (0.9, 0.17, 0.42), 0.28)}
+    paint = {"Head": dark or kit.enamel("Crest dark", (0.008, 0.009, 0.011), 0.28), "Breast": breast or kit.enamel("Crest pink", (0.33, 0.185, 0.062), 0.28)}
     for part, outline in (("Head", HEAD), ("Breast", BREAST)):
         plate(part, rounded(outline, 1.4), thick, scale, paint[part], root, thick * 0.16, 2)
     eye(thick + 0.006, scale, ground, root)

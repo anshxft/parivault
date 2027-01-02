@@ -18,7 +18,7 @@ if (pen && blank) {
 type Phase = 'writing' | 'drying' | 'rising' | 'done'
 type Props = HTMLAttributes<HTMLElement> & { as?: 'span' | 'p' | 'h3' | 'dt' | 'dd' }
 
-/** Text that is written in pink when it comes into view, and then dries. The words are there for a screen reader all along. */
+/** Text that is written in bronze when it comes into view, and then dries. The words are there for a screen reader all along. */
 export function Written({ as: Tag = 'span', className, children, ...rest }: Props) {
   const box = useRef<HTMLElement>(null)
   const still = useReducedMotion()

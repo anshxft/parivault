@@ -22,7 +22,7 @@ export function MoveControls({ move, setMove, amount, setAmount }: ReturnType<ty
           value={amount}
           disabled={move === 'blank'}
           onChange={(event) => setAmount(Number(event.target.value))}
-          className="mt-1 h-11 w-full cursor-pointer accent-cobalt disabled:cursor-not-allowed"
+          className="mt-1 h-11 w-full cursor-pointer accent-bronze disabled:cursor-not-allowed"
         />
       </label>
     </>

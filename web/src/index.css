@@ -7,15 +7,17 @@
   --font-weight-semibold: 550;
   --font-weight-bold: 650;
   --color-page: #f3f0ed;
-  --color-ink: #10252f;
+  --color-ink: #15171b;
   --color-paper: #f8f6f4; /* text on dark */
-  --color-night: #0f2430;
-  --color-deep: #1c3a4a;
-  --color-cobalt: #1247dc; /* the one accent */
+  --color-night: #15171b;
+  --color-deep: #33373f;
+  --color-action: #15171b; /* what you press, on any ground */
+  --color-bronze: #87652f; /* the one accent: large words, lines and fills */
+  --color-bronze-deep: #6a4c1c; /* the same, for small words */
   --color-sky: #bccfff;
   --color-haze: #dde4f4;
-  --color-dusk: #94abdf;
-  --color-write: #ff5cc8; /* only while a line or a letter is being written */
+  --color-sand: #d9c7a5;
+  --color-write: #b98b45; /* only while a line or a letter is being written */
   --color-alert: #a8281c; /* errors only */
   --color-wait: #855300; /* old, late or waiting for somebody */
 
@@ -57,11 +59,11 @@
     touch-action: manipulation;
   }
   ::selection {
-    background: var(--color-cobalt);
+    background: var(--color-action);
     color: var(--color-paper);
   }
   :focus-visible {
-    outline: 3px solid var(--color-cobalt);
+    outline: 3px solid var(--color-bronze);
     outline-offset: 3px;
   }
   .on-dark :focus-visible {
@@ -80,10 +82,10 @@
    */
   .daylight {
     --color-night: #bccfff;
-    --color-paper: #10252f;
+    --color-paper: #15171b;
     --color-ink: #f8f6f4;
     --color-deep: #dfe8ff;
-    --color-white: #1c3a4a;
+    --color-white: #33373f;
     color: var(--color-paper);
   }
   /* The page colour runs into sky and back, so one section leads to the next without an edge. */
@@ -265,7 +267,7 @@
   .bar-in {
     animation: grow 600ms cubic-bezier(0.2, 0.9, 0.25, 1) both;
   }
-  /* Keeps the words readable over the vault without boxing them in. The vault stands in daylight, so the shade is sky. */
+  /* Keeps the words readable over a picture without boxing them in. The pictures stand in daylight, so the shade is sky. */
   .header-shade {
     background: linear-gradient(90deg, rgb(188 207 255 / 0.92), rgb(188 207 255 / 0.7) 34%, transparent 58%);
   }
@@ -276,7 +278,7 @@
       radial-gradient(46% 46% at 100% 100%, rgb(214 225 255 / 0.96) 30%, transparent);
   }
   @media (min-width: 768px) and (max-width: 1360px) {
-    /* The words take a larger part of a narrower window, and reach further over the door. */
+    /* The words take a larger part of a narrower window, and reach further over the crowd. */
     .chapter-shade {
       background:
         radial-gradient(48% 52% at 0% 0%, rgb(214 225 255 / 0.95) 46%, transparent),
@@ -285,16 +287,30 @@
     }
   }
   .footer-shade {
-    background: linear-gradient(rgb(15 36 48 / 0.86), rgb(15 36 48 / 0.62) 45%, rgb(15 36 48 / 0.8));
+    background: linear-gradient(rgb(21 23 27 / 0.86), rgb(21 23 27 / 0.62) 45%, rgb(21 23 27 / 0.8));
   }
   @media (max-width: 767px) {
+    .chapter-shade {
+      background:
+        linear-gradient(rgb(214 225 255 / 0.9), transparent 30%),
+        linear-gradient(transparent 62%, rgb(214 225 255 / 0.94) 90%);
+    }
     /* Here the door has its own place below the words. Its wall comes out of the sky above. */
     .header-shade {
       background: linear-gradient(180deg, var(--color-sky), transparent 30%);
     }
   }
 
-  /* The story of the vault on a phone: see tellInSteps in VaultStory.tsx. */
+  /* The crowd is dark while it is sealed, and these are the words over it. */
+  [data-crowd='live'] [data-beat='hide'] {
+    --color-paper: #f8f6f4;
+    color: var(--color-paper);
+  }
+  .crowd {
+    animation: page-in 600ms ease;
+  }
+
+  /* The story of the crowd on a phone: see tellInSteps in CrowdStory.tsx. */
   [data-step] :is([data-beat], [data-pills]) {
     opacity: 0;
     visibility: hidden;
@@ -322,7 +338,7 @@
     scale: 1;
   }
 
-  /* Text that is written when it comes into view: see motion/Written.tsx. Pink while the pen moves, then it dries as ink. */
+  /* Text that is written when it comes into view: see motion/Written.tsx. Bronze while the pen moves, then it dries as ink. */
   [data-ink='waiting'] {
     opacity: 0;
   }
@@ -381,7 +397,7 @@
     width: 0.6rem;
     height: 0.6rem;
     border-radius: 50%;
-    background: var(--color-cobalt);
+    background: var(--color-bronze);
     transition:
       transform 250ms var(--ease-out),
       box-shadow 250ms ease;
@@ -389,9 +405,9 @@
   .swipe-dot[aria-current] span {
     background: var(--color-page);
     box-shadow:
-      0 0 0 2px var(--color-cobalt),
+      0 0 0 2px var(--color-bronze),
       0 0 0 7px var(--color-page),
-      0 0 0 9px var(--color-cobalt);
+      0 0 0 9px var(--color-bronze);
   }
 
   /* A box of the evidence: its frame and its two shelves are drawn, one after another. */
@@ -403,7 +419,7 @@
     position: absolute;
     inset: auto 0 0;
     height: 1px;
-    background: rgb(16 37 47 / 0.22);
+    background: rgb(21 23 27 / 0.22);
     transform-origin: 0 50%;
   }
   .drawn[data-seen='false'] .shelf::after {
@@ -435,7 +451,7 @@
     content: '';
     position: absolute;
     inset: 89% 14% 2% 32%;
-    background: radial-gradient(closest-side, rgb(157 181 239 / 0.55), transparent);
+    background: radial-gradient(closest-side, rgb(150 152 160 / 0.5), transparent);
     animation: shadow-breathe 5s var(--ease-float) infinite alternate;
   }
   .floating img {
@@ -448,7 +464,7 @@
   }
   /* A frame whose four sides are drawn once it is in view. */
   .drawn {
-    --line: rgb(16 37 47 / 0.22);
+    --line: rgb(21 23 27 / 0.22);
     border: 1px solid transparent;
     background-origin: border-box;
     background-repeat: no-repeat;
@@ -463,7 +479,7 @@
     animation: draw 1200ms var(--ease-in-out) backwards;
     animation-delay: var(--wait, 0ms);
   }
-  /* The digits roll in pink, and dry when they stand still. */
+  /* The digits roll in bronze, and dry when they stand still. */
   .rolling[data-seen='false'] {
     opacity: 0;
   }

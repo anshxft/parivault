@@ -72,7 +72,7 @@ function Row({ name, state, limit, again, children }: { name: string; state?: St
         )}
       </dd>
       {state && Icon && (
-        <dd className={cn('flex items-center gap-2 font-semibold md:justify-self-end', state === 'verified' && 'text-cobalt', state === 'failed' && 'text-alert', (state === 'stale' || state === 'pending') && 'text-wait')}>
+        <dd className={cn('flex items-center gap-2 font-semibold md:justify-self-end', state === 'verified' && 'text-bronze-deep', state === 'failed' && 'text-alert', (state === 'stale' || state === 'pending') && 'text-wait')}>
           <Icon aria-hidden="true" weight="bold" className={cn('size-5', state === 'loading' && 'animate-spin motion-reduce:animate-none')} />
           <span role="status">{STATE_NAMES[state]}</span>
         </dd>

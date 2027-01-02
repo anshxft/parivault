@@ -29,7 +29,7 @@ export function Hero() {
             <h1 id="hero-title" className="text-[clamp(1.75rem,9.4vw,4.75rem)] leading-[1.06] lg:text-[clamp(3rem,5vw,4.7rem)]">
               <span className="sr-only">Private withdrawals, deposits and balances. Fair settlement.</span>
               <span aria-hidden="true">
-                <Written>Private</Written> <span className="text-cobalt"><Secret /></span>
+                <Written>Private</Written> <span className="text-bronze"><Secret /></span>
                 <br />
                 <Written>Fair settlement.</Written>
               </span>

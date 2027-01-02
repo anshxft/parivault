@@ -7,11 +7,11 @@ const STATEMENT =
 const MOVES = [
   { text: '+400', color: 'bg-sky rounded-full' },
   { text: '−1,200', color: 'bg-white' },
-  { text: '+85', color: 'bg-dusk rounded-full' },
+  { text: '+85', color: 'bg-sand rounded-full' },
   { text: '0', color: 'bg-sky' },
-  { text: '−250', color: 'bg-cobalt text-paper rounded-full' },
+  { text: '−250', color: 'bg-bronze text-paper rounded-full' },
   { text: '+3,000', color: 'bg-white' },
-  { text: '−60', color: 'bg-dusk rounded-full' },
+  { text: '−60', color: 'bg-sand rounded-full' },
   { text: '0', color: 'bg-ink text-paper' },
 ]
 const RADIUS = 37 // percent of the ring's width

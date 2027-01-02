@@ -7,7 +7,7 @@ import { STEPS, type Line } from './request'
 const SOURCE = `${REPO}/blob/main/contracts/src/Parivault.sol`
 const VIEWS = [
   { key: 'you', name: 'What you know', look: 'bg-white' },
-  { key: 'contract', name: 'What the contract works with', look: 'bg-cobalt text-paper on-dark' },
+  { key: 'contract', name: 'What the contract works with', look: 'bg-bronze text-paper on-dark' },
   { key: 'others', name: 'What everyone else sees', look: 'bg-ink text-paper on-dark' },
 ] as const
 const WHY = [
@@ -32,7 +32,7 @@ export function OneRequest() {
         <div role="group" aria-label="Steps of a request" className="mt-10 grid grid-cols-2 gap-x-3 sm:gap-x-5 lg:grid-cols-4">
           {STEPS.map(({ value, label }, i) => (
             <button key={value} type="button" aria-pressed={i === at} onClick={() => setAt(i)}
-              className={cn('flex min-h-14 cursor-pointer items-center gap-3 border-t-4 px-2 text-left text-lg leading-tight font-semibold transition-colors duration-200 sm:px-0', i <= at ? 'border-cobalt' : 'border-ink/20 hover:border-ink/50', i === at && 'text-cobalt')}>
+              className={cn('flex min-h-14 cursor-pointer items-center gap-3 border-t-4 px-2 text-left text-lg leading-tight font-semibold transition-colors duration-200 sm:px-0', i <= at ? 'border-bronze' : 'border-ink/20 hover:border-ink/50', i === at && 'text-bronze-deep')}>
               <span aria-hidden="true">{i + 1}</span> {label}
             </button>
           ))}

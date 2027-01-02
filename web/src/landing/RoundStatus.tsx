@@ -47,7 +47,7 @@ export function RoundStatus() {
     }
   }, [])
   if (!IS_DEPLOYED) return null
-  const look = missed ? 'bg-wait' : reading ? 'bg-cobalt' : 'bg-ink/25'
+  const look = missed ? 'bg-wait' : reading ? 'bg-bronze' : 'bg-ink/25'
   return (
     <div className="mt-6 text-[0.95rem]">
       <p className="flex min-h-11 flex-wrap items-center gap-x-2.5 font-semibold">

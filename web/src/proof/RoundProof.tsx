@@ -24,7 +24,7 @@ export function RoundProof({ round, minCrowd }: { round: PastRound; minCrowd: nu
         <div role="status" className={cn('mt-8 flex min-h-14 items-center gap-4', data && !data.solvent && 'text-alert')}>
           {data ? (
             <>
-              <span className={cn('grid size-12 shrink-0 place-items-center rounded-full text-paper', data.solvent ? 'bg-cobalt' : 'bg-alert')}>
+              <span className={cn('grid size-12 shrink-0 place-items-center rounded-full text-paper', data.solvent ? 'bg-bronze' : 'bg-alert')}>
                 {data.solvent ? <CheckIcon aria-hidden="true" weight="bold" className="size-6" /> : <WarningIcon aria-hidden="true" weight="bold" className="size-6" />}
               </span>
               <span className="text-2xl leading-tight font-semibold tracking-tight">
@@ -45,7 +45,7 @@ export function RoundProof({ round, minCrowd }: { round: PastRound; minCrowd: nu
       </div>
       <div className="border-t border-ink/15 pt-6 md:border-t-0 md:border-l md:pt-0 md:pl-12">
         <h4 className="font-semibold">Money leaving in this round</h4>
-        <p className="mt-1 font-medium text-cobalt">{ROUND_STATES[roundState(round, minCrowd, now)]}</p>
+        <p className="mt-1 font-medium text-bronze-deep">{ROUND_STATES[roundState(round, minCrowd, now)]}</p>
         <TotalsShown round={round} minCrowd={minCrowd} totals={data?.totals} waiting={!data && (!isError || isFetching)} />
       </div>
     </li>

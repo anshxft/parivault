@@ -105,7 +105,7 @@ void main() {
   vec2 away = abs(vAt - vec2(0.35, -0.4));
   float edge = pow(pow(away.x, 4.2) + pow(away.y, 4.2), 1.0 / 4.2); // the same soft square as the door
   float shade = smoothstep(2.0, 4.0, edge);
-  vec3 color = mix(vec3(0.39, 0.52, 0.88), vec3(0.66, 0.77, 1.0), light) * mix(0.42, 1.0, shade);
+  vec3 color = mix(vec3(0.44, 0.56, 0.94), vec3(0.66, 0.77, 1.0), light) * mix(0.5, 1.0, shade);
   gl_FragColor = vec4(color, 1.0);
   #include <colorspace_fragment>
 }`
@@ -120,7 +120,7 @@ const at = new Vector3()
 const size = new Vector3(1, 1, 1)
 const pose = new Matrix4()
 
-const BAND_OFF = new Color('#7f8aa0')
+const BAND_OFF = new Color('#85878c')
 const BAND_ON = new Color(LIT)
 const band = new Color()
 /** The band round each bolt is dull until the bolt is thrown, then it glows. White here, so each one can take its own colour. */

@@ -11,7 +11,7 @@ const UNIT = 1_000_000n
 const HEIGHT = 340
 const PAD = { top: 20, right: 8, bottom: 34, left: 48 }
 const START = { cash: 50, place: 14 }
-const RANGE = 'mt-1 h-11 w-full cursor-pointer accent-cobalt'
+const RANGE = 'mt-1 h-11 w-full cursor-pointer accent-bronze'
 
 const requests = Array.from({ length: PEOPLE }, () => BigInt(ASK) * UNIT)
 const usd = (value: number) => Math.round(value).toLocaleString('en-US')
@@ -70,7 +70,7 @@ export function LinePosition() {
           <figure className="min-w-0">
             <figcaption className="grid gap-x-10 gap-y-5 sm:grid-cols-2">
               <Paid name="An open queue pays you" color="queue-line" value={open[place - 1]!} />
-              <Paid name="Parivault pays you" color="bg-cobalt" value={fair[place - 1]!} />
+              <Paid name="Parivault pays you" color="bg-bronze" value={fair[place - 1]!} />
             </figcaption>
             <Chart open={open} fair={fair} place={place} onPlace={setPlace} />
             <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-ink/20 pt-4 sm:grid-cols-4">
@@ -190,9 +190,9 @@ function Chart({ open, fair, place, onPlace }: ChartProps) {
           ))}
           <rect x={x(place - 1)} y={PAD.top} width={slot} height={HEIGHT - PAD.top - PAD.bottom} fill="var(--color-ink)" fillOpacity="0.08" />
           <path d={steps(open)} fill="none" stroke="var(--color-ink)" strokeWidth="2" strokeDasharray="2 6" strokeLinecap="round" strokeLinejoin="round" />
-          <path d={steps(fair)} fill="none" stroke="var(--color-cobalt)" strokeWidth="3.5" strokeLinejoin="round" />
+          <path d={steps(fair)} fill="none" stroke="var(--color-bronze)" strokeWidth="3.5" strokeLinejoin="round" />
           <circle cx={middle} cy={y(open[place - 1]!)} r="6" fill="var(--color-ink)" stroke="var(--color-page)" strokeWidth="2" />
-          <circle cx={middle} cy={y(fair[place - 1]!)} r="6" fill="var(--color-cobalt)" stroke="var(--color-page)" strokeWidth="2" />
+          <circle cx={middle} cy={y(fair[place - 1]!)} r="6" fill="var(--color-bronze)" stroke="var(--color-page)" strokeWidth="2" />
           <text x={x(0)} y={HEIGHT - 8} fontSize="13" fill="var(--color-ink)">First in line</text>
           <text x={width - PAD.right} y={HEIGHT - 8} textAnchor="end" fontSize="13" fill="var(--color-ink)">Last</text>
         </svg>

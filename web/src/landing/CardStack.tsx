@@ -53,7 +53,7 @@ export function CardStack() {
           <dl className="grid gap-y-3 text-lg">
             <Sum name="What the fund holds"><Hidden /></Sum>
             <Sum name="What the fund owes"><Hidden /></Sum>
-            <Sum name="Illustrative result"><span className="display text-5xl text-cobalt">Yes</span></Sum>
+            <Sum name="Illustrative result"><span className="display text-5xl text-bronze-deep">Yes</span></Sum>
           </dl>
         </Card>
         <CrowdCard index={3} />
@@ -80,10 +80,10 @@ function CrowdCard({ index }: { index: number }) {
         <span className="flex items-baseline justify-between font-semibold">
           Wallets that withdraw <span className="text-2xl">{leavers}</span>
         </span>
-        <input type="range" min={0} max={AMOUNTS.length} value={leavers} onChange={(event) => setLeavers(Number(event.target.value))} className="mt-1 h-11 w-full cursor-pointer accent-cobalt" />
+        <input type="range" min={0} max={AMOUNTS.length} value={leavers} onChange={(event) => setLeavers(Number(event.target.value))} className="mt-1 h-11 w-full cursor-pointer accent-bronze" />
       </label>
       <p className="mt-4 text-lg">The requested total everyone sees</p>
-      <p className="mt-3 flex items-end gap-4 text-cobalt">
+      <p className="mt-3 flex items-end gap-4 text-bronze-deep">
         <DotNumber value={shown} /> <span className="font-mono text-ink">USDC</span>
       </p>
       <p role="status" className="mt-3 min-h-12 leading-snug">

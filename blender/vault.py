@@ -5,7 +5,7 @@ A soft square of ceramic and aluminium with nothing to grab: 24 pins slide outwa
 import math
 
 import bird
-from kit import BLUE, box, copy_of, empty, enamel, frosted, glow, materials, pill, softbox, turned
+from kit import AMBER, box, copy_of, empty, enamel, frosted, glow, materials, pill, softbox, turned
 
 BOLTS = 24
 THROW = 0.3  # how far a pin slides
@@ -57,11 +57,11 @@ def _frame(m, frame):
 def _door(m, door):
     face = rounded([(2.15, -0.06), (2.17, -0.02), (2.17, 0.14), (2.155, 0.2), (2.11, 0.245), (2.04, 0.265)])
     face += [(1.75, 0.27, 2.3), (1.62, 0.27), (1.585, 0.262), (1.565, 0.24), (1.56, 0.2)]
-    turned("Face", face, m["navy"], door, 0.0, 200)
+    turned("Face", face, m["graphite"], door, 0.0, 200)
     turned("Channel", [(1.57, 0.2), (1.56, 0.085), (1.0, 0.085), (0.98, 0.2)], m["anodised"], door, 0.0, 200)
-    turned("Layer light", rounded([(2.13, -0.16), (2.14, -0.15), (2.14, -0.07), (2.13, -0.06)]), m["blue"], door, 0.0, 200)
+    turned("Layer light", rounded([(2.13, -0.16), (2.14, -0.15), (2.14, -0.07), (2.13, -0.06)]), m["bronze"], door, 0.0, 200)
     turned("Edge", rounded([(2.13, -0.16), (2.16, -0.18), (2.16, -0.44), (2.13, -0.47), (2.0, -0.48)]), m["aluminium"], door, 0.0, 200)
-    turned("Plug", rounded([(2.0, -0.48), (1.98, -0.5), (1.98, -0.86), (1.94, -0.92), (1.86, -0.95), (0, -0.95)]), m["navy"], door, 0.0, 200)
+    turned("Plug", rounded([(2.0, -0.48), (1.98, -0.5), (1.98, -0.86), (1.94, -0.92), (1.86, -0.95), (0, -0.95)]), m["graphite"], door, 0.0, 200)
     turned("Back light", rounded([(1.5, -0.95), (1.5, -0.958), (1.53, -0.958), (1.53, -0.95)]), m["light"], door, 0.0, 200)
     turned("Back plate", rounded([(0, -1.0), (1.32, -1.0), (1.37, -0.985), (1.38, -0.95)]), m["aluminium"], door, 0.0, 200)
     bird.crest(door, 0.0205, -1.004, m["aluminium"], 0.02).rotation_euler[1] = math.pi  # it faces the room when the door is open
@@ -97,7 +97,7 @@ def _core(m, door):
     lens = [(0.775 * math.cos(a), 0.12 + 0.1 * math.sin(a)) for a in [math.pi / 2 * i / 16 for i in range(17)]]
     turned("Lens", lens[:-1] + [(0, 0.22)], m["glass"], dial, 0.0, 120)
     _arc("Arc", 0.6, 0.5, 5.28, 0.014, 0.12 + 0.1 * math.sqrt(1 - (0.6 / 0.775) ** 2) + 0.002, m["light"], dial)
-    bird.crest(dial, 0.0092, 0.216, m["navy"], 0.02, m["light"], glow("Crest rose", (1.0, 0.26, 0.66), 1.5))
+    bird.crest(dial, 0.0092, 0.216, m["graphite"], 0.02, m["light"], glow("Crest rose", (1.0, 0.6, 0.24), 1.3))
     return wheel, dial
 
 
@@ -129,10 +129,10 @@ def _hinge(m, hinge, door):
 
 
 def _room(m):
-    wall = enamel("Wall", (0.42, 0.56, 0.9), 0.6)
+    wall = enamel("Wall", (0.48, 0.6, 0.94), 0.6)
     face = turned("Wall face", rounded([(2.46, 0.0), (15, 0.0)]), wall, None, 0.0, 200)
     face.rotation_euler[0] = math.pi / 2
-    box("Floor", (34, 16, 0.2), enamel("Floor", (0.42, 0.55, 0.88), 0.14), (0, -7.9, -3.1))
+    box("Floor", (34, 16, 0.2), enamel("Floor", (0.48, 0.59, 0.92), 0.14), (0, -7.9, -3.1))
     # Behind the door: a bright tunnel with the fund on its shelves.
     depth = 9.0
     inside = enamel("Inside", (0.74, 0.8, 0.92), 0.4)
@@ -145,7 +145,7 @@ def _room(m):
         one.location[1] = 1.7 + i * 1.6
     end = turned("End", rounded([(0, 0), (0.95, 0)]), glow("End", (0.55, 0.72, 1.0), 2.4))
     end.rotation_euler[0], end.location[1] = math.pi / 2, depth + 0.95
-    bar = box("Block", (0.52, 0.5, 0.24), frosted("Block", (0.12, 0.3, 1.0), 0.16), bevel=0.07)
+    bar = box("Block", (0.52, 0.5, 0.24), frosted("Block", (0.86, 0.6, 0.28), 0.16), bevel=0.07)
     first = True
     for side in (-1, 1):
         for row in range(5):
@@ -168,4 +168,4 @@ def lit(band, amount):
     return band, "color", 0, amount
 
 
-__all__ = ["BLUE", "BOLTS", "HOME", "THROW", "around", "build", "lights", "lit", "ring_of"]
+__all__ = ["AMBER", "BOLTS", "HOME", "THROW", "around", "build", "lights", "lit", "ring_of"]

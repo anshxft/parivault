@@ -45,7 +45,7 @@ export function TryItYourself() {
         <h2 id="limits" className="text-3xl">
           What this does not prove
         </h2>
-        <ul className="mt-8 grid list-disc gap-4 pl-5 marker:text-cobalt">
+        <ul className="mt-8 grid list-disc gap-4 pl-5 marker:text-bronze">
           {LIMITS.map((limit) => (
             <li key={limit} className="max-w-[52ch] pl-1 leading-relaxed text-ink/90">
               {limit}

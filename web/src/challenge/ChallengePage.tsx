@@ -121,7 +121,7 @@ function Liquidity() {
   return (
     <div className="mt-6 max-w-xl">
       <div aria-hidden="true" className="flex h-3 gap-0.5 overflow-hidden rounded-xs">
-        <span className="bg-cobalt" style={{ width: `${CASH_PERCENT}%` }} />
+        <span className="bg-bronze" style={{ width: `${CASH_PERCENT}%` }} />
         <span className="flex-1 bg-deep" />
       </div>
       <dl className="mt-2 flex justify-between gap-6 font-semibold">
@@ -148,7 +148,7 @@ function Outcome({ game, round }: { game: Game; round: 0 | 1 }) {
               <p className="mt-4 text-ink/80">Paid to you so far, in USDC</p>
               <p className="display text-[clamp(2.2rem,3.6vw,3.2rem)] leading-tight">{money(micro(hand * USDC))}</p>
               <div aria-hidden="true" key={round} className="mt-3 flex h-3 gap-0.5 overflow-hidden rounded-xs">
-                <span className="bar-in origin-left bg-cobalt" style={{ width: `${(hand / YOURS) * 100}%` }} />
+                <span className="bar-in origin-left bg-bronze" style={{ width: `${(hand / YOURS) * 100}%` }} />
                 <span className="bar-in origin-left bg-sky" style={{ width: `${(inside / YOURS) * 100}%` }} />
               </div>
               <p className="mt-3"><span className="font-semibold">{money(micro(inside * USDC))}</span> still in the fund</p>
@@ -193,7 +193,7 @@ function Payout({ game, round }: { game: Game; round: 0 | 1 }) {
   if (s.requested === 0) return null
   const waiting = s.requested - s.paid - s.cost
   const parts = [
-    { name: 'Paid to you', value: s.paid, look: 'bg-cobalt' },
+    { name: 'Paid to you', value: s.paid, look: 'bg-bronze' },
     { name: 'Exit cost', value: s.cost, look: 'bg-ink' },
     ...(round === 0 ? [{ name: 'Not paid, still invested', value: waiting, look: 'bg-sky' }] : []),
   ]
@@ -202,7 +202,7 @@ function Payout({ game, round }: { game: Game; round: 0 | 1 }) {
       <p className="text-lg">Paid to you by Parivault, in USDC</p>
       <p className="flex flex-wrap items-baseline gap-x-6">
         <span className="display text-[clamp(3rem,9vw,7rem)] leading-none tabular-nums">{money(micro(s.paid))}</span>
-        <span className="text-xl font-semibold text-cobalt">{share(micro(s.paid), micro(s.requested))} of the {whole(micro(s.requested))} you asked for</span>
+        <span className="text-xl font-semibold text-bronze-deep">{share(micro(s.paid), micro(s.requested))} of the {whole(micro(s.requested))} you asked for</span>
       </p>
       <div aria-hidden="true" key={round} className="bar-in mt-6 flex h-6 origin-left gap-0.5 overflow-hidden rounded-xs">
         {parts.map(({ name, value, look }) => value > 0 && <span key={name} className={look} style={{ flexGrow: value / s.requested, flexBasis: 0 }} />)}

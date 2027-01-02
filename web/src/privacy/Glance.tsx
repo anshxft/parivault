@@ -12,7 +12,7 @@ const VIEWERS: { role: Role; name: string }[] = [
   { role: 'public', name: 'Everyone' },
 ]
 const LOOKS = {
-  open: { Icon: EyeIcon, look: 'bg-cobalt text-paper' },
+  open: { Icon: EyeIcon, look: 'bg-bronze text-paper' },
   later: { Icon: ClockIcon, look: 'bg-sky text-ink' },
   hidden: { Icon: LockSimpleIcon, look: 'bg-ink text-paper' },
 }

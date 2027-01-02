@@ -6,8 +6,8 @@ export const ROWS = 3
 export const CENTER = { row: 1, column: 11 }
 
 const NONE = 'transparent'
-const COLORS = ['sky', 'cobalt', 'haze', 'dusk', 'ink'].map((name) => `var(--color-${name})`)
-const DARK = new Set(['cobalt', 'ink'].map((name) => `var(--color-${name})`))
+const COLORS = ['sky', 'bronze', 'haze', 'sand', 'ink'].map((name) => `var(--color-${name})`)
+const DARK = new Set(['bronze', 'ink'].map((name) => `var(--color-${name})`))
 const SHAPES: Shape[] = ['plain', 'disc', 'quarter', 'bite', 'wedge', 'diamond', 'dome', 'rings', 'bands', 'mark']
 /** The same mosaic on every visit. Neighbours never share a colour, so each shape reads on its own. */
 export function mosaic(): TileLook[][] {

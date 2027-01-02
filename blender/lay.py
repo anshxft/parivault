@@ -1,4 +1,4 @@
-"""Lays the glass bird on white, with a soft blue shadow under them. Usage: python lay.py <in dir> <out dir>
+"""Lays the glass bird on white, with a soft shadow under them. Usage: python lay.py <in dir> <out dir>
 
 The site multiplies the film with the page, so white becomes the page. Browsers disagree about the colours of a video, and some show
 white as a light grey, which would be a square around the bird. So the site also brightens the film by LIFT, which turns that grey into
@@ -11,8 +11,8 @@ import numpy as np
 from PIL import Image
 
 PAGE = (255, 255, 255)
-SHADE = (157, 181, 239)
-GLINT = (196, 216, 252)
+SHADE = (176, 178, 186)
+GLINT = (212, 218, 230)
 LIFT = 1.1  # brightness() of .afloat in web/src/index.css
 
 
@@ -24,7 +24,7 @@ def shadow(size):
 
 
 def tint(picture):
-    """Turns the white of a reflection into a light blue. White is the colour of the page here, and looked like a piece broken off."""
+    """Turns the white of a reflection into a light grey. White is the colour of the page here, and looked like a piece broken off."""
     bright = np.clip((picture.min(axis=2, keepdims=True) / 255 - 0.72) / 0.28, 0, 1)
     return picture * (1 - bright) + np.array(GLINT) * bright
 

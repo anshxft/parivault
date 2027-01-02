@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Turns the renders in out/ into the files the site serves. Needs ffmpeg. Usage: publish.sh [hero|wide|tall|clips|stills]...
+# Turns the renders in out/ into the files the site serves. Needs ffmpeg. Usage: publish.sh [hero|clips|stills]...
 set -euo pipefail
 cd "$(dirname "$0")"
 site=../web/public/vault
@@ -15,10 +15,6 @@ for part in "$@"; do
       $quiet -i out/hero-laid/0001.png -vf scale=864:-1 -c:v libwebp -quality 86 $site/hero.webp
       # Phones show the bird alone, on a clear background, and let the page move it.
       python -c "import sys; from PIL import Image; Image.open('out/hero-laid/still.webp').convert('RGBA').resize((864, 864), Image.LANCZOS).save(sys.argv[1], quality=76, alpha_quality=80, method=6)" $site/hero-still.webp
-      ;;
-    wide | tall)
-      mkdir -p $site/$part
-      find out/$part -name '*.webp' -print0 | xargs -0 -P 4 -I{} sh -c 'ffmpeg -v error -y -i "$1" -vf scale=iw*0.9:-2 -c:v libwebp -quality 66 "$2/$(basename "$1")" </dev/null' _ {} $site/$part
       ;;
     clips)
       for folder in out/clips/*/; do

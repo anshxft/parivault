@@ -42,10 +42,10 @@ export function PublicRound() {
                     <span>paid <strong>{money(paid)}</strong> of {money(held)} USDC</span>
                   </div>
                   <div aria-hidden="true" className="mt-2 flex h-5 gap-0.5 overflow-hidden rounded-xs">
-                    <span className="bg-cobalt" style={{ width: `${Number((paid * 10_000n) / held) / 100}%` }} />
+                    <span className="bg-bronze" style={{ width: `${Number((paid * 10_000n) / held) / 100}%` }} />
                     <span className="flex-1 bg-sky" />
                   </div>
-                  <p className="mt-1.5 font-semibold text-cobalt">{share(paid, held)}</p>
+                  <p className="mt-1.5 font-semibold text-bronze-deep">{share(paid, held)}</p>
                 </li>
               ),
             )}

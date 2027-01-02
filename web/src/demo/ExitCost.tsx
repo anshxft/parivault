@@ -60,12 +60,12 @@ export function ExitCost({ now }: { now?: number | undefined }) {
                 {tick}%
               </text>
             ))}
-            <polyline points={curve} fill="none" strokeWidth={2.5} strokeLinejoin="round" className="stroke-cobalt" />
+            <polyline points={curve} fill="none" strokeWidth={2.5} strokeLinejoin="round" className="stroke-bronze" />
             {now !== undefined && now !== percent && (
               <circle cx={x(now)} cy={y(costAt(now))} r={7} strokeWidth={2.5} className="fill-page stroke-ink" />
             )}
             <line x1={x(percent)} x2={x(percent)} y1={TOP} y2={y(0)} className="stroke-ink/45" strokeDasharray="3 4" />
-            <circle cx={x(percent)} cy={y(cost)} r={7} strokeWidth={2.5} className="fill-cobalt stroke-page" />
+            <circle cx={x(percent)} cy={y(cost)} r={7} strokeWidth={2.5} className="fill-bronze stroke-page" />
           </svg>
           <label className="mt-2 block font-semibold">
             <span className="flex items-baseline justify-between gap-3">
@@ -77,7 +77,7 @@ export function ExitCost({ now }: { now?: number | undefined }) {
               max={100}
               value={percent}
               onChange={(event) => setPercent(Number(event.target.value))}
-              className="mt-1 h-11 w-full cursor-pointer accent-cobalt"
+              className="mt-1 h-11 w-full cursor-pointer accent-bronze"
             />
           </label>
           {now !== undefined && now !== percent && <p className="mt-1 text-ink/85">The open circle is your round.</p>}

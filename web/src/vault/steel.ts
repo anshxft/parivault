@@ -8,17 +8,17 @@ const LOOKS: Record<string, Look> = {
   Aluminium: { color: '#d5dbe6', roughness: 0.3, grain: 'cast' },
   Turned: { color: '#ced6e3', roughness: 0.27, grain: 'ring' },
   Polished: { color: '#eef1f7', roughness: 0.12 },
-  Navy: { color: '#36507c', roughness: 0.34, grain: 'cast' },
-  Anodised: { color: '#14203a', roughness: 0.42, grain: 'cast' },
-  Glass: { color: '#0c2350', roughness: 0.07, metal: 0 },
-  Blue: { color: '#1f4fd8', roughness: 0.24, metal: 0 },
-  'Crest dark': { color: '#0d151b', roughness: 0.28, metal: 0 },
-  'Crest pink': { color: '#f294bb', roughness: 0.28, metal: 0 },
+  Navy: { color: '#3b3d43', roughness: 0.34, grain: 'cast' },
+  Anodised: { color: '#1d1e22', roughness: 0.42, grain: 'cast' },
+  Glass: { color: '#17181c', roughness: 0.07, metal: 0 },
+  Blue: { color: '#9a7238', roughness: 0.24, metal: 0 },
+  'Crest dark': { color: '#15171b', roughness: 0.28, metal: 0 },
+  'Crest pink': { color: '#9a7238', roughness: 0.28, metal: 0 },
 }
 /** Lines of light on the door, and the band of a pin that has gone home. */
-export const LIT = '#b4c8ff'
+export const LIT = '#ffdcae'
 /** The breast of the bird in the glass, which is lit too. */
-const LIT_ROSE = '#f7a8c9'
+const LIT_BREAST = '#e8b56c'
 
 const NOISE = `
 float hash1(float n) { return fract(sin(n) * 43758.5453); }
@@ -28,7 +28,7 @@ float mottled(vec3 p) { return line(p.x * 7.0 + line(p.y * 9.0) * 3.0) * line(p.
 /** Fine marks of the lathe, or the grain of blasted metal, as small changes in roughness. */
 export function surface(name: string): MeshStandardMaterial | MeshBasicMaterial {
   const look = LOOKS[name]
-  if (!look) return new MeshBasicMaterial({ color: name === 'Crest rose' ? LIT_ROSE : LIT, toneMapped: false })
+  if (!look) return new MeshBasicMaterial({ color: name === 'Crest rose' ? LIT_BREAST : LIT, toneMapped: false })
   const material = new MeshStandardMaterial({ color: look.color, roughness: look.roughness, metalness: look.metal ?? 1, side: DoubleSide })
   const { grain } = look
   if (!grain) return material
@@ -48,18 +48,18 @@ export function surface(name: string): MeshStandardMaterial | MeshBasicMaterial 
 /** Soft boxes around the door, as the reflections the metal shows. The same set-up as in the renders. */
 const BOXES: { at: [number, number, number]; size: [number, number]; light: number; tint: string }[] = [
   { at: [-5, 6, 7], size: [4, 4], light: 11, tint: '#fff8f0' },
-  { at: [-9, 0.5, 2.5], size: [1.8, 9], light: 8, tint: '#cfdcff' },
+  { at: [-9, 0.5, 2.5], size: [1.8, 9], light: 8, tint: '#e9edf6' },
   { at: [9, 1.5, 5], size: [1.8, 9], light: 7, tint: '#fff6ee' },
   { at: [0, 8, 3.5], size: [11, 1.2], light: 7, tint: '#ffffff' },
-  { at: [0, 1, 14], size: [9, 6], light: 1.4, tint: '#e6edff' }, // what the flat faces show
-  { at: [2, -7, 6], size: [9, 1.5], light: 1.8, tint: '#d8e3ff' },
+  { at: [0, 1, 14], size: [9, 6], light: 1.4, tint: '#eef1f8' }, // what the flat faces show
+  { at: [2, -7, 6], size: [9, 1.5], light: 1.8, tint: '#e6eaf4' },
 ]
 
 /** Works out what the metal reflects. Only bake.ts calls it: the site loads the finished result with `loadStudio`. */
 export function studio(gl: WebGLRenderer): WebGLRenderTarget {
   const scene = new Scene()
   const box = new BoxGeometry()
-  const room = new Mesh(box, new MeshBasicMaterial({ color: '#5f74a4', side: BackSide }))
+  const room = new Mesh(box, new MeshBasicMaterial({ color: '#868b95', side: BackSide }))
   room.scale.setScalar(30)
   scene.add(room)
   for (const { at, size, light, tint } of BOXES) {
