@@ -183,7 +183,7 @@ These are the counts of the last recorded run. They come from [tests.json](evide
 | Contract tests | 97 passed, 0 failed | Rules, attacks, random rounds against a second version of the rules |
 | Keeper tests | 81 passed, 0 failed | The service that closes rounds |
 | Website logic | 61 passed, 0 failed | Money, shares and the simulator |
-| Website in browsers | 430 passed, 0 failed, 95 skipped | Chromium, Firefox, WebKit, and the screens of an Android phone and an iPhone |
+| Website in browsers | 450 passed, 0 failed, 95 skipped | Chromium, Firefox, WebKit, and the screens of an Android phone and an iPhone |
 | Safeguards taken out one at a time | 40 of 40 noticed | Each time one is removed, a test has to fail |
 
 Skipped browser tests are ones that do not apply to that screen, or that read the live chain once on one browser instead of five
