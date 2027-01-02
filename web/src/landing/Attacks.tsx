@@ -56,8 +56,8 @@ export function Attacks() {
               <li key={what}>
                 <div className={cn('relative flex h-full min-h-60 flex-col justify-between overflow-hidden rounded-[1.75rem] p-6', color)}>
                   <Written as="p" className="max-w-[20ch] text-lg leading-snug font-medium">{what}</Written>
-                  <p className="display text-8xl leading-none"><Rolling>{count}</Rolling></p>
-                  <div aria-hidden="true" className="absolute right-0 bottom-0 [--tile:6.5rem]">
+                  <p className="display text-7xl leading-none sm:text-8xl lg:text-7xl xl:text-8xl"><Rolling>{count}</Rolling></p>
+                  <div aria-hidden="true" className="absolute right-0 bottom-0 [--tile:5rem] sm:[--tile:6.5rem] md:[--tile:3rem] xl:[--tile:4.5rem] 2xl:[--tile:6.5rem]">
                     <Tile shape={shape} back="transparent" front={color.includes('text-paper') ? 'var(--color-sky)' : 'var(--color-ink)'} />
                   </div>
                 </div>
