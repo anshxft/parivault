@@ -90,6 +90,8 @@ function blocks(columns: number, rows: number, bird: Bird): InstancedBufferGeome
 }
 
 export type Crowd = {
+  /** Settles once the graphics card has made its program. Made during the first picture, it would hold the scroll up. */
+  ready: Promise<unknown>
   /** Draws the story at `progress`. `seconds` is the time, and `waves` the time the crowd has been moving. Returns how dark the ground is, from 0 to 1. */
   draw: (progress: number, seconds: number, waves: number) => number
   resize: () => void
@@ -162,6 +164,7 @@ export function openCrowd(host: HTMLElement, onLost: () => void): Crowd {
   }
   canvas.addEventListener('webglcontextlost', lost)
   return {
+    ready: gl.compileAsync(scene, camera),
     draw: (progress, seconds, waves) => {
       keepPace(seconds)
       const part = (from: number, to: number) => MathUtils.smoothstep(progress, from, to)

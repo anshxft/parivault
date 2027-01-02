@@ -39,9 +39,12 @@ export function CrowdFilm({ track }: { track: RefObject<HTMLElement | null> }) {
 
     const head = { progress: 0 }
     const story = gsap.to(head, { progress: 1, ease: 'none', scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: GLIDE } })
+    let [live, drawn] = [false, -1]
     const frame = (seconds: number, ms: number) => {
-      if (!visible || !crowd) return
+      if (!visible || !live || !crowd) return
       if (!calmNow.current) waves += Math.min(ms, 50) / 1000
+      else if (drawn === head.progress) return // nothing moves by itself any more, so the last picture still holds
+      drawn = head.progress
       const night = crowd.draw(head.progress, seconds, waves)
       if (shade.current) shade.current.style.opacity = String(1 - night)
     }
@@ -51,6 +54,9 @@ export function CrowdFilm({ track }: { track: RefObject<HTMLElement | null> }) {
         const { openCrowd } = await import('./scene')
         if (gone) return
         crowd = openCrowd(place, fail)
+        await crowd.ready
+        if (gone) return
+        live = true
         section.dataset.crowd = 'live' // the words over the dark part turn light: see index.css
       } catch {
         fail() // no WebGL, or the file did not arrive. The picture takes its place.
@@ -66,7 +72,10 @@ export function CrowdFilm({ track }: { track: RefObject<HTMLElement | null> }) {
       visible = entry!.isIntersecting
     })
     seen.observe(section)
-    const size = new ResizeObserver(() => crowd?.resize())
+    const size = new ResizeObserver(() => {
+      crowd?.resize()
+      drawn = -1
+    })
     size.observe(place)
     const move = (event: PointerEvent) => crowd?.point({ x: (event.clientX / window.innerWidth) * 2 - 1, y: 1 - (event.clientY / window.innerHeight) * 2 })
     if (!TOUCH) window.addEventListener('pointermove', move, { passive: true })
