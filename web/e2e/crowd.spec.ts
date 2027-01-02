@@ -9,11 +9,11 @@ const arrive = async (page: Page) => {
   await story(page).evaluate((element) => window.scrollTo(0, window.scrollY + element.getBoundingClientRect().top + window.innerHeight))
 }
 
-test('there is a picture behind the story, live or still, and never both', async ({ page }) => {
+test('there is a picture behind the story, live or still, and only one of them', async ({ page }) => {
   await arrive(page)
   // A browser without a graphics card starts the live scene, finds that it is too slow, and goes over to the still picture.
   await expect(story(page).locator('canvas, img').first()).toBeVisible({ timeout: 20_000 })
-  expect(await story(page).evaluate((element) => element.querySelectorAll('canvas, img').length)).toBe(1)
+  await expect(story(page).locator('canvas, img')).toHaveCount(1)
 })
 
 test('the words over the dark part are light, the small ones too', async ({ page }) => {
