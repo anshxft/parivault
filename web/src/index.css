@@ -306,6 +306,21 @@
     --color-paper: #f8f6f4;
     color: var(--color-paper);
   }
+  @media (max-height: 700px) and (orientation: portrait) {
+    /* A small phone: the words may touch the bird, and the labels take the place of the headline they belong to. */
+    [data-crowd='live'] [data-beat='hide'] {
+      text-shadow:
+        0 0 4px #14161a,
+        0 0 10px #14161a,
+        0 0 18px #14161a;
+    }
+    :is([data-step='ask'], [data-step='cover']) [data-beat='watch'] :is([data-first], [data-second]) {
+      opacity: 0;
+    }
+  }
+  [data-beat='watch'] :is([data-first], [data-second]) {
+    transition: opacity 450ms var(--ease-out);
+  }
   .crowd {
     animation: page-in 600ms ease;
   }

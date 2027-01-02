@@ -17,6 +17,9 @@ const HOPELESS_MS = 100
 const HOPELESS_FRAMES = 10
 const AWAY_MS = 2000
 const SMALLEST_RATIO = 0.75
+/** On an upright screen lower than this, the bird stands further away, to leave room for the words above and below it. */
+const ROOMY_HEIGHT = 844
+const FURTHEST = 1.35
 
 /** How many blocks the logo is high, and which height of its field lies in the middle of the crowd. */
 type Bird = { size: number; middle: number }
@@ -124,11 +127,13 @@ export function openCrowd(host: HTMLElement, onLost: () => void): Crowd {
   crowd.frustumCulled = false
   scene.add(crowd)
 
+  let further = 1
   const resize = () => {
     gl.setPixelRatio(pixels)
     gl.setSize(host.clientWidth, host.clientHeight, false)
     camera.aspect = host.clientWidth / Math.max(1, host.clientHeight)
     camera.updateProjectionMatrix()
+    further = tall ? MathUtils.clamp(ROOMY_HEIGHT / Math.max(1, host.clientHeight), 1, FURTHEST) : 1
   }
   resize()
 
@@ -138,6 +143,7 @@ export function openCrowd(host: HTMLElement, onLost: () => void): Crowd {
     const [a, b] = [way[next - 1]!, way[next]!]
     const part = MathUtils.smoothstep(p, a.at, b.at)
     camera.position.lerpVectors(a.from, b.from, part)
+    camera.position.y *= 1 + (further - 1) * MathUtils.smoothstep(p, 0.46, 0.58) * (1 - MathUtils.smoothstep(p, 0.72, 0.9))
     camera.lookAt(target.lerpVectors(a.to, b.to, part))
   }
 
